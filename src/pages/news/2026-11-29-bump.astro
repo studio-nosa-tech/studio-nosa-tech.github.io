@@ -1,0 +1,130 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  title="zpkg 0.6.0 — レシピのバージョン更新を自動化 — ZIGNOS"
+  description="zpkg 0.6.0 で追加した zpkg bump と update.conf の紹介。上流検出、安全装置、パイロット、CI 連携。"
+>
+  <div class="wrap">
+    <section class="page-hero">
+      <span class="eyebrow">PROJECT · ZPKG</span>
+      <h1>zpkg 0.6.0</h1>
+      <p>2026-11-29</p>
+    </section>
+
+    <div class="prose">
+      <div class="notice">
+        <strong>zpkg 0.6.0 を公開しました。</strong>
+        stable / testing / unstable の全チャンネルに同梱済みです。使い方と
+        <code>update.conf</code> の仕様は
+        <a href="/docs/packaging/bump/">バージョン更新 (zpkg bump)</a> にまとめています。
+      </div>
+
+      <h2>レシピ更新の負担を減らす</h2>
+      <p>
+        これまで上流の新リリースへ追従するには、<code>version</code>、
+        <code>sources</code>、<code>checksums</code>、<code>revision</code> を
+        レシピごとに手で書き換える必要がありました。zpkg 0.6.0 の
+        <code>zpkg bump</code> は、この作業を検出と適用に分けて自動化します。
+      </p>
+
+      <h2>オプトインの検出</h2>
+      <p>
+        自動検出は、レシピディレクトリに <code>update.conf</code> を置いたものだけが
+        対象です。置いていないレシピは従来どおり手動で更新します。
+      </p>
+      <ul>
+        <li><strong>github</strong> — Releases API とタグから検出</li>
+        <li><strong>kernel</strong> — kernel.org の <code>releases.json</code>。LTS 系列や mainline を指定</li>
+        <li><strong>url</strong> — 一覧ページを正規表現で走査</li>
+        <li><strong>self</strong> — 同梱アーカイブ。明示バージョンと <code>--source</code> が必要</li>
+        <li><strong>manual</strong> — 自動検出しない</li>
+      </ul>
+      <p>
+        <code>SERIES</code> で上流のブランチを固定できます。Mesa は stable が
+        <code>26.2</code>、testing / unstable が <code>26.3</code> を追い、
+        ブランチ内のパッチだけを拾います。
+      </p>
+
+      <h2>安全装置</h2>
+      <ul>
+        <li><code>--check</code> は読み取り専用。書き込みは <code>--apply</code> を明示したときだけ</li>
+        <li>新しいソースを実際に取得して SHA-256 を計算し、書き換え後のレシピを一時ディレクトリで再検証</li>
+        <li>複数レシピは prepare → write → build の順。失敗時は全ファイルをバックアップから復元</li>
+        <li><code>--build</code> が失敗したらロールバック。<code>--pr</code> は <code>--build</code> と <code>--yes</code> が必須で、自動マージはしない</li>
+        <li>ダウングレードは既定で拒否。<code>SERIES</code> 外の候補も拒否</li>
+        <li>ビルドスクリプト内の旧バージョン文字列は境界付きで書き換え、書き換えできないハードコードはエラー</li>
+      </ul>
+
+      <h2>パイロット</h2>
+      <p>
+        まずは代表的な 7 レシピを全チャンネルで監視しています。
+      </p>
+      <table>
+        <thead>
+          <tr><th>レシピ</th><th>TYPE</th><th>備考</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>core/linux</code></td><td>kernel</td><td>stable 6.18 / testing 7.3 / unstable mainline。<code>COMPANION=linux-headers</code></td></tr>
+          <tr><td><code>core/linux-headers</code></td><td>manual</td><td>linux と同時に更新</td></tr>
+          <tr><td><code>core/zpkg</code></td><td>self</td><td>zpkg 自身の更新</td></tr>
+          <tr><td><code>desktop/mesa</code></td><td>url</td><td>stable 26.2 / testing・unstable 26.3</td></tr>
+          <tr><td><code>desktop/hwdata</code></td><td>github</td><td>タグ <code>v0.413</code> 形式</td></tr>
+          <tr><td><code>desktop/tessa</code></td><td>github</td><td>タグ <code>v0.2.5</code> 形式</td></tr>
+          <tr><td><code>main/curl</code></td><td>url</td><td>最新の 8.x を追跡</td></tr>
+        </tbody>
+      </table>
+      <div class="stats">
+        <div class="stat">
+          <strong>0.6.0</strong>
+          <span>zpkg</span>
+        </div>
+        <div class="stat">
+          <strong>21</strong>
+          <span>監視中のレシピ (7 × 3 チャンネル)</span>
+        </div>
+        <div class="stat">
+          <strong>3</strong>
+          <span>初回検出された更新</span>
+        </div>
+      </div>
+      <p>
+        初回の検出では、stable の hwdata 0.394 → 0.413、stable の Mesa
+        26.2.7 → 26.2.8、unstable の Linux 7.4-rc3 → 7.4-rc4 が見つかりました。
+      </p>
+
+      <h2>使い方</h2>
+      <pre><code># 検出だけ(読み取り専用)
+zpkg bump --check --all-channels
+
+# 上流検出で適用し、ビルドまで検証
+zpkg bump mesa --channel testing --apply --build
+
+# レビュー用の PR を作る(--build と --yes が必須)
+zpkg bump mesa --channel testing --apply --build --pr --yes</code></pre>
+      <p>
+        <code>--check --json --exit-code</code> は更新があるとき終了コード 2 を
+        返します。レシピリポジトリでは毎日 <code>bump --check</code> を回し、
+        結果をジョブサマリと artifact に残す <code>bump-check.yml</code> を
+        追加しました。GitHub ホステッドランナーではパッケージのビルドは行いません。
+      </p>
+
+      <h2>注意</h2>
+      <ul>
+        <li><code>--build</code> と実際の適用はビルドホストで実行してください</li>
+        <li>上流の署名検証は行わず、取得したソースの SHA-256 を記録します</li>
+        <li>依存関係の変化 (soname 変更など) は検出しません。<code>--build</code> と実機確認で補ってください</li>
+      </ul>
+
+      <h2>リンク</h2>
+      <ul>
+        <li><a href="/docs/packaging/bump/">バージョン更新 (zpkg bump)</a></li>
+        <li><a href="/docs/packaging/workflow/">パッケージングワークフロー</a></li>
+        <li><a href="https://github.com/studio-nosa-tech/zpkg">zpkg リポジトリ</a></li>
+        <li><a href="https://github.com/studio-nosa-tech/zignos-recipes">zignos-recipes</a></li>
+        <li><a href="/news/">ニュース一覧</a></li>
+      </ul>
+    </div>
+  </div>
+</PageLayout>

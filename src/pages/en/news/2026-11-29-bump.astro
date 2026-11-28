@@ -1,0 +1,133 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  lang="en"
+  title="zpkg 0.6.0 — automated recipe version bumps — ZIGNOS"
+  description="zpkg bump and update.conf in zpkg 0.6.0: upstream detection, safety model, pilots and CI."
+>
+  <div class="wrap">
+    <section class="page-hero">
+      <span class="eyebrow">PROJECT · ZPKG</span>
+      <h1>zpkg 0.6.0</h1>
+      <p>2026-11-29</p>
+    </section>
+
+    <div class="prose">
+      <div class="notice">
+        <strong>zpkg 0.6.0 is available.</strong>
+        It ships in the stable, testing and unstable channels. Usage and the
+        <code>update.conf</code> format are documented in
+        <a href="/en/docs/packaging/bump/">Version bumps (zpkg bump)</a>.
+      </div>
+
+      <h2>Less manual recipe work</h2>
+      <p>
+        Following a new upstream release used to mean editing
+        <code>version</code>, <code>sources</code>, <code>checksums</code> and
+        <code>revision</code> by hand for every recipe. <code>zpkg bump</code>
+        in zpkg 0.6.0 automates this by separating detection from application.
+      </p>
+
+      <h2>Opt-in detection</h2>
+      <p>
+        Only recipes with an <code>update.conf</code> file participate in
+        automatic detection. Everything else keeps the manual workflow.
+      </p>
+      <ul>
+        <li><strong>github</strong> — detects through the Releases API and tags</li>
+        <li><strong>kernel</strong> — kernel.org <code>releases.json</code>; LTS series or mainline</li>
+        <li><strong>url</strong> — scans a listing page with a regular expression</li>
+        <li><strong>self</strong> — self-hosted archive; needs an explicit version and <code>--source</code></li>
+        <li><strong>manual</strong> — never auto-detected</li>
+      </ul>
+      <p>
+        <code>SERIES</code> pins an upstream release branch. Mesa's stable
+        channel follows <code>26.2</code>, while testing and unstable follow
+        <code>26.3</code>, so only patches within the maintained branch are
+        picked up.
+      </p>
+
+      <h2>Safety model</h2>
+      <ul>
+        <li><code>--check</code> is read-only; files are written only with an explicit <code>--apply</code></li>
+        <li>The new source is downloaded and hashed with SHA-256, and the rewritten recipe is reloaded in a temporary directory</li>
+        <li>Multiple recipes run as prepare → write → build; every file is restored from a backup on failure</li>
+        <li>A failed <code>--build</code> rolls everything back. <code>--pr</code> requires <code>--build</code> and <code>--yes</code>, and never merges automatically</li>
+        <li>Downgrades are rejected by default, as are candidates outside <code>SERIES</code></li>
+        <li>Old version strings in build scripts are replaced with boundaries; hardcoded paths that cannot be rewritten stop the run</li>
+      </ul>
+
+      <h2>Pilots</h2>
+      <p>
+        Seven representative recipes are monitored in every channel.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Recipe</th><th>TYPE</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>core/linux</code></td><td>kernel</td><td>stable 6.18 / testing 7.3 / unstable mainline; <code>COMPANION=linux-headers</code></td></tr>
+          <tr><td><code>core/linux-headers</code></td><td>manual</td><td>updated together with linux</td></tr>
+          <tr><td><code>core/zpkg</code></td><td>self</td><td>zpkg updating itself</td></tr>
+          <tr><td><code>desktop/mesa</code></td><td>url</td><td>stable 26.2 / testing and unstable 26.3</td></tr>
+          <tr><td><code>desktop/hwdata</code></td><td>github</td><td>tags such as <code>v0.413</code></td></tr>
+          <tr><td><code>desktop/tessa</code></td><td>github</td><td>tags such as <code>v0.2.5</code></td></tr>
+          <tr><td><code>main/curl</code></td><td>url</td><td>follows the latest 8.x</td></tr>
+        </tbody>
+      </table>
+      <div class="stats">
+        <div class="stat">
+          <strong>0.6.0</strong>
+          <span>zpkg</span>
+        </div>
+        <div class="stat">
+          <strong>21</strong>
+          <span>monitored recipes (7 × 3 channels)</span>
+        </div>
+        <div class="stat">
+          <strong>3</strong>
+          <span>updates found initially</span>
+        </div>
+      </div>
+      <p>
+        The first detection found stable hwdata 0.394 → 0.413, stable Mesa
+        26.2.7 → 26.2.8 and unstable Linux 7.4-rc3 → 7.4-rc4.
+      </p>
+
+      <h2>Usage</h2>
+      <pre><code># Detection only (read-only)
+zpkg bump --check --all-channels
+
+# Detect upstream and verify with a build
+zpkg bump mesa --channel testing --apply --build
+
+# Open a review PR (requires --build and --yes)
+zpkg bump mesa --channel testing --apply --build --pr --yes</code></pre>
+      <p>
+        <code>--check --json --exit-code</code> exits with status 2 when an
+        update is available. The recipe repository now runs
+        <code>bump --check</code> daily and records the result in the job
+        summary and an artifact through <code>bump-check.yml</code>.
+        GitHub-hosted runners do not build packages.
+      </p>
+
+      <h2>Caveats</h2>
+      <ul>
+        <li>Run <code>--build</code> and real applications on a build host</li>
+        <li>Upstream signatures are not verified; the SHA-256 of the downloaded source is recorded</li>
+        <li>Dependency changes (soname bumps and similar) are not detected; use <code>--build</code> and testing</li>
+      </ul>
+
+      <h2>Links</h2>
+      <ul>
+        <li><a href="/en/docs/packaging/bump/">Version bumps (zpkg bump)</a></li>
+        <li><a href="/en/docs/packaging/workflow/">Packaging workflow</a></li>
+        <li><a href="https://github.com/studio-nosa-tech/zpkg">zpkg repository</a></li>
+        <li><a href="https://github.com/studio-nosa-tech/zignos-recipes">zignos-recipes</a></li>
+        <li><a href="/en/news/">News</a></li>
+      </ul>
+    </div>
+  </div>
+</PageLayout>
