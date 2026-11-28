@@ -110,6 +110,7 @@ export default defineConfig({
             { label: 'パッケージング概要', translations: { en: 'Packaging overview' }, slug: 'docs/packaging' },
             { label: 'ワークフロー', translations: { en: 'Workflow' }, slug: 'docs/packaging/workflow' },
             { label: 'レシピ', translations: { en: 'Recipes' }, slug: 'docs/packaging/recipes' },
+            { label: 'バージョン更新 (bump)', translations: { en: 'Version bumps' }, slug: 'docs/packaging/bump' },
             { label: 'ビルドパターン', translations: { en: 'Build patterns' }, slug: 'docs/packaging/patterns' },
             { label: 'システムアカウント', translations: { en: 'System accounts' }, slug: 'docs/packaging/accounts' },
           ],

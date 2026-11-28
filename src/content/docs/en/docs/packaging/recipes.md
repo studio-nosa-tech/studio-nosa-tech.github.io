@@ -29,10 +29,14 @@ installed with `zpkg overlay add zignos-menu`. See
 | `provides` | Optional | Virtual packages |
 | `conflicts` | Optional | Conflicts |
 | `build_network` | Optional | Network access during the build (default from the sandbox settings) |
+| `update.conf` | Optional | Upstream detection metadata for `zpkg bump`; no file means no detection |
 | `upgrade_warning` | Optional | Warning shown during `zpkg upgrade` |
 | `post_install` | Optional | Hook after install |
 | `post_remove` | Optional | Hook after removal |
 | `*.patch` | Optional | Patches applied from the build script |
+
+The `update.conf` format and the `zpkg bump` safety model are documented in
+[Version bumps (zpkg bump)](/en/docs/packaging/bump/).
 
 `license` / `maintainer` / `homepage` / `test` / `patches/` + `series` are not
 standardized yet. They are candidates for a future recipe specification

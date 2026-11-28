@@ -1,0 +1,146 @@
+---
+title: Version bumps (zpkg bump)
+description: Upstream detection with update.conf and how to update recipes safely with zpkg bump.
+---
+
+## Overview
+
+`zpkg bump` detects new upstream releases and updates a recipe's `version`,
+`sources`, `checksums`, `build` and `revision` together.
+
+Detection is **opt-in**. Only recipes with an `update.conf` file participate;
+everything else keeps the manual workflow. `--check` never writes, so you can
+review the whole plan first.
+
+```sh
+# Detection only (read-only)
+zpkg bump --check --all-channels
+zpkg bump --check --channel testing curl mesa
+
+# Apply an explicit version (works without update.conf)
+zpkg bump hwdata 0.413 --channel stable --apply
+
+# Detect upstream and verify with a build
+zpkg bump mesa --channel testing --apply --build
+
+# Commit / PR (a PR requires --build and --yes)
+zpkg bump mesa --channel testing --apply --build --commit
+zpkg bump mesa --channel testing --apply --build --pr --yes
+```
+
+## Safety model
+
+`bump` separates detection from application so an automatic run cannot leave
+the tree half-updated.
+
+1. `--check` is read-only. Files are written only with an explicit `--apply`
+2. The new source is actually downloaded and hashed with SHA-256
+3. The rewritten recipe is reloaded in a temporary directory and validated
+4. Multiple recipes run as prepare → write → build, and every file is restored
+   from a backup on failure
+5. A git tree with uncommitted changes is rejected (override with `--force`)
+6. Downgrades are rejected by default (`--allow-downgrade`); the same version
+   recomputes checksums only with `--accept-retag`
+7. `--pr` requires `--build` and `--yes`, and never merges automatically
+8. Candidates outside `SERIES` are rejected unless `--allow-series-change`
+
+A recipe counts as applied only after every step succeeds. With `--build`, a
+failed build rolls the writes back.
+
+## update.conf
+
+`KEY=VALUE` lines; lines starting with `#` are comments. The keys depend on
+`TYPE`.
+
+| TYPE | Required | Meaning |
+|---|---|---|
+| `github` | `REPO`, `TAG_REGEX` | GitHub Releases, then tags. `PRERELEASE=1` allows release candidates |
+| `kernel` | `SERIES` | kernel.org `releases.json`; `SERIES=mainline` or a numeric series such as `6.18` |
+| `url` | `URL`, `REGEX` | Scrape a listing page; one capture group is the version |
+| `self` | `ARCHIVE` | Self-hosted archive; needs `--source` and an explicit version |
+| `manual` | — | Never auto-detected (for companion-only recipes) |
+
+Common keys:
+
+| Key | Meaning |
+|---|---|
+| `SERIES` | Version prefix, used when upstream maintains release branches |
+| `PRERELEASE` | `1` includes alpha / beta / rc candidates (excluded by default) |
+| `SOURCE_TEMPLATE` | Source URL template; supports `${VERSION}` `${TAG}` `${MAJOR}` `${MINOR}` `${SERIES}` `${NAME}` |
+| `SOURCE1`..`SOURCE16` | Per-source templates; cannot be combined with `SOURCE_TEMPLATE` |
+| `COMPANION` | Recipe updated to the same version (for example `linux-headers`) |
+| `BUILD_REWRITE` | Rewrite the old version string in build scripts (default `1`) |
+
+### Examples
+
+```ini
+# testing/desktop/mesa/update.conf
+TYPE=url
+URL=https://archive.mesa3d.org/
+REGEX=mesa-([0-9]+\.[0-9]+\.[0-9]+)\.tar\.xz
+SOURCE_TEMPLATE=https://archive.mesa3d.org/mesa-${VERSION}.tar.xz
+SERIES=26.3
+```
+
+```ini
+# testing/core/linux/update.conf
+TYPE=kernel
+SERIES=7.3
+SOURCE_TEMPLATE=https://cdn.kernel.org/pub/linux/kernel/v${MAJOR}.x/linux-${VERSION}.tar.xz
+COMPANION=linux-headers
+```
+
+```ini
+# testing/desktop/tessa/update.conf
+TYPE=github
+REPO=Keychrom/Tessa
+TAG_REGEX=^v?([0-9]+\.[0-9]+\.[0-9]+)$
+SOURCE_TEMPLATE=https://github.com/Keychrom/Tessa/archive/refs/tags/v${VERSION}.tar.gz
+```
+
+## Channel policy
+
+Set `SERIES` only for packages whose upstream maintains release branches.
+
+- **linux** — stable follows the LTS series (`6.18`), testing `7.3`, and
+  unstable `mainline` with `PRERELEASE=1`
+- **mesa** — stable `26.2`, testing / unstable `26.3`, so only patches within
+  the maintained branch are picked up
+- **curl / hwdata** — upstream maintains only the latest release, so there is
+  no `SERIES`; apply when it suits each channel
+
+`--all-channels` detects in every channel, but apply one channel at a time and
+promote unstable → testing → stable.
+
+## Rewriting build scripts
+
+Many recipes use `cd "$ZPKG_SRC/foo-$ZPKG_VERSION"`, but some hardcode
+`cd "$ZPKG_SRC/foo-1.2.3"`. `bump` replaces the old version with boundaries so
+`1.0` does not corrupt `1.0.1`. If a hardcoded source directory cannot be
+rewritten, the run stops with an error. Disable rewriting with
+`BUILD_REWRITE=0` or `--no-build-rewrite`.
+
+`revision` is removed when the upstream version changes (channel-local
+revisions are not carried over). Use `--keep-revision` to keep it.
+
+## CI and PRs
+
+`--check --json --exit-code` exits with status 2 when an update is available.
+The `bump-check.yml` workflow in `zignos-recipes` runs `--check` daily and
+writes the result to the job summary and an artifact. GitHub-hosted runners do
+not build packages.
+
+Run `--build` and `--pr` on a build host. `--commit` commits to a
+`bump/<pkg>-<version>` branch, and `--pr --yes` pushes it and calls
+`gh pr create`. The PR body lists the channel, packages and build result.
+
+## Limitations
+
+- Recipes without `update.conf` are not detected (an explicit version still works)
+- GitHub API rate limits apply (60 requests/hour unauthenticated); CI uses
+  `GITHUB_TOKEN`
+- Upstream signatures are not verified; the SHA-256 of the downloaded source is
+  recorded
+- Dependency changes (soname bumps and similar) are not detected; `--build` and
+  testing cover that
+- Nothing is merged automatically

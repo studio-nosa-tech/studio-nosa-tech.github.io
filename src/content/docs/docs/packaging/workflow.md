@@ -68,6 +68,20 @@ zpkg install hello
 
 ## 4. 既存レシピを更新する
 
+`update.conf` があるレシピは `zpkg bump` で検出からビルド検証まで行えます。
+
+```sh
+zpkg bump --check --channel testing hello
+zpkg bump hello --channel testing --apply --build
+```
+
+`--check` は読み取り専用です。`--apply` は新しいソースの SHA-256 を計算し、
+書き換え後のレシピを検証してから書き込み、`--build` が失敗すれば
+ロールバックします。詳しくは
+[バージョン更新 (zpkg bump)](/docs/packaging/bump/) を参照してください。
+
+`update.conf` が無いレシピ、または自動検出に任せたくない場合は手動で更新します。
+
 1. `version` を新しい版へ変更
 2. `sources` の URL を更新
 3. `checksums` を新しい tarball の SHA-256 へ更新
@@ -114,7 +128,15 @@ Pull Request には次を添えてください。
 
 ## 更新の確認
 
-上流の新版本は自動監視していません。次の方法で確認します。
+`update.conf` を置いたレシピは `zpkg bump --check` で上流を確認できます。
+`zignos-recipes` の `bump-check.yml` も毎日検出し、結果をジョブサマリに残します。
+
+```sh
+zpkg bump --check --all-channels
+zpkg bump --check --channel testing --json
+```
+
+`update.conf` が無いレシピは従来どおり、次の方法で確認します。
 
 - 上流のリリースページ / アナウンス
 - `sources` の URL と `checksums` の照合

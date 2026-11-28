@@ -71,6 +71,21 @@ zpkg install hello
 
 ## 4. Update an existing recipe
 
+For recipes with an `update.conf`, `zpkg bump` covers detection through build
+verification.
+
+```sh
+zpkg bump --check --channel testing hello
+zpkg bump hello --channel testing --apply --build
+```
+
+`--check` is read-only. `--apply` hashes the new source, validates the rewritten
+recipe, then writes; `--build` rolls everything back if the build fails. See
+[Version bumps (zpkg bump)](/en/docs/packaging/bump/) for details.
+
+Without `update.conf`, or when you do not want automatic detection, update the
+recipe by hand.
+
 1. Change `version` to the new release
 2. Update the URL in `sources`
 3. Update `checksums` to the SHA-256 of the new tarball
@@ -119,7 +134,16 @@ Include the following in the Pull Request.
 
 ## Checking for updates
 
-New upstream versions are not monitored automatically. Check them as follows.
+Recipes with an `update.conf` can be checked with `zpkg bump --check`.
+`bump-check.yml` in `zignos-recipes` also runs a daily detection and records the
+result in the job summary.
+
+```sh
+zpkg bump --check --all-channels
+zpkg bump --check --channel testing --json
+```
+
+For recipes without `update.conf`, check as before.
 
 - The upstream release page / announcements
 - Matching the `sources` URLs against `checksums`

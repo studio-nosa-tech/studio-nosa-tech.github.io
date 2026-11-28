@@ -1,0 +1,144 @@
+---
+title: バージョン更新 (zpkg bump)
+description: update.conf による上流検出と、安全にレシピを更新するための zpkg bump の使い方。
+---
+
+## 概要
+
+`zpkg bump` は上流の新バージョンを検出し、レシピの `version` / `sources` /
+`checksums` / `build` / `revision` をまとめて更新します。
+
+検出は**オプトイン**です。レシピディレクトリに `update.conf` を置いたものだけが
+対象になり、置いていないレシピは従来どおり手動で更新します。`--check` は
+レシピを書き換えないため、まず全体の差分を確認できます。
+
+```sh
+# 検出だけ(読み取り専用)
+zpkg bump --check --all-channels
+zpkg bump --check --channel testing curl mesa
+
+# 明示バージョンで適用(update.conf が無くても使える)
+zpkg bump hwdata 0.413 --channel stable --apply
+
+# 上流検出で適用し、ビルドまで検証する
+zpkg bump mesa --channel testing --apply --build
+
+# コミット / PR(PR は --build と --yes が必須)
+zpkg bump mesa --channel testing --apply --build --commit
+zpkg bump mesa --channel testing --apply --build --pr --yes
+```
+
+## 安全装置
+
+`bump` は「がばがば」にならないよう、検出と適用を分離しています。
+
+1. `--check` は読み取り専用。`--apply` を明示したときだけ書き込む
+2. 新しいソースを実際に取得して SHA-256 を計算する
+3. 書き換え後のレシピを一時ディレクトリで再ロードして検証する
+4. 複数レシピは「prepare → write → build」の順に処理し、失敗時は全ファイルを
+   バックアップから戻す
+5. `.git` があるツリーでは未コミット変更があると拒否する(`--force` で回避)
+6. ダウングレードは既定で拒否(`--allow-downgrade`)、同一バージョンは
+   `--accept-retag` を付けたときだけ checksums を再計算する
+7. `--pr` は `--build` と `--yes` を要求し、PR を開くだけで自動マージしない
+8. `SERIES` を外れた候補は拒否する(`--allow-series-change` で明示許可)
+
+ビルドまで成功したレシピだけが「適用済み」になります。`--build` を付けた場合、
+失敗すると書き込みもロールバックされます。
+
+## update.conf
+
+`KEY=VALUE` 形式で、`#` から始まる行はコメントです。`TYPE` によって使うキーが
+変わります。
+
+| TYPE | 必須 | 説明 |
+|---|---|---|
+| `github` | `REPO`, `TAG_REGEX` | GitHub Releases → タグの順に検出。`PRERELEASE=1` で rc も候補にする |
+| `kernel` | `SERIES` | kernel.org の `releases.json`。`SERIES=mainline` または `6.18` などの系列 |
+| `url` | `URL`, `REGEX` | 一覧ページを正規表現で走査する。キャプチャ 1 つを版として使う |
+| `self` | `ARCHIVE` | 自前アーカイブ。`--source` と明示バージョンが必要 |
+| `manual` | — | 自動検出しない(同伴更新専用など) |
+
+主なキー:
+
+| キー | 意味 |
+|---|---|
+| `SERIES` | 版の接頭辞。上流がブランチを維持する場合に固定する |
+| `PRERELEASE` | `1` で alpha / beta / rc を候補に含める(既定は除外) |
+| `SOURCE_TEMPLATE` | ソース URL のテンプレート。`${VERSION}` `${TAG}` `${MAJOR}` `${MINOR}` `${SERIES}` `${NAME}` が使える |
+| `SOURCE1`..`SOURCE16` | 複数ソース用。`SOURCE_TEMPLATE` とは併用不可 |
+| `COMPANION` | 同じ版へ更新する同伴レシピ(例: `linux-headers`) |
+| `BUILD_REWRITE` | ビルドスクリプト内の旧バージョン文字列を書き換える(既定 `1`) |
+
+### 例
+
+```ini
+# testing/desktop/mesa/update.conf
+TYPE=url
+URL=https://archive.mesa3d.org/
+REGEX=mesa-([0-9]+\.[0-9]+\.[0-9]+)\.tar\.xz
+SOURCE_TEMPLATE=https://archive.mesa3d.org/mesa-${VERSION}.tar.xz
+SERIES=26.3
+```
+
+```ini
+# testing/core/linux/update.conf
+TYPE=kernel
+SERIES=7.3
+SOURCE_TEMPLATE=https://cdn.kernel.org/pub/linux/kernel/v${MAJOR}.x/linux-${VERSION}.tar.xz
+COMPANION=linux-headers
+```
+
+```ini
+# testing/desktop/tessa/update.conf
+TYPE=github
+REPO=Keychrom/Tessa
+TAG_REGEX=^v?([0-9]+\.[0-9]+\.[0-9]+)$
+SOURCE_TEMPLATE=https://github.com/Keychrom/Tessa/archive/refs/tags/v${VERSION}.tar.gz
+```
+
+## チャンネルごとの方針
+
+`SERIES` は上流がブランチを維持するパッケージだけに設定します。
+
+- **linux** — stable は LTS 系列(`6.18`)、testing は `7.3`、unstable は
+  `mainline` + `PRERELEASE=1`
+- **mesa** — stable は `26.2`、testing / unstable は `26.3`。ブランチ内の
+  パッチだけを拾う
+- **curl / hwdata** — 最新版しか保守されないため `SERIES` を置かず、チャンネル
+  ごとに適用時期を選ぶ
+
+`--all-channels` は全チャンネルを検出しますが、適用はチャンネルを指定して
+1 つずつ行うのが基本です。unstable → testing → stable の順に昇格させます。
+
+## ビルドスクリプトの書き換え
+
+多くのレシピは `cd "$ZPKG_SRC/foo-$ZPKG_VERSION"` のように環境変数を使いますが、
+`cd "$ZPKG_SRC/foo-1.2.3"` と直書きしているものもあります。`bump` は旧バージョン
+文字列を境界付きで置換し、`1.0` が `1.0.1` の一部を壊さないようにします。
+
+書き換えできないハードコードを検出した場合はエラーで停止します。
+`BUILD_REWRITE=0` または `--no-build-rewrite` で無効化できます。
+
+`revision` は上流バージョンが変わった時点で削除します(チャンネル固有の改訂は
+新しい版に引き継がない)。保持する場合は `--keep-revision` を付けます。
+
+## CI と PR
+
+`--check --json --exit-code` は更新があるとき終了コード 2 を返します。
+`zignos-recipes` の `bump-check.yml` は毎日 `--check` を実行し、結果を
+ジョブサマリと artifact に残します。GitHub ホステッドランナーではパッケージの
+ビルドは行いません。
+
+`--build` と `--pr` はビルド環境で実行してください。`--commit` は
+`bump/<pkg>-<version>` ブランチにコミットし、`--pr --yes` はそのブランチを
+push して `gh pr create` を呼びます。PR の本文にはチャンネル・パッケージ・
+ビルド結果が入ります。
+
+## 制限
+
+- `update.conf` の無いレシピは検出対象外(明示バージョンなら適用可能)
+- GitHub API のレート制限(未認証 60 回/時)。CI では `GITHUB_TOKEN` を使う
+- 上流の署名検証は行わない。取得したソースの SHA-256 を記録するだけ
+- 依存関係の変更(soname 変更など)は検出しない。`--build` と実機確認で補う
+- 自動マージはしない
