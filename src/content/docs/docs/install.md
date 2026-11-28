@@ -129,6 +129,8 @@ doas zignos-installer
 - root のパスワードは設定されません。必要なら `doas passwd root` で設定できます
 - eMMC (`/dev/mmcblk*`) と NVMe (`/dev/nvme*`) もインストール先に選べます。
   パーティション名は `mmcblk0p1` / `nvme0n1p1` になります
+- eMMC/NVMe 対応は新しい Live イメージに含まれます。20261125 公開イメージは
+  旧カーネルのため、eMMC/NVMe が表示されない場合があります
 
 ## stage3 からインストール(1〜10 章)
 

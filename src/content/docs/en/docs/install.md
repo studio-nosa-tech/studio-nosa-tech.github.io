@@ -131,6 +131,8 @@ SDDM appears after the reboot. Log in as the user you created.
 - No root password is set. Set one with `doas passwd root` if you need it
 - eMMC (`/dev/mmcblk*`) and NVMe (`/dev/nvme*`) disks can also be selected as
   the target. Partition names are `mmcblk0p1` / `nvme0n1p1`
+- eMMC/NVMe support is included in new Live images. The published 20261125
+  image uses the older kernel and may not show eMMC/NVMe devices
 
 ## Install from stage3 (sections 1–10)
 
