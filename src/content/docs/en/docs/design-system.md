@@ -95,8 +95,8 @@ rolling).
   testing uses 7.3.6, and unstable uses 7.4-rc3 mainline
 - **Based on x86_64_defconfig**, merge `core/linux/x86_64-generic.config` with
   `merge_config.sh` (policy: "basically boot on any machine, fine-tune the details yourself")
-- **Drivers needed for boot are built in (=y)**: ACPI/APIC, SATA AHCI, NVMe, USB
-  (XHCI/EHCI/OHCI/UHCI + storage + HID + AT keyboard), VT/VGA/simpledrm/fbcon,
+- **Drivers needed for boot are built in (=y)**: ACPI/APIC, SATA AHCI, NVMe, MMC/SDHCI
+  (eMMC), USB (XHCI/EHCI/OHCI/UHCI + storage + HID + AT keyboard), VT/VGA/simpledrm/fbcon,
   ext4/vfat, virtio, and the main wired NICs. The initramfs works with busybox alone
 - **Additional hardware is modules (=m)**: GPUs (i915/amdgpu/nouveau/radeon), WiFi
   (iwlwifi/ath/rtw/mt76/brcmfmac), additional NICs, XFS/Btrfs/NTFS3, etc.

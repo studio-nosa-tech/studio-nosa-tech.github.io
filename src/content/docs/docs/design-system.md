@@ -95,8 +95,8 @@ description: init、コンソール、サービス、特権昇格、カーネル
   testing は 7.3.6、unstable は 7.4-rc3 mainline を使う
 - **x86_64_defconfig をベース**に `core/linux/x86_64-generic.config` を
   `merge_config.sh` でマージする(「基本はどの端末でも起動、細部は個人で弄る」方針)
-- **起動に必要なドライバは組み込み(=y)**: ACPI/APIC、SATA AHCI、NVMe、USB
-  (XHCI/EHCI/OHCI/UHCI + storage + HID + AT キーボード)、VT/VGA/simpledrm/fbcon、
+- **起動に必要なドライバは組み込み(=y)**: ACPI/APIC、SATA AHCI、NVMe、MMC/SDHCI(eMMC)、
+  USB(XHCI/EHCI/OHCI/UHCI + storage + HID + AT キーボード)、VT/VGA/simpledrm/fbcon、
   ext4/vfat、virtio、主要有線 NIC。initramfs は busybox だけで動く
 - **追加ハードウェアはモジュール(=m)**: GPU(i915/amdgpu/nouveau/radeon)、WiFi
   (iwlwifi/ath/rtw/mt76/brcmfmac)、追加 NIC、XFS/Btrfs/NTFS3 など。

@@ -21,7 +21,7 @@ Read the comparison first, then follow the route that fits.
 | Channel | testing | stable / testing / unstable |
 | Network | Not needed during install | Needed for packages |
 | Disk layout | GPT+ESP or MBR created automatically | Manual (LVM / LUKS possible) |
-| Target disk | SATA / USB (no eMMC or NVMe) | SATA / USB / NVMe (eMMC only if SystemRescue sees it) |
+| Target disk | SATA / USB / NVMe / eMMC | SATA / USB / NVMe (eMMC only if SystemRescue sees it) |
 | Customization | Limited | Full |
 | Best for | Trying it out / a standard desktop | Minimal systems / servers / full control |
 
@@ -51,14 +51,10 @@ Read the comparison first, then follow the route that fits.
 - Needs a network to fetch packages
 - The desktop is a separate install
 
-> **Important**: the current TUI installer (Live DVD) does not support
-> installing to **eMMC (`/dev/mmcblk*`) or NVMe (`/dev/nvme*`) devices**.
-> Use the manual stage3 procedure for those disks.
-
-> **Caution**: `<DISK>` is a **whole disk** such as `/dev/nvme0n1` or
-> `/dev/sda`, and `<PART>` is a partition such as `nvme0n1p1` or `sda1`.
-> Running the commands destroys all data on the target disk. Always confirm
-> with `lsblk`.
+> **Caution**: `<DISK>` is a **whole disk** such as `/dev/nvme0n1`,
+> `/dev/mmcblk0` or `/dev/sda`, and `<PART>` is a partition such as
+> `nvme0n1p1`, `mmcblk0p1` or `sda1`. Running the commands destroys all data
+> on the target disk. Always confirm with `lsblk`.
 
 ## Install from the Live DVD
 
@@ -72,7 +68,7 @@ session.
 - A USB drive of 8 GB or more
 - 2 GiB of memory (4 GiB recommended)
 - The Live DVD ISO from the [download page](/en/download/#live) (about 4.4 GB)
-- Target disk: SATA or USB (eMMC and NVMe are not supported)
+- Target disk: SATA / USB / NVMe / eMMC
 - No network during the install
 
 ### Download and verify
@@ -133,8 +129,8 @@ SDDM appears after the reboot. Log in as the user you created.
 - The whole disk is erased; confirm the target with `lsblk`
 - Secure Boot must be disabled (GRUB and the kernel are unsigned)
 - No root password is set. Set one with `doas passwd root` if you need it
-- The current TUI installer cannot install to eMMC (`/dev/mmcblk*`) or
-  NVMe (`/dev/nvme*`) disks; use the manual stage3 procedure
+- eMMC (`/dev/mmcblk*`) and NVMe (`/dev/nvme*`) disks can also be selected as
+  the target. Partition names are `mmcblk0p1` / `nvme0n1p1`
 
 ## Install from stage3 (sections 1–10)
 
@@ -159,7 +155,7 @@ stage3 is about 1.1 GiB. Space for the kernel, GRUB, additional packages and
 the build cache is required separately.
 
 NVMe appears as `/dev/nvme0n1` and eMMC as `/dev/mmcblk0`. Installing to eMMC
-requires the MMC / SDHCI drivers.
+requires the MMC / SDHCI drivers; the ZIGNOS kernel has them built in.
 
 ## Supported firmware
 
