@@ -3,29 +3,32 @@ import PageLayout from '../../layouts/PageLayout.astro';
 ---
 
 <PageLayout
-  title="zpkg 0.6.0 — レシピのバージョン更新を自動化 — ZIGNOS"
-  description="zpkg 0.6.0 で追加した zpkg bump と update.conf の紹介。上流検出、安全装置、パイロット、CI 連携。"
+  title="zpkg 0.6.1 — レシピのバージョン更新を自動化 — ZIGNOS"
+  description="zpkg 0.6.1 で追加した zpkg bump と update.conf の紹介。上流検出、安全装置、パイロット、CI 連携。"
 >
   <div class="wrap">
     <section class="page-hero">
       <span class="eyebrow">PROJECT · ZPKG</span>
-      <h1>zpkg 0.6.0</h1>
+      <h1>zpkg 0.6.1</h1>
       <p>2026-11-29</p>
     </section>
 
     <div class="prose">
       <div class="notice">
-        <strong>zpkg 0.6.0 を公開しました。</strong>
+        <strong>zpkg 0.6.1 を公開しました。</strong>
         stable / testing / unstable の全チャンネルに同梱済みです。使い方と
         <code>update.conf</code> の仕様は
         <a href="/docs/packaging/bump/">バージョン更新 (zpkg bump)</a> にまとめています。
+        0.6.1 では <code>--pr</code> が <code>gh</code> 無しでもブランチを push し、
+        compare URL を表示するようになりました(<code>gh</code> は
+        <code>github-cli</code> レシピで導入できます)。
       </div>
 
       <h2>レシピ更新の負担を減らす</h2>
       <p>
         これまで上流の新リリースへ追従するには、<code>version</code>、
         <code>sources</code>、<code>checksums</code>、<code>revision</code> を
-        レシピごとに手で書き換える必要がありました。zpkg 0.6.0 の
+        レシピごとに手で書き換える必要がありました。zpkg 0.6.1 の
         <code>zpkg bump</code> は、この作業を検出と適用に分けて自動化します。
       </p>
 
@@ -59,7 +62,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 
       <h2>パイロット</h2>
       <p>
-        まずは代表的な 7 レシピを全チャンネルで監視しています。
+        まずは代表的な 8 レシピを全チャンネルで監視しています。
       </p>
       <table>
         <thead>
@@ -73,16 +76,17 @@ import PageLayout from '../../layouts/PageLayout.astro';
           <tr><td><code>desktop/hwdata</code></td><td>github</td><td>タグ <code>v0.413</code> 形式</td></tr>
           <tr><td><code>desktop/tessa</code></td><td>github</td><td>タグ <code>v0.2.5</code> 形式</td></tr>
           <tr><td><code>main/curl</code></td><td>url</td><td>最新の 8.x を追跡</td></tr>
+          <tr><td><code>main/github-cli</code></td><td>github</td><td><code>cli/cli</code> のタグ <code>v2.106.0</code> 形式</td></tr>
         </tbody>
       </table>
       <div class="stats">
         <div class="stat">
-          <strong>0.6.0</strong>
+          <strong>0.6.1</strong>
           <span>zpkg</span>
         </div>
         <div class="stat">
-          <strong>21</strong>
-          <span>監視中のレシピ (7 × 3 チャンネル)</span>
+          <strong>24</strong>
+          <span>監視中のレシピ (8 × 3 チャンネル)</span>
         </div>
         <div class="stat">
           <strong>3</strong>
@@ -103,6 +107,12 @@ zpkg bump mesa --channel testing --apply --build
 
 # レビュー用の PR を作る(--build と --yes が必須)
 zpkg bump mesa --channel testing --apply --build --pr --yes</code></pre>
+      <p>
+        <code>--pr</code> はブランチを push し、<code>gh</code> があれば PR を
+        作成します。<code>gh</code> は今回 <code>github-cli</code> レシピとして
+        stable / testing / unstable に追加しました。未導入の環境では compare URL を
+        表示するので、ブラウザから PR を作成できます。
+      </p>
       <p>
         <code>--check --json --exit-code</code> は更新があるとき終了コード 2 を
         返します。レシピリポジトリでは毎日 <code>bump --check</code> を回し、

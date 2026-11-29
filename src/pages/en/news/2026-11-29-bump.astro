@@ -4,22 +4,25 @@ import PageLayout from '../../../layouts/PageLayout.astro';
 
 <PageLayout
   lang="en"
-  title="zpkg 0.6.0 — automated recipe version bumps — ZIGNOS"
-  description="zpkg bump and update.conf in zpkg 0.6.0: upstream detection, safety model, pilots and CI."
+  title="zpkg 0.6.1 — automated recipe version bumps — ZIGNOS"
+  description="zpkg bump and update.conf in zpkg 0.6.1: upstream detection, safety model, pilots and CI."
 >
   <div class="wrap">
     <section class="page-hero">
       <span class="eyebrow">PROJECT · ZPKG</span>
-      <h1>zpkg 0.6.0</h1>
+      <h1>zpkg 0.6.1</h1>
       <p>2026-11-29</p>
     </section>
 
     <div class="prose">
       <div class="notice">
-        <strong>zpkg 0.6.0 is available.</strong>
+        <strong>zpkg 0.6.1 is available.</strong>
         It ships in the stable, testing and unstable channels. Usage and the
         <code>update.conf</code> format are documented in
         <a href="/en/docs/packaging/bump/">Version bumps (zpkg bump)</a>.
+        In 0.6.1, <code>--pr</code> also pushes the branch and prints a compare
+        URL when <code>gh</code> is not installed (install it with the
+        <code>github-cli</code> recipe).
       </div>
 
       <h2>Less manual recipe work</h2>
@@ -27,7 +30,7 @@ import PageLayout from '../../../layouts/PageLayout.astro';
         Following a new upstream release used to mean editing
         <code>version</code>, <code>sources</code>, <code>checksums</code> and
         <code>revision</code> by hand for every recipe. <code>zpkg bump</code>
-        in zpkg 0.6.0 automates this by separating detection from application.
+        in zpkg 0.6.1 automates this by separating detection from application.
       </p>
 
       <h2>Opt-in detection</h2>
@@ -61,7 +64,7 @@ import PageLayout from '../../../layouts/PageLayout.astro';
 
       <h2>Pilots</h2>
       <p>
-        Seven representative recipes are monitored in every channel.
+        Eight representative recipes are monitored in every channel.
       </p>
       <table>
         <thead>
@@ -75,16 +78,17 @@ import PageLayout from '../../../layouts/PageLayout.astro';
           <tr><td><code>desktop/hwdata</code></td><td>github</td><td>tags such as <code>v0.413</code></td></tr>
           <tr><td><code>desktop/tessa</code></td><td>github</td><td>tags such as <code>v0.2.5</code></td></tr>
           <tr><td><code>main/curl</code></td><td>url</td><td>follows the latest 8.x</td></tr>
+          <tr><td><code>main/github-cli</code></td><td>github</td><td>tags such as <code>v2.106.0</code> from <code>cli/cli</code></td></tr>
         </tbody>
       </table>
       <div class="stats">
         <div class="stat">
-          <strong>0.6.0</strong>
+          <strong>0.6.1</strong>
           <span>zpkg</span>
         </div>
         <div class="stat">
-          <strong>21</strong>
-          <span>monitored recipes (7 × 3 channels)</span>
+          <strong>24</strong>
+          <span>monitored recipes (8 × 3 channels)</span>
         </div>
         <div class="stat">
           <strong>3</strong>
@@ -105,6 +109,13 @@ zpkg bump mesa --channel testing --apply --build
 
 # Open a review PR (requires --build and --yes)
 zpkg bump mesa --channel testing --apply --build --pr --yes</code></pre>
+      <p>
+        <code>--pr</code> pushes the branch and opens the PR when <code>gh</code>
+        is installed. <code>gh</code> is now packaged as the
+        <code>github-cli</code> recipe in stable, testing and unstable. Without
+        it, the command prints a compare URL so the PR can be opened in a
+        browser.
+      </p>
       <p>
         <code>--check --json --exit-code</code> exits with status 2 when an
         update is available. The recipe repository now runs

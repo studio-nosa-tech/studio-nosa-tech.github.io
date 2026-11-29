@@ -131,8 +131,9 @@ writes the result to the job summary and an artifact. GitHub-hosted runners do
 not build packages.
 
 Run `--build` and `--pr` on a build host. `--commit` commits to a
-`bump/<pkg>-<version>` branch, and `--pr --yes` pushes it and calls
-`gh pr create`. The PR body lists the channel, packages and build result.
+`bump/<pkg>-<version>` branch, and `--pr --yes` pushes it. When `gh` is
+installed (the `github-cli` recipe) it opens the PR; otherwise it prints a
+GitHub compare URL. The PR body lists the channel, packages and build result.
 
 ## Limitations
 

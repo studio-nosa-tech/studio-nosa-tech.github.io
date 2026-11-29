@@ -132,7 +132,8 @@ SOURCE_TEMPLATE=https://github.com/Keychrom/Tessa/archive/refs/tags/v${VERSION}.
 
 `--build` と `--pr` はビルド環境で実行してください。`--commit` は
 `bump/<pkg>-<version>` ブランチにコミットし、`--pr --yes` はそのブランチを
-push して `gh pr create` を呼びます。PR の本文にはチャンネル・パッケージ・
+push します。`gh`(`github-cli` レシピ)があれば PR を作成し、無ければ
+compare URL を表示します。PR の本文にはチャンネル・パッケージ・
 ビルド結果が入ります。
 
 ## 制限
