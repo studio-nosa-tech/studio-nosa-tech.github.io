@@ -1,0 +1,76 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import release from '../../data/release.json';
+import live from '../../data/live.json';
+---
+
+<PageLayout
+  title={`ZIGNOS ${release.release} — Live 2026.11.29 (Alpha) と stage3 ${release.stage3.revision}`}
+  description={`ZIGNOS ${release.release} のリリース。GUI インストーラを備えた Live 2026.11.29 (Alpha) と stage3 ${release.stage3.revision}。`}
+>
+  <div class="wrap">
+    <section class="page-hero">
+      <span class="eyebrow">RELEASE · 2026.11.29</span>
+      <h1>ZIGNOS 2026.11.29</h1>
+      <p>{release.build_date} / Live 2026.11.29 (Alpha) + stage3 {release.stage3.revision}</p>
+    </section>
+
+    <div class="prose">
+      <div class="notice">
+        <strong>Live ISO は SourceForge で公開準備中です。</strong>
+        {' '}<a href={live.folder}>2026.11.29 (Alpha) フォルダ</a>にアップロード中です。
+        アップロード完了後に <code>{live.filename}</code> を取得できます。
+        stage3 とレシピツリーは GitHub Releases で公開します。
+      </div>
+
+      <h2>Live デスクトップ 2026.11.29 (Alpha)</h2>
+      <p>
+        Testing + KDE Plasma 6 の Live デスクトップに、<strong>Qt 6 / QML の
+        GUI インストーラ</strong>を追加しました。オフラインインストールは
+        Live 環境をそのままディスクへコピーします。オンラインインストールは
+        現在準備中です。
+      </p>
+      <ul>
+        <li>GUI インストーラ: ようこそ / 地域 / ディスク / ユーザー / 確認 / インストール / 完了</li>
+        <li>USB ハイブリッド ISO: BIOS / UEFI の両方で USB 起動に対応</li>
+        <li>インストール先のログインマネージャーを Plasma Login Manager に変更</li>
+        <li>Live の画面ロックを無効化し、誤ロック時は <code>live</code> で解除可能</li>
+        <li>TUI インストーラはアプリケーションメニューのフォールバックとして残存</li>
+      </ul>
+      <table>
+        <tbody>
+          <tr><th>ファイル</th><td><code>{live.filename}</code></td></tr>
+          <tr><th>サイズ</th><td>{live.size.toLocaleString('en-US')} バイト</td></tr>
+          <tr><th>SHA-256</th><td><code class="hash">{live.sha256}</code></td></tr>
+          <tr><th>MD5</th><td><code class="hash">{live.md5}</code></td></tr>
+          <tr><th>SourceForge</th><td><a href={live.folder}>{live.folder}</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2>stage3 {release.stage3.revision}</h2>
+      <p>
+        stage3 は {release.stage3.package_count} パッケージ / 約
+        {release.stage3.size_mib} MiB。クリーンな r21 から再構築し、
+        <code>/etc/os-release</code> を 2026.11.29 / stable に更新しました。
+        live ユーザーや Live 専用設定は含みません。
+      </p>
+      <table>
+        <tbody>
+          <tr><th>リビジョン</th><td>{release.stage3.revision}</td></tr>
+          <tr><th>パッケージ</th><td>{release.stage3.package_count}</td></tr>
+          <tr><th>zpkg</th><td>{release.zpkg.version}</td></tr>
+          <tr><th>レシピ</th><td>{release.recipes.total}（stable / testing / unstable）</td></tr>
+          <tr><th>SHA-256</th><td><code class="hash">{release.stage3.sha256}</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>ダウンロード</h2>
+      <ul>
+        <li><a href={live.folder}>Live ISO (SourceForge · 2026.11.29 Alpha)</a></li>
+        <li><a href="/download/">stage3 / レシピツリー / zpkg</a></li>
+        <li><a href="/releases/current/">このリリースの詳細</a></li>
+        <li><a href="/docs/install/">インストールガイド</a></li>
+      </ul>
+    </div>
+  </div>
+</PageLayout>

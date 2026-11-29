@@ -1,0 +1,78 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+import release from '../../../data/release.json';
+import live from '../../../data/live.json';
+---
+
+<PageLayout
+  lang="en"
+  title={`ZIGNOS ${release.release} — Live 2026.11.29 (Alpha) and stage3 ${release.stage3.revision}`}
+  description={`ZIGNOS ${release.release}: the Live 2026.11.29 (Alpha) with a GUI installer and stage3 ${release.stage3.revision}.`}
+>
+  <div class="wrap">
+    <section class="page-hero">
+      <span class="eyebrow">RELEASE · 2026.11.29</span>
+      <h1>ZIGNOS 2026.11.29</h1>
+      <p>{release.build_date} / Live 2026.11.29 (Alpha) + stage3 {release.stage3.revision}</p>
+    </section>
+
+    <div class="prose">
+      <div class="notice">
+        <strong>The Live ISO is being prepared on SourceForge.</strong>
+        {' '}It is uploading to the
+        <a href={live.folder}>2026.11.29 (Alpha) folder</a>.
+        <code>{live.filename}</code> will be available when the upload completes.
+        stage3 and the recipe tree are published on GitHub Releases.
+      </div>
+
+      <h2>Live desktop 2026.11.29 (Alpha)</h2>
+      <p>
+        The Testing + KDE Plasma 6 Live desktop now includes a
+        <strong>Qt 6 / QML GUI installer</strong>. Offline installation copies
+        the running Live environment to the target disk. Online installation is
+        currently in preparation.
+      </p>
+      <ul>
+        <li>GUI installer: welcome / locale / disk / user / summary / install / complete</li>
+        <li>USB hybrid ISO: BIOS and UEFI USB boot</li>
+        <li>The installed system uses Plasma Login Manager</li>
+        <li>Live screen locking is disabled; <code>live</code> can unlock it if needed</li>
+        <li>The TUI installer remains in the application menu as a fallback</li>
+      </ul>
+      <table>
+        <tbody>
+          <tr><th>File</th><td><code>{live.filename}</code></td></tr>
+          <tr><th>Size</th><td>{live.size.toLocaleString('en-US')} bytes</td></tr>
+          <tr><th>SHA-256</th><td><code class="hash">{live.sha256}</code></td></tr>
+          <tr><th>MD5</th><td><code class="hash">{live.md5}</code></td></tr>
+          <tr><th>SourceForge</th><td><a href={live.folder}>{live.folder}</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2>stage3 {release.stage3.revision}</h2>
+      <p>
+        stage3 has {release.stage3.package_count} packages / about
+        {release.stage3.size_mib} MiB. It was rebuilt from a clean r21 base and
+        <code>/etc/os-release</code> now says 2026.11.29 / stable. It does not
+        include the live user or Live-only configuration.
+      </p>
+      <table>
+        <tbody>
+          <tr><th>Revision</th><td>{release.stage3.revision}</td></tr>
+          <tr><th>Packages</th><td>{release.stage3.package_count}</td></tr>
+          <tr><th>zpkg</th><td>{release.zpkg.version}</td></tr>
+          <tr><th>Recipes</th><td>{release.recipes.total} (stable / testing / unstable)</td></tr>
+          <tr><th>SHA-256</th><td><code class="hash">{release.stage3.sha256}</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Download</h2>
+      <ul>
+        <li><a href={live.folder}>Live ISO (SourceForge · 2026.11.29 Alpha)</a></li>
+        <li><a href="/en/download/">stage3 / recipe tree / zpkg</a></li>
+        <li><a href="/en/releases/current/">Release details</a></li>
+        <li><a href="/en/docs/install/">Installation guide</a></li>
+      </ul>
+    </div>
+  </div>
+</PageLayout>

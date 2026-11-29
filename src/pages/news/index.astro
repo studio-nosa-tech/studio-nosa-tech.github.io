@@ -27,12 +27,11 @@ const newsSlug = release.release.replace(/\./g, '-');
       </a>
       <a class="post-card" href={`/news/${newsSlug}/`}>
         <time datetime={release.build_date}>{release.build_date}</time>
-        <h2>ZIGNOS {release.release}</h2>
+        <h2>Live 2026.11.29 (Alpha) と stage3 {release.stage3.revision}</h2>
         <p>
-          stage3 {release.stage3.revision} は
-          {release.stage3.package_count} パッケージ / {release.stage3.size_mib} MiB、
-          zpkg {release.zpkg.version}。stable ベースを最新化し、locales と
-          Go ツールチェーンを収録した最初の正式リリースです。
+          Qt 6 / QML の GUI インストーラを備えた Live 2026.11.29 (Alpha) と、
+          {release.stage3.package_count} パッケージ / {release.stage3.size_mib} MiB の
+          stage3 {release.stage3.revision}。USB ハイブリッド ISO、オンラインは準備中です。
         </p>
       </a>
       <a class="post-card" href="/news/2026-11-19-alpha/">

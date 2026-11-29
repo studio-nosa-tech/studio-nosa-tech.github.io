@@ -117,12 +117,12 @@ zpkg install linux grub</code></pre>
       <p>
         <strong>ZIGNOS Live DVD {live.label}</strong> is a desktop Live image you can
         try without installing. It is based on the <code>{live.channel}</code> channel
-        and includes KDE Plasma 6 (Wayland), BIOS / UEFI boot, and a TUI installer.
+        and includes KDE Plasma 6 (Wayland), BIOS / UEFI boot, and a GUI installer (Qt6/QML).
       </p>
       <div class="notice">
         <strong>Distributed on SourceForge.</strong>
         {' '}Download <a href={live.download}>{live.filename}</a>
-        ({live.size.toLocaleString('en-US')} bytes / about 4.4 GB).
+        ({live.size.toLocaleString('en-US')} bytes / about 4.1 GB).
       </div>
       <table>
         <tbody>
@@ -139,11 +139,11 @@ zpkg install linux grub</code></pre>
       </p>
       <ul>
         <li>Write it to a USB drive of 8 GB or more with dd and boot from it (BIOS / UEFI).</li>
-        <li>The bundled TUI installer does not support eMMC or NVMe targets.</li>
+        <li>The GUI installer supports eMMC and NVMe targets. Online installation is in preparation.</li>
         <li>AMD and NVIDIA GPUs have not been verified on real hardware. The proprietary NVIDIA driver is not in the official repository (nouveau only).</li>
         <li>This is an alpha build. Report problems in the
           <a href="/en/docs/community/forum/">forum</a> or Issues.</li>
-        <li>Use the TUI installer inside the Live session (the stage3 procedure does not apply).</li>
+        <li>Use the GUI installer inside the Live session (the stage3 procedure does not apply).</li>
       </ul>
 
       <h2>Verification and security</h2>

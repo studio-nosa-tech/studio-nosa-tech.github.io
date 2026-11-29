@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "release": "2026.11.24",
+  "release": "2026.11.29",
   "channel": "stable",
   "availability": "available",
-  "generated": "2026-11-23T16:25:26Z",
-  "build_date": "2026-11-23",
+  "generated": "2026-11-29T14:45:38Z",
+  "build_date": "2026-11-29",
   "stage3": {
-    "revision": "r21",
-    "filename": "zignos-stage3-20261124-r21-x86_64.tar.xz",
-    "size": 1122508792,
-    "sha256": "66ec7b975ccc667e57bbb47709531016159419062f7e12c9b8583e33d7773e63",
-    "size_mib": 1071,
+    "revision": "r22",
+    "filename": "zignos-stage3-20261129-r22-x86_64.tar.xz",
+    "size": 1117734792,
+    "sha256": "92b598f4d65a34ea89ddd2710a13d827b2a9c00a5dbbabb96320373e417a5166",
+    "size_mib": 1066,
     "package_count": 64,
     "packages": [
       {
@@ -469,7 +469,7 @@
   "kernel": {
     "package": "linux",
     "version": "6.18.65",
-    "revision": 0,
+    "revision": 2,
     "in_stage3": false
   },
   "bootloader": {
@@ -480,29 +480,29 @@
   },
   "base": {
     "top_level": 39,
-    "closure": 72
+    "closure": 75
   },
   "recipes": {
-    "filename": "zignos-recipes-20261123-r21.tar.xz",
-    "size": 950448,
-    "sha256": "887912c027899373fb9d15e8fa1991e6bb87bd3ec077b39b7f390f807f5cf43c",
-    "per_channel": 429,
-    "total": 1307,
+    "filename": "zignos-recipes-20261129-r22.tar.xz",
+    "size": 999444,
+    "sha256": "2912c9541617ea0fc65432553b8ff16136f6ec99ba05d06d9a84fe8341f8dafa",
+    "per_channel": 452,
+    "total": 1376,
     "channels": {
       "stable": {
         "core": 78,
-        "main": 109,
-        "desktop": 242
+        "main": 113,
+        "desktop": 261
       },
       "testing": {
         "core": 78,
-        "main": 111,
-        "desktop": 250
+        "main": 115,
+        "desktop": 269
       },
       "unstable": {
         "core": 78,
-        "main": 111,
-        "desktop": 250
+        "main": 115,
+        "desktop": 269
       }
     }
   },
@@ -514,34 +514,34 @@
   },
   "source": {
     "zignos": {
-      "commit": "b663b87",
+      "commit": "2121f5e2d79d7cf69cbf724b5143c5648c664323",
       "dirty": false
     },
     "zpkg": {
-      "commit": "86bda7b",
+      "commit": "7a585a93cac3df53743c9413f6dc22e01df4ddf2",
       "dirty": false
     },
     "recipes": {
-      "commit": "cb23b52",
+      "commit": "9174572e2fde4b9d54fd8793863054f2e941c9ed",
       "dirty": false
     },
     "build": {
-      "commit": "9f8adad",
+      "commit": "1dd99dd117f28a73a01bb2804efec5c7e9db4a9e",
       "dirty": false
     }
   },
   "artifacts": [
     {
       "name": "stage3",
-      "filename": "zignos-stage3-20261124-r21-x86_64.tar.xz",
-      "size": 1122508792,
-      "sha256": "66ec7b975ccc667e57bbb47709531016159419062f7e12c9b8583e33d7773e63"
+      "filename": "zignos-stage3-20261129-r22-x86_64.tar.xz",
+      "size": 1117734792,
+      "sha256": "92b598f4d65a34ea89ddd2710a13d827b2a9c00a5dbbabb96320373e417a5166"
     },
     {
       "name": "recipes",
-      "filename": "zignos-recipes-20261123-r21.tar.xz",
-      "size": 950448,
-      "sha256": "887912c027899373fb9d15e8fa1991e6bb87bd3ec077b39b7f390f807f5cf43c"
+      "filename": "zignos-recipes-20261129-r22.tar.xz",
+      "size": 999444,
+      "sha256": "2912c9541617ea0fc65432553b8ff16136f6ec99ba05d06d9a84fe8341f8dafa"
     },
     {
       "name": "zpkg",
