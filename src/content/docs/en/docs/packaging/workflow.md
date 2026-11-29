@@ -71,8 +71,9 @@ zpkg install hello
 
 ## 4. Update an existing recipe
 
-For recipes with an `update.conf`, `zpkg bump` covers detection through build
-verification.
+`zpkg bump` uses `update.conf` when present and otherwise infers the detector
+from `version` and `sources`. Detection through build verification uses the
+same workflow.
 
 ```sh
 zpkg bump --check --channel testing hello
@@ -83,8 +84,8 @@ zpkg bump hello --channel testing --apply --build
 recipe, then writes; `--build` rolls everything back if the build fails. See
 [Version bumps (zpkg bump)](/en/docs/packaging/bump/) for details.
 
-Without `update.conf`, or when you do not want automatic detection, update the
-recipe by hand.
+For recipes that cannot be inferred, or when you do not want automatic
+detection, update the recipe by hand.
 
 1. Change `version` to the new release
 2. Update the URL in `sources`
@@ -134,16 +135,17 @@ Include the following in the Pull Request.
 
 ## Checking for updates
 
-Recipes with an `update.conf` can be checked with `zpkg bump --check`.
-`bump-check.yml` in `zignos-recipes` also runs a daily detection and records the
-result in the job summary.
+`zpkg bump --check` covers every recipe: recipes without an `update.conf` are
+inferred from `version` and `sources`. `bump-check.yml` in `zignos-recipes` also
+runs a daily detection and records the result in the job summary.
 
 ```sh
 zpkg bump --check --all-channels
 zpkg bump --check --channel testing --json
 ```
 
-For recipes without `update.conf`, check as before.
+For recipes that cannot be inferred, check as before. Adding `update.conf`
+opts them into automatic detection.
 
 - The upstream release page / announcements
 - Matching the `sources` URLs against `checksums`

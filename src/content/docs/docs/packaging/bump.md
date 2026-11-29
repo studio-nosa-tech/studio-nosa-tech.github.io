@@ -1,6 +1,6 @@
 ---
 title: バージョン更新 (zpkg bump)
-description: update.conf による上流検出と、安全にレシピを更新するための zpkg bump の使い方。
+description: update.conf と自動推論による上流検出、安全にレシピを更新する zpkg bump の使い方。
 ---
 
 ## 概要
@@ -8,9 +8,11 @@ description: update.conf による上流検出と、安全にレシピを更新�
 `zpkg bump` は上流の新バージョンを検出し、レシピの `version` / `sources` /
 `checksums` / `build` / `revision` をまとめて更新します。
 
-検出は**オプトイン**です。レシピディレクトリに `update.conf` を置いたものだけが
-対象になり、置いていないレシピは従来どおり手動で更新します。`--check` は
-レシピを書き換えないため、まず全体の差分を確認できます。
+検出方法は `update.conf` があればそれを優先し、無ければレシピの `version` と
+単一の `sources` から自動推論します。GitHub の archive / release URL と、
+版を含むファイル名の一覧 URL に対応します。全チャンネルの全レシピが
+`--check` の対象です。`--check` はレシピを書き換えないため、まず全体の差分を
+確認できます。
 
 ```sh
 # 検出だけ(読み取り専用)
@@ -27,6 +29,28 @@ zpkg bump mesa --channel testing --apply --build
 zpkg bump mesa --channel testing --apply --build --commit
 zpkg bump mesa --channel testing --apply --build --pr --yes
 ```
+
+## 全レシピを対象にした、開かれた更新の仕組み
+
+`update.conf` が無いレシピも、`version` と `sources` から検出方法を組み立てる
+ため、全チャンネルの全レシピが `--check` の対象になります。自動推論は次の形を
+扱います。
+
+- **GitHub archive** — `github.com/<owner>/<repo>/archive/refs/tags/<tag>...`
+- **GitHub release** — `github.com/<owner>/<repo>/releases/download/<tag>/<asset>`
+- **一覧 URL** — 版を含むファイル名、または `.../6.8.3/` のような版ディレクトリ
+  (親ディレクトリの一覧を読みます)
+
+メタパッケージ、複数ソース、コミット固定、独自形式のタグなど、推論できない
+上流だけが `manual` と表示されます。`update.conf` を置けば自動検出に参加でき、
+`TYPE=manual` なら明示的に除外できます。
+
+これにより、レシピを追加する人も保守する人も同じ手順で更新候補を確認し、
+PR を送れます。**誰でも開発に協力できるわかりやすい仕組み**です。
+
+全件の `--check` では、一時的に到達できない上流を `error` として表示し、
+残りのレシピの確認を続けます。特定のパッケージを指定したときは、その
+パッケージの検出エラーで停止します。
 
 ## 安全装置
 
@@ -48,12 +72,12 @@ zpkg bump mesa --channel testing --apply --build --pr --yes
 
 ## update.conf
 
-`KEY=VALUE` 形式で、`#` から始まる行はコメントです。`TYPE` によって使うキーが
-変わります。
+自動推論を上書きしたいときに置きます。`KEY=VALUE` 形式で、`#` から始まる行は
+コメントです。`TYPE` によって使うキーが変わります。
 
 | TYPE | 必須 | 説明 |
 |---|---|---|
-| `github` | `REPO`, `TAG_REGEX` | GitHub Releases → タグの順に検出。`PRERELEASE=1` で rc も候補にする |
+| `github` | `REPO`, `TAG_REGEX` | GitHub Releases とタグを統合して検出。`PRERELEASE=1` で rc も候補にする |
 | `kernel` | `SERIES` | kernel.org の `releases.json`。`SERIES=mainline` または `6.18` などの系列 |
 | `url` | `URL`, `REGEX` | 一覧ページを正規表現で走査する。キャプチャ 1 つを版として使う |
 | `self` | `ARCHIVE` | 自前アーカイブ。`--source` と明示バージョンが必要 |
@@ -138,7 +162,8 @@ compare URL を表示します。PR の本文にはチャンネル・パッケ�
 
 ## 制限
 
-- `update.conf` の無いレシピは検出対象外(明示バージョンなら適用可能)
+- 自動推論できない上流(メタパッケージ、複数ソース、コミット固定、独自形式の
+  タグなど)は `manual`。明示バージョンなら適用でき、`update.conf` で検出に参加できる
 - GitHub API のレート制限(未認証 60 回/時)。CI では `GITHUB_TOKEN` を使う
 - 上流の署名検証は行わない。取得したソースの SHA-256 を記録するだけ
 - 依存関係の変更(soname 変更など)は検出しない。`--build` と実機確認で補う

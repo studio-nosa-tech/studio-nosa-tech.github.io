@@ -29,7 +29,7 @@ description: zpkg レシピのファイル構成、メタデータ、依存、�
 | `provides` | 任意 | 仮想パッケージ |
 | `conflicts` | 任意 | 競合 |
 | `build_network` | 任意 | ビルド中のネットワーク許可(既定は sandbox 設定) |
-| `update.conf` | 任意 | `zpkg bump` の上流検出メタデータ。無い場合は自動検出しない |
+| `update.conf` | 任意 | `zpkg bump` の上流検出メタデータ。無い場合は `version` と `sources` から自動推論 |
 | `upgrade_warning` | 任意 | `zpkg upgrade` 時に表示する注意 |
 | `post_install` | 任意 | インストール後のフック |
 | `post_remove` | 任意 | 削除後のフック |

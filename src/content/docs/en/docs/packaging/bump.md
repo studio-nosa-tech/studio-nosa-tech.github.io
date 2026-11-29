@@ -1,6 +1,6 @@
 ---
 title: Version bumps (zpkg bump)
-description: Upstream detection with update.conf and how to update recipes safely with zpkg bump.
+description: Upstream detection with update.conf and automatic inference, plus how to update recipes safely with zpkg bump.
 ---
 
 ## Overview
@@ -8,9 +8,11 @@ description: Upstream detection with update.conf and how to update recipes safel
 `zpkg bump` detects new upstream releases and updates a recipe's `version`,
 `sources`, `checksums`, `build` and `revision` together.
 
-Detection is **opt-in**. Only recipes with an `update.conf` file participate;
-everything else keeps the manual workflow. `--check` never writes, so you can
-review the whole plan first.
+Detection uses `update.conf` when present. Otherwise it is inferred from the
+recipe's `version` and single `sources` entry: GitHub archive/release URLs and
+listing URLs with a version in the filename or a version directory are
+supported. Every recipe in every channel is covered by `--check`. `--check`
+never writes, so you can review the whole plan first.
 
 ```sh
 # Detection only (read-only)
@@ -27,6 +29,29 @@ zpkg bump mesa --channel testing --apply --build
 zpkg bump mesa --channel testing --apply --build --commit
 zpkg bump mesa --channel testing --apply --build --pr --yes
 ```
+
+## An open update path for every recipe
+
+Because recipes without `update.conf` are inferred from `version` and
+`sources`, every recipe in every channel participates in `--check`. Inference
+handles:
+
+- **GitHub archives** — `github.com/<owner>/<repo>/archive/refs/tags/<tag>...`
+- **GitHub releases** — `github.com/<owner>/<repo>/releases/download/<tag>/<asset>`
+- **Listing URLs** — a version in the filename, or a version directory such as
+  `.../6.8.3/` (the parent listing is read)
+
+Only upstreams that cannot be inferred (meta packages, multiple sources,
+commit pins, unusual tag formats) show up as `manual`. Adding `update.conf`
+opts them into detection; `TYPE=manual` opts out explicitly.
+
+This gives recipe authors and maintainers the same reviewable workflow for
+proposing updates: **a clear, understandable way for anyone to contribute to
+development.**
+
+A full `--check` reports an unreachable upstream as `error` and continues with
+the other recipes. When you name a specific package, its detection error stops
+the command.
 
 ## Safety model
 
@@ -49,12 +74,12 @@ failed build rolls the writes back.
 
 ## update.conf
 
-`KEY=VALUE` lines; lines starting with `#` are comments. The keys depend on
-`TYPE`.
+Use this file to override the inference. `KEY=VALUE` lines; lines starting with
+`#` are comments. The keys depend on `TYPE`.
 
 | TYPE | Required | Meaning |
 |---|---|---|
-| `github` | `REPO`, `TAG_REGEX` | GitHub Releases, then tags. `PRERELEASE=1` allows release candidates |
+| `github` | `REPO`, `TAG_REGEX` | Merges GitHub Releases and tags. `PRERELEASE=1` allows release candidates |
 | `kernel` | `SERIES` | kernel.org `releases.json`; `SERIES=mainline` or a numeric series such as `6.18` |
 | `url` | `URL`, `REGEX` | Scrape a listing page; one capture group is the version |
 | `self` | `ARCHIVE` | Self-hosted archive; needs `--source` and an explicit version |
@@ -137,7 +162,9 @@ GitHub compare URL. The PR body lists the channel, packages and build result.
 
 ## Limitations
 
-- Recipes without `update.conf` are not detected (an explicit version still works)
+- Upstreams that cannot be inferred (meta packages, multiple sources, commit
+  pins, unusual tag formats) stay `manual`; an explicit version still works,
+  and `update.conf` opts them into detection
 - GitHub API rate limits apply (60 requests/hour unauthenticated); CI uses
   `GITHUB_TOKEN`
 - Upstream signatures are not verified; the SHA-256 of the downloaded source is

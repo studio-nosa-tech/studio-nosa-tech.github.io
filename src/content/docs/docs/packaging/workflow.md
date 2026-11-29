@@ -68,7 +68,8 @@ zpkg install hello
 
 ## 4. 既存レシピを更新する
 
-`update.conf` があるレシピは `zpkg bump` で検出からビルド検証まで行えます。
+`zpkg bump` は `update.conf` があればそれを優先し、無ければ `version` と
+`sources` から検出方法を推論します。検出からビルド検証まで同じ手順で行えます。
 
 ```sh
 zpkg bump --check --channel testing hello
@@ -80,7 +81,7 @@ zpkg bump hello --channel testing --apply --build
 ロールバックします。詳しくは
 [バージョン更新 (zpkg bump)](/docs/packaging/bump/) を参照してください。
 
-`update.conf` が無いレシピ、または自動検出に任せたくない場合は手動で更新します。
+自動推論できないレシピ、または自動検出に任せたくない場合は手動で更新します。
 
 1. `version` を新しい版へ変更
 2. `sources` の URL を更新
@@ -128,7 +129,8 @@ Pull Request には次を添えてください。
 
 ## 更新の確認
 
-`update.conf` を置いたレシピは `zpkg bump --check` で上流を確認できます。
+`zpkg bump --check` は全レシピを対象に上流を確認できます。`update.conf` が
+無いレシピも `version` と `sources` から検出方法を推論します。
 `zignos-recipes` の `bump-check.yml` も毎日検出し、結果をジョブサマリに残します。
 
 ```sh
@@ -136,7 +138,8 @@ zpkg bump --check --all-channels
 zpkg bump --check --channel testing --json
 ```
 
-`update.conf` が無いレシピは従来どおり、次の方法で確認します。
+自動推論できないレシピは従来どおり、次の方法で確認します。`update.conf` を
+追加すれば自動検出の対象にできます。
 
 - 上流のリリースページ / アナウンス
 - `sources` の URL と `checksums` の照合

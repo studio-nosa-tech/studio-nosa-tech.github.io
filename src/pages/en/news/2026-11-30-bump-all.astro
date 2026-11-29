@@ -1,0 +1,91 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  lang="en"
+  title="zpkg 0.6.2 — version bumps for every recipe, open to everyone — ZIGNOS"
+  description="zpkg 0.6.2 extends zpkg bump to every recipe. Recipes without update.conf are inferred from version and sources: a clear, understandable way for anyone to contribute to development."
+>
+  <div class="wrap">
+    <section class="page-hero">
+      <span class="eyebrow">PROJECT · ZPKG</span>
+      <h1>zpkg 0.6.2</h1>
+      <p>2026-11-30</p>
+    </section>
+
+    <div class="prose">
+      <div class="notice">
+        <strong>zpkg 0.6.2 is in the recipe tree.</strong>
+        It can be built from the stable, testing and unstable channels. Usage
+        and the safety model are documented in
+        <a href="/en/docs/packaging/bump/">Version bumps (zpkg bump)</a>.
+      </div>
+
+      <h2>Every recipe is a bump target</h2>
+      <p>
+        zpkg 0.6.1 monitored only the eight pilot recipes that carried an
+        <code>update.conf</code>. In 0.6.2, a recipe without that file also gets
+        its detector inferred from <code>version</code> and <code>sources</code>.
+        Every recipe in stable, testing and unstable now participates in
+        <code>zpkg bump --check</code>.
+      </p>
+
+      <h2>What inference understands</h2>
+      <ul>
+        <li><strong>GitHub archives</strong> — <code>github.com/&lt;owner&gt;/&lt;repo&gt;/archive/refs/tags/&lt;tag&gt;...</code></li>
+        <li><strong>GitHub releases</strong> — <code>github.com/&lt;owner&gt;/&lt;repo&gt;/releases/download/&lt;tag&gt;/&lt;asset&gt;</code></li>
+        <li><strong>Listing URLs</strong> — a version in the filename, or a version directory such as <code>.../6.8.3/</code> (the parent listing is read)</li>
+      </ul>
+      <p>
+        Only upstreams that cannot be inferred — meta packages, multiple
+        sources, commit pins, unusual tag formats — show up as
+        <code>manual</code>. Adding <code>update.conf</code> opts a recipe into
+        detection, and <code>TYPE=manual</code> opts out explicitly. The escape
+        hatch stays available, while most recipes need no metadata at all.
+      </p>
+
+      <h2>A clear way for anyone to contribute</h2>
+      <p>
+        Recipe authors and maintainers use the same command to review update
+        candidates. <code>--check</code> is read-only, so you can inspect the
+        diff first and then move on to build verification and a pull request.
+      </p>
+      <p>
+        <strong>This is a clear, understandable way for anyone to contribute to
+        development.</strong> There is no special setup and no per-upstream tool
+        to learn.
+      </p>
+      <pre><code># Review update candidates in every channel (read-only)
+zpkg bump --check --all-channels
+
+# Detect, apply and build-verify one recipe
+zpkg bump mesa --channel testing --apply --build
+
+# Open a review PR (requires --build and --yes)
+zpkg bump mesa --channel testing --apply --build --pr --yes</code></pre>
+      <p>
+        A full <code>--check</code> reports an unreachable upstream as
+        <code>error</code> and continues with the other recipes. When you name a
+        specific package, its detection error stops the command.
+      </p>
+
+      <h2>The safety model is unchanged</h2>
+      <ul>
+        <li><code>--check</code> is read-only; files are written only with an explicit <code>--apply</code></li>
+        <li>The new source is downloaded and hashed with SHA-256, and the rewritten recipe is reloaded for validation</li>
+        <li>Every file is restored from a backup on failure; a failed <code>--build</code> also rolls back</li>
+        <li><code>--pr</code> requires <code>--build</code> and <code>--yes</code>, and never merges automatically</li>
+      </ul>
+
+      <h2>Links</h2>
+      <ul>
+        <li><a href="/en/docs/packaging/bump/">Version bumps (zpkg bump)</a></li>
+        <li><a href="/en/docs/packaging/workflow/">Packaging workflow</a></li>
+        <li><a href="https://github.com/studio-nosa-tech/zpkg">zpkg repository</a></li>
+        <li><a href="https://github.com/studio-nosa-tech/zignos-recipes">zignos-recipes</a></li>
+        <li><a href="/en/news/">News</a></li>
+      </ul>
+    </div>
+  </div>
+</PageLayout>

@@ -29,7 +29,7 @@ installed with `zpkg overlay add zignos-menu`. See
 | `provides` | Optional | Virtual packages |
 | `conflicts` | Optional | Conflicts |
 | `build_network` | Optional | Network access during the build (default from the sandbox settings) |
-| `update.conf` | Optional | Upstream detection metadata for `zpkg bump`; no file means no detection |
+| `update.conf` | Optional | Upstream detection metadata for `zpkg bump`; without it, detection is inferred from `version` and `sources` |
 | `upgrade_warning` | Optional | Warning shown during `zpkg upgrade` |
 | `post_install` | Optional | Hook after install |
 | `post_remove` | Optional | Hook after removal |

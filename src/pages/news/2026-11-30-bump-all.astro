@@ -1,0 +1,90 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  title="zpkg 0.6.2 — 全レシピのバージョン更新を、誰でも — ZIGNOS"
+  description="zpkg 0.6.2 で zpkg bump を全レシピへ。update.conf が無いレシピも version と sources から自動推論する、誰でも開発に協力できるわかりやすい仕組み。"
+>
+  <div class="wrap">
+    <section class="page-hero">
+      <span class="eyebrow">PROJECT · ZPKG</span>
+      <h1>zpkg 0.6.2</h1>
+      <p>2026-11-30</p>
+    </section>
+
+    <div class="prose">
+      <div class="notice">
+        <strong>zpkg 0.6.2 をレシピツリーに同梱しました。</strong>
+        stable / testing / unstable の全チャンネルでビルドできます。
+        使い方と安全装置は
+        <a href="/docs/packaging/bump/">バージョン更新 (zpkg bump)</a>
+        にまとめています。
+      </div>
+
+      <h2>全レシピが bump の対象に</h2>
+      <p>
+        zpkg 0.6.1 では、<code>update.conf</code> を置いた代表的な 8 レシピだけが
+        自動検出の対象でした。0.6.2 では、<code>update.conf</code> が無いレシピも
+        <code>version</code> と <code>sources</code> から検出方法を自動推論します。
+        stable / testing / unstable のすべてのレシピが
+        <code>zpkg bump --check</code> の対象です。
+      </p>
+
+      <h2>自動推論が扱う上流</h2>
+      <ul>
+        <li><strong>GitHub archive</strong> — <code>github.com/&lt;owner&gt;/&lt;repo&gt;/archive/refs/tags/&lt;tag&gt;...</code></li>
+        <li><strong>GitHub release</strong> — <code>github.com/&lt;owner&gt;/&lt;repo&gt;/releases/download/&lt;tag&gt;/&lt;asset&gt;</code></li>
+        <li><strong>一覧 URL</strong> — 版を含むファイル名、または <code>.../6.8.3/</code> のような版ディレクトリ(親の一覧を読みます)</li>
+      </ul>
+      <p>
+        メタパッケージ、複数ソース、コミット固定、独自形式のタグなど、
+        推論できない上流だけが <code>manual</code> と表示されます。
+        <code>update.conf</code> を置けば検出に参加でき、<code>TYPE=manual</code>
+        で明示的に除外できます。特殊な上流のための逃げ道を残しつつ、
+        大多数のレシピは何も書かなくても更新候補が見つかる形です。
+      </p>
+
+      <h2>誰でも開発に協力できるわかりやすい仕組み</h2>
+      <p>
+        レシピを追加する人も、既存レシピを保守する人も、同じコマンドで更新候補を
+        確認できます。<code>--check</code> は読み取り専用なので、まず差分を見て、
+        必要ならビルド検証と PR 作成まで進められます。
+      </p>
+      <p>
+        <strong>これは、誰でも開発に協力できるわかりやすい仕組みです。</strong>
+        特別な準備や、上流ごとに別のツールを覚える必要はありません。
+      </p>
+      <pre><code># 全チャンネルの更新候補を確認(読み取り専用)
+zpkg bump --check --all-channels
+
+# 1 レシピを上流検出で更新し、ビルドまで検証
+zpkg bump mesa --channel testing --apply --build
+
+# レビュー用の PR を作る(--build と --yes が必須)
+zpkg bump mesa --channel testing --apply --build --pr --yes</code></pre>
+      <p>
+        全件の <code>--check</code> では、一時的に到達できない上流を
+        <code>error</code> として表示し、残りの確認を続けます。特定のパッケージを
+        指定した場合は、そのパッケージの検出エラーで停止します。
+      </p>
+
+      <h2>安全装置はそのまま</h2>
+      <ul>
+        <li><code>--check</code> は読み取り専用。<code>--apply</code> を明示したときだけ書く</li>
+        <li>新しいソースを取得して SHA-256 を計算し、書き換え後のレシピを再検証する</li>
+        <li>失敗時は全ファイルをバックアップから戻す。<code>--build</code> の失敗もロールバック</li>
+        <li><code>--pr</code> は <code>--build</code> と <code>--yes</code> が必須で、自動マージはしない</li>
+      </ul>
+
+      <h2>リンク</h2>
+      <ul>
+        <li><a href="/docs/packaging/bump/">バージョン更新 (zpkg bump)</a></li>
+        <li><a href="/docs/packaging/workflow/">パッケージングの流れ</a></li>
+        <li><a href="https://github.com/studio-nosa-tech/zpkg">zpkg リポジトリ</a></li>
+        <li><a href="https://github.com/studio-nosa-tech/zignos-recipes">zignos-recipes</a></li>
+        <li><a href="/news/">ニュース一覧</a></li>
+      </ul>
+    </div>
+  </div>
+</PageLayout>
