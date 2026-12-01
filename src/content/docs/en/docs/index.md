@@ -56,7 +56,7 @@ It is developed by [Studio NØSa.](https://studio-nosa.live/).
 - [Build sandbox](/en/docs/build-sandbox/) — bubblewrap
 - [Reproducible builds](/en/docs/reproducibility/) — provenance, SPDX SBOM
 - [Release manifest](/en/docs/release-manifest/)
-- [Roadmap](/en/docs/roadmap/) — the M0–M51 record
+- [Roadmap](/en/docs/roadmap/) — the M0–M52 record
 
 ## Reference
 

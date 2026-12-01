@@ -56,7 +56,7 @@ ZIGNOS は、ゼロから組み立てるソースベースの Linux ディスト
 - [ビルド隔離](/docs/build-sandbox/) — bubblewrap
 - [再現可能ビルド](/docs/reproducibility/) — provenance、SPDX SBOM
 - [リリースマニフェスト](/docs/release-manifest/)
-- [ロードマップ](/docs/roadmap/) — M0–M51 の記録
+- [ロードマップ](/docs/roadmap/) — M0–M52 の記録
 
 ## リファレンス
 

@@ -1,6 +1,6 @@
 ---
 title: Roadmap
-description: The milestone log from M0 to M51 and the current state.
+description: The milestone log from M0 to M52 and the current state.
 ---
 
 Each milestone states its completion criteria. Progress is tracked with the
