@@ -6,7 +6,8 @@ description: ZIGNOS の概要、導入、システム管理、リファレンス
 ZIGNOS は、ゼロから組み立てるソースベースの Linux ディストリビューションです。
 [Studio NØSa.](https://studio-nosa.live/) が開発しています。
 
-> stage3 は [ダウンロード](/download/)(GitHub Releases)から取得できます。
+> stage3 と Live ISO は [ダウンロード](/download/)から取得できます
+> (stage3 は GitHub Releases、Live ISO は SourceForge)。
 
 ## はじめての方
 
@@ -20,7 +21,7 @@ ZIGNOS は、ゼロから組み立てるソースベースの Linux ディスト
 
 ### インストール
 
-- [インストール](/docs/install/) — 要件、SystemRescue、stage3、chroot、カーネル、GRUB、VIDEO_CARDS、デスクトップ
+- [インストール](/docs/install/) — Live ISO の GUI インストーラー、SystemRescue と stage3、chroot、カーネル、GRUB、VIDEO_CARDS、デスクトップ
 
 ### システム管理
 

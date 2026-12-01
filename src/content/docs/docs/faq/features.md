@@ -5,8 +5,9 @@ description: ZIGNOS が提供するソースベース、zpkg、OpenRC、3チャ�
 
 ## ソースベース
 
-パッケージはシェルスクリプトのレシピからビルドします。バイナリはキャッシュされ、
-同じレシピ・同じ入力から再ビルドできます。レシピは
+パッケージはシェルスクリプトのレシピからビルドします。`BUILD_BINPKG=1` を
+指定するとローカルに binpkg キャッシュを残し、同じレシピ・同じ入力から
+再ビルドできます(既定ではキャッシュを作りません)。レシピは
 [zignos-recipes](https://github.com/studio-nosa-tech/zignos-recipes) で公開しています。
 
 ## zpkg
@@ -41,7 +42,9 @@ Unstable → Testing → Stable の順に検証されます。詳細は
 - `plasma-meta` — KWin / plasma-workspace / systemsettings / NetworkManager / PipeWire / UDisks2 など
 - `kde-applications` — Konsole / Dolphin / Kate / Ark / Gwenview / Okular / Spectacle / kio-extras など
 
-SDDM は全チャンネル、Plasma Login Manager は Testing / Unstable で利用できます。
+Live ISO のログインは SDDM、GUI インストーラで入れたシステムは Plasma Login
+Manager です。stage3 から手動で入れる場合、SDDM は全チャンネル、PLM は
+Testing / Unstable で利用できます。
 
 ## Flatpak
 

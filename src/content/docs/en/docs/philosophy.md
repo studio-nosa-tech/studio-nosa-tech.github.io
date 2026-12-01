@@ -19,7 +19,9 @@ final system is assembled with its own recipe tree and **zpkg**.
 stage3 is a minimal, chrootable base that does not include a kernel or GRUB.
 Editors, SSH, DHCP, WiFi, and man are not included from the start. Add what you
 need, only as much as you need, with `zpkg install`. The desktop follows the same
-idea: install it optionally from `desktop/`.
+idea: install it optionally from `desktop/`. The official Live ISO is the
+exception for trying ZIGNOS and for the shortest install path, bundling KDE
+Plasma 6 and the GUI installer.
 
 ## The recipe is the single source of truth
 

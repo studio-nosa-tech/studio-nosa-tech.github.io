@@ -31,14 +31,14 @@ included in the dependencies.
 ## Graphics
 
 - Mesa is stable 26.2.7 / testing / unstable 26.3.1
-- On QEMU, the Plasma panel / desktop were confirmed with `virtio-gpu` + `kms_swrast`
+- Live and installed Plasma have been confirmed in QEMU with virtio-gpu / qxl
 - Visual confirmation of Plasma / SDDM / PLM on real GPUs is ongoing
-- There is a known issue where KWin crashes on transparent greeter compositing with QEMU's Mesa softpipe
 
 ## Login
 
-- SDDM 0.21 — all channels
-- Plasma Login Manager 6.8.3 — Testing / Unstable
+- Live ISO — SDDM 0.21
+- GUI-installed system — Plasma Login Manager 6.8.3
+- Manual stage3 — SDDM (all channels) or PLM (Testing / Unstable)
 
 Do not enable both at the same time. See [KDE Plasma 6](/en/docs/system/desktop/)
 for VT handling and the tty1 getty.

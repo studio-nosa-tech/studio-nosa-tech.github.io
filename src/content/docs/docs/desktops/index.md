@@ -4,8 +4,9 @@ description: ZIGNOS のデスクトップ環境。KDE Plasma 6 (Wayland) の位�
 ---
 
 ZIGNOS の標準デスクトップは **KDE Plasma 6 (Wayland)** です。タイル型の
-**Tessa**(Zig + wlroots)も公式パッケージとして利用できます。stage3 は CLI の
-最小ベースなので、デスクトップは `desktop/` のレシピから任意で追加します。
+**Tessa**(Zig + wlroots)も公式パッケージとして利用できます。公式 Live ISO には
+Plasma 6 と GUI インストーラが含まれます。stage3 は CLI の最小ベースなので、
+デスクトップは `desktop/` のレシピから任意で追加します。
 
 ## 方針
 
@@ -13,7 +14,8 @@ ZIGNOS の標準デスクトップは **KDE Plasma 6 (Wayland)** です。タイ
   - `plasma-meta` — セッション本体
   - `kde-applications` — Konsole / Dolphin / Kate / Ark / Gwenview / Okular / Spectacle など
 - OpenRC のまま、PAM / elogind / polkit でセッションを作る
-- ログインは SDDM(全チャンネル)、または Plasma Login Manager(Testing / Unstable)
+- Live は SDDM、GUI インストーラで入れたシステムは Plasma Login Manager。
+  stage3 から手動なら SDDM(全チャンネル)または PLM(Testing / Unstable)
 - 日本語表示は Noto CJK / Noto Emoji と IPAex フォント、日本語入力は fcitx5 + mozc
 - Flatpak と xdg-desktop-portal (KDE バックエンド) に対応
 - タイル型の **Tessa**(Zig + wlroots + scenefx)も公式に提供。`zpkg install tessa` で導入
@@ -28,7 +30,8 @@ ZIGNOS の標準デスクトップは **KDE Plasma 6 (Wayland)** です。タイ
 ```sh
 zpkg video-cards iris
 zpkg install plasma-meta kde-applications
-rc-update add sddm default
+# Live からインストールした場合は PLM。stage3 からなら SDDM か PLM を選ぶ
+rc-update add sddm default          # または plasmalogin
 ```
 
 必要なサービスと注意点は [KDE Plasma 6](/docs/system/desktop/) を参照してください。
@@ -78,7 +81,7 @@ fcitx5-configtool
 - [Wayland と Xwayland](/docs/desktops/wayland/) — セッション、X11 アプリ、GLX
 - [日本語入力 (fcitx5 + Mozc)](/docs/desktops/japanese/) — 導入、環境変数、Mozc の設定
 - [Flatpak](/docs/desktops/flatpak/) — Flathub、ポータル連携、トラブルシューティング
-- [Tessa](/docs/desktops/tessa/) — 導入、SDDM からの起動、初期設定、Tessa 公式サイトへのリンク
+- [Tessa](/docs/desktops/tessa/) — 導入、ディスプレイマネージャからの起動、初期設定、Tessa 公式サイトへのリンク
 - [デスクトップ環境(詳細)](/docs/desktop/) — チャンネル構成と実装状況
 
 KDE Plasma 6 を標準とし、タイル型の Tessa も公式パッケージとして提供しています。

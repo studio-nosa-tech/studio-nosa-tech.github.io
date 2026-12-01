@@ -6,20 +6,19 @@ description: The configuration, channel policy and implementation status of KDE 
 ZIGNOS has grown as a console-centric minimal base, but it now provides
 **KDE Plasma 6 (Wayland)** as its first desktop environment.
 
-**M47 actually branched the desktop series for Stable / Testing / Unstable,
-M48 added SDDM on all channels and Plasma Login Manager on Testing / Unstable.
-M50 added Spectacle and kio-extras, and M51 added zpkg 0.3.2 self-update and
-automatic installation of new dependencies. Flatpak / xdg-desktop-portal are
-supported too. `desktop/` has 252 recipes on stable and 260 on
-testing / unstable; `kde-applications` has 11 apps.
-Stable uses Qt 6.8.5 / KF6 6.18.0 / Plasma 6.4.6 / Gear 25.04.3, Testing uses
-Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3, and Unstable uses
-Linux 7.4-rc3 and Gear 26.11.80 beta.
-stage3 and the default images remain a minimal CLI base.**
+**As of 2026-12-02** — M47–M51 implemented the Stable / Testing / Unstable
+series, SDDM / Plasma Login Manager, Spectacle / kio-extras and zpkg
+self-update. A later release bundled **KDE Plasma 6 and the GUI installer** in
+**Live ISO 2026.11.29 (Alpha)**; installed systems use Plasma Login Manager.
+`desktop/` has 261 recipes on stable and 269 on testing / unstable;
+`kde-applications` has 11 apps. Stable uses Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 /
+Gear 25.04.3, Testing uses Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3,
+and Unstable uses Linux 7.4-rc3 and Gear 26.11.80 beta. **stage3 remains a
+minimal CLI base**; the desktop comes from the Live ISO or `desktop/`.
 
 ![The ZIGNOS KDE Plasma 6 (Wayland) desktop, with fastfetch in Konsole and Quick Settings open](../../docs/images/plasma6-desktop.png)
 
-*The Testing channel (Linux 7.3.5 / Plasma 6.8.3) running on Intel HD Graphics 520.*
+*The Testing channel at the time of the screenshot (Linux 7.3.5 / Plasma 6.8.3) running on Intel HD Graphics 520.*
 
 ## Goals
 
@@ -292,17 +291,19 @@ Validation on real GPUs (Intel / AMD) comes after the foundation is stable in QE
   therefore disabled
 - Japanese display is covered by IPAex Gothic / Mincho (UI translations remain
   English. Japanese-locale UI translation is not supported)
-- SDDM 0.21 is on all channels and PLM 6.8.3 on Testing / Unstable. Both have
-  KWin crashing in the greeter under QEMU's Mesa softpipe, so visual
-  confirmation of the display and login waits on a real GPU
+- The Live ISO logs in with **SDDM**; systems installed with the GUI installer
+  use **Plasma Login Manager (PLM)**. For a manual stage3 installation, SDDM is
+  available on all channels and PLM on Testing / Unstable
+- Live and installed Plasma have been confirmed in QEMU with virtio-gpu / qxl.
+  Visual confirmation on real GPUs is ongoing
 - Do not enable SDDM and PLM at the same time. If SDDM cannot take tty1, stop
   the console getty with `rc-update del console default`
 - Xwayland GLX is enabled (Mesa's `libGL` / `libGLX_mesa`). Confirmation on
   real GPUs remains
 - PipeWire's Bluetooth / RTKit integration is not included
-- Desktop images exist only as two BIOS/MBR validation builds (one with
-  development tools, one clean 291-package build from stage3). The distribution
-  ISO, the UEFI version and first-time setup are the next increment
+- **Live ISO 2026.11.29 (Alpha)** is a BIOS / UEFI USB hybrid with the GUI
+  installer and KDE Plasma 6. The stage3 route for adding a desktop remains
+  available
 
 Design and implementation details are in `zignos/docs/desktop-kde.md` in the
 repository.

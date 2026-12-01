@@ -16,7 +16,7 @@ const releasePage = `https://github.com/studio-nosa-tech/zignos-recipes/releases
 
 <PageLayout
   title="ダウンロード — ZIGNOS"
-  description={`ZIGNOS ${release.release} の stage3 tarball、レシピツリー、zpkg バイナリ、Live DVD。`}
+  description={`ZIGNOS ${release.release} の stage3 tarball、レシピツリー、zpkg バイナリ、Live ISO。`}
 >
   <div class="wrap">
     <section class="page-hero">
@@ -111,9 +111,9 @@ zpkg install linux grub</code></pre>
         <code>zpkg sync</code> で追加します。
       </p>
 
-      <h2 id="live">Live DVD</h2>
+      <h2 id="live">Live ISO</h2>
       <p>
-        <strong>ZIGNOS Live DVD {live.label}</strong> は、インストールせずに試せる
+        <strong>ZIGNOS Live ISO {live.label}</strong> は、インストールせずに試せる
         デスクトップ Live イメージです。<code>{live.channel}</code> チャンネルをベースに、
         KDE Plasma 6 (Wayland)、BIOS / UEFI 起動、GUI インストーラー (Qt6/QML) を含みます。
       </p>
@@ -132,7 +132,7 @@ zpkg install linux grub</code></pre>
       </table>
       <p>
         <a href={live.sha256_url}>SHA-256 ファイル</a>も同じフォルダにあります。
-        Live DVD を含むすべての配布物は
+        Live ISO を含むすべての配布物は
         <a href={live.project}>SourceForge の ZIGNOS プロジェクト</a>を参照してください。
       </p>
       <ul>
@@ -153,7 +153,7 @@ zpkg install linux grub</code></pre>
       <h2>リンク</h2>
       <ul>
         <li><a href={releasePage}>GitHub Releases</a></li>
-        <li><a href={live.project}>SourceForge (Live DVD)</a></li>
+        <li><a href={live.project}>SourceForge (Live ISO)</a></li>
         <li><a href="/releases/current/">このリリースの詳細</a></li>
         <li><a href="/releases.json">release.json</a></li>
         <li><a href="/docs/release-manifest/">リリースマニフェストの仕様</a></li>

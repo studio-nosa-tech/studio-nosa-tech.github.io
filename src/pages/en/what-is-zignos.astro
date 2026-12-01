@@ -135,8 +135,9 @@ import release from '../../data/release.json';
           <p>
             People who want a GUI right after installation. People who want automatic
             updates or a huge binary repository. People who require Secure Boot.
-            The first official release was published on 2026.11.24. stage3 does not include a GUI
-            (KDE Plasma 6 can be added from the recipes).
+            stage3 r22 and the Live ISO were published on 2026.11.29. stage3 alone does
+            not include a GUI, but the Live ISO includes KDE Plasma 6 and a GUI installer
+            (KDE Plasma 6 can also be added to stage3 from the recipes).
           </p>
         </article>
       </div>
@@ -154,16 +155,18 @@ import release from '../../data/release.json';
         </dd>
         <dt>Is a desktop environment included?</dt>
         <dd>
-          stage3 is CLI only and does not include a GUI. All channels, however,
-          have KDE Plasma 6 (Wayland) recipes, and it can be added with
-          <code>zpkg install plasma-meta</code>.
+          stage3 is CLI only and does not include a GUI. The official Live ISO
+          includes KDE Plasma 6 (Wayland) and a GUI installer. When starting from
+          stage3, all channels also have KDE Plasma 6 recipes, and it can be added
+          with <code>zpkg install plasma-meta</code>.
           See <a href="/en/docs/desktop/">Desktop environment</a> for details.
         </dd>
         <dt>Is installation difficult?</dt>
         <dd>
           It is easier than assembling everything by hand. Unpack stage3, chroot
           into it, and install the kernel and bootloader with
-          <code>zpkg install linux grub</code>. Installers for BIOS / UEFI are also available.
+          <code>zpkg install linux grub</code>. The BIOS / UEFI USB hybrid Live ISO
+          also includes a GUI installer that installs Testing + KDE Plasma offline.
         </dd>
         <dt>Which architectures are supported?</dt>
         <dd>x86_64 only. It boots on both BIOS and UEFI.</dd>
@@ -174,7 +177,7 @@ import release from '../../data/release.json';
         <dt>How many packages are there?</dt>
         <dd>
           Across the three channels stable / testing / unstable, there are
-          {release.recipes.total} recipes in total as of r21
+          {release.recipes.total} recipes in total as of r22
           (stable {release.recipes.channels.stable.core + release.recipes.channels.stable.main + release.recipes.channels.stable.desktop} /
           testing {release.recipes.channels.testing.core + release.recipes.channels.testing.main + release.recipes.channels.testing.desktop} /
           unstable {release.recipes.channels.unstable.core + release.recipes.channels.unstable.main + release.recipes.channels.unstable.desktop}).

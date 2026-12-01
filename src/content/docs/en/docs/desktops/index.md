@@ -5,8 +5,8 @@ description: The ZIGNOS desktop environment. The role and installation of KDE Pl
 
 The standard ZIGNOS desktop is **KDE Plasma 6 (Wayland)**. The tiling
 **Tessa** compositor (Zig + wlroots) is also available as an official package.
-stage3 is a minimal CLI base, so the desktop is added optionally from recipes
-in `desktop/`.
+The official Live ISO includes Plasma 6 and the GUI installer. stage3 is a
+minimal CLI base, so the desktop is added optionally from recipes in `desktop/`.
 
 ## Policy
 
@@ -14,7 +14,8 @@ in `desktop/`.
   - `plasma-meta` — the session itself
   - `kde-applications` — Konsole / Dolphin / Kate / Ark / Gwenview / Okular / Spectacle and so on
 - Stay on OpenRC and create the session with PAM / elogind / polkit
-- Login is SDDM (all channels), or Plasma Login Manager (Testing / Unstable)
+- The Live ISO uses SDDM; the GUI-installed system uses Plasma Login Manager.
+  For a manual stage3 installation, SDDM (all channels) or PLM (Testing / Unstable)
 - Japanese display uses Noto CJK / Noto Emoji and IPAex fonts; Japanese input uses fcitx5 + mozc
 - Supports Flatpak and xdg-desktop-portal (KDE backend)
 - The tiling **Tessa** compositor (Zig + wlroots + scenefx) is also official;
@@ -30,7 +31,8 @@ table is in "10. Desktop and VIDEO_CARDS" in the
 ```sh
 zpkg video-cards iris
 zpkg install plasma-meta kde-applications
-rc-update add sddm default
+# Live installs use PLM; for stage3 choose SDDM or PLM
+rc-update add sddm default          # or plasmalogin
 ```
 
 See [KDE Plasma 6](/en/docs/system/desktop/) for the required services and caveats.
@@ -79,7 +81,7 @@ Detailed steps including the environment variables (`/etc/environment`) are in
 - [Wayland and Xwayland](/en/docs/desktops/wayland/) — session, X11 apps, GLX
 - [Japanese input (fcitx5 + Mozc)](/en/docs/desktops/japanese/) — installation, environment variables, Mozc configuration
 - [Flatpak](/en/docs/desktops/flatpak/) — Flathub, portal integration, troubleshooting
-- [Tessa](/en/docs/desktops/tessa/) — installation, starting from SDDM, initial configuration and links to the Tessa website
+- [Tessa](/en/docs/desktops/tessa/) — installation, starting from a display manager, initial configuration and links to the Tessa website
 - [Desktop environment (details)](/en/docs/desktop/) — channel layout and implementation status
 
 KDE Plasma 6 is the standard, and the tiling Tessa compositor is also provided

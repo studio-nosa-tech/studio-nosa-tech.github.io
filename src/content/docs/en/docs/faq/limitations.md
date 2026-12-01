@@ -1,16 +1,19 @@
 ---
 title: Limitations
-description: Known limitations of ZIGNOS as of 2026.11.24, covering distribution, Secure Boot, encryption, real GPUs and signing.
+description: Known limitations of ZIGNOS as of 2026.11.29, covering distribution, Secure Boot, encryption, real GPUs, signing and the Live installer.
 ---
 
-ZIGNOS published its first official release on 2026.11.24. The following are
-the known limitations at present.
+ZIGNOS published **stage3 r22** and **Live 2026.11.29 (Alpha)** on 2026.11.29.
+The following are the known limitations as of 2026-12-02.
 
 ## Distribution
 
 - stage3 is available from [Download](/en/download/) (GitHub Releases)
-- There is no bootable ISO / UEFI image for distribution. The BIOS/MBR desktop
-  image for testing is for the developers' QEMU verification
+- The **Live ISO** is available from [Download](/en/download/#live). It includes
+  KDE Plasma 6 and a GUI installer (Qt6/QML), and boots from USB on BIOS and
+  UEFI
+- Live installation is **offline** (a copy of Testing + KDE Plasma 6). Online
+  installation is in preparation
 - No public binpkg repository is operated. Packages are built from source
 
 ## Security
@@ -23,11 +26,12 @@ the known limitations at present.
 ## Hardware
 
 - The supported architecture is **x86_64 only**
-- Visual verification of Plasma / SDDM / PLM on real GPUs is ongoing. With
-  QEMU's Mesa softpipe there is a known issue where KWin crashes on the
-  greeter's transparency compositing
+- Live and installed Plasma have been verified in QEMU with virtio-gpu / qxl.
+  Visual verification of Plasma / SDDM / PLM on real GPUs is ongoing
 - AMD and NVIDIA GPUs have not been verified on real hardware. NVIDIA support
   is nouveau only; the proprietary driver is not in the official repository
+- eMMC / NVMe installation is supported, but full installation under KVM / on
+  real hardware remains to be verified
 - WiFi requires `linux-firmware` and `wpa_supplicant`. Real-hardware
   verification remains for chips other than a few verified ones
 - Xwayland GLX is enabled, but verification on real GPUs remains
@@ -35,11 +39,16 @@ the known limitations at present.
 ## Software
 
 - stage3 is CLI only and does not include an editor / SSH / DHCP / WiFi / man
+- The Live ISO includes KDE Plasma 6, KDE applications, NetworkManager,
+  PipeWire, fcitx5 + Mozc, Flatpak and GPU drivers
 - Japanese UI translation for the desktop is not available (display with
-  IPAex fonts is supported)
+  Noto CJK / IPAex fonts is supported)
 - systemd is not used. Software that depends on systemd may not work as is
 - PipeWire's Bluetooth / RTKit integration is not installed
-- SDDM and PLM cannot be enabled at the same time
+- Live logs in with SDDM; systems installed by the GUI installer use Plasma
+  Login Manager. SDDM and PLM cannot be enabled at the same time
+- The online installer, software selection and network-based package
+  installation are not implemented yet
 
 ## Operations
 
@@ -47,8 +56,10 @@ the known limitations at present.
   failures are reverted per package
 - `zpkg sync` replaces the whole tree. There is no command to update just one
   channel
-- Orphan detection is limited to slot 0 packages that were part of a previous
-  dependency closure
+- Orphan detection works per slot and is limited to packages that were part of
+  a previous dependency closure
+- stage3 r22 bundles zpkg 0.3.4-r4. The current recipe tree has zpkg 0.6.2;
+  update it with `zpkg sync` and `zpkg upgrade`
 
 See the [roadmap](/en/docs/roadmap/) and [news](/en/news/) for the latest
 status.

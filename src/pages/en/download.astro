@@ -17,7 +17,7 @@ const releasePage = `https://github.com/studio-nosa-tech/zignos-recipes/releases
 <PageLayout
   lang="en"
   title="Download — ZIGNOS"
-  description={`The stage3 tarball, recipe tree, zpkg binary, and Live DVD for ZIGNOS ${release.release}.`}
+  description={`The stage3 tarball, recipe tree, zpkg binary, and Live ISO for ZIGNOS ${release.release}.`}
 >
   <div class="wrap">
     <section class="page-hero">
@@ -113,9 +113,9 @@ zpkg install linux grub</code></pre>
         <code>zpkg sync</code>.
       </p>
 
-      <h2 id="live">Live DVD</h2>
+      <h2 id="live">Live ISO</h2>
       <p>
-        <strong>ZIGNOS Live DVD {live.label}</strong> is a desktop Live image you can
+        <strong>ZIGNOS Live ISO {live.label}</strong> is a desktop Live image you can
         try without installing. It is based on the <code>{live.channel}</code> channel
         and includes KDE Plasma 6 (Wayland), BIOS / UEFI boot, and a GUI installer (Qt6/QML).
       </p>
@@ -135,7 +135,7 @@ zpkg install linux grub</code></pre>
       <p>
         A <a href={live.sha256_url}>SHA-256 file</a> is in the same folder.
         See the <a href={live.project}>ZIGNOS project on SourceForge</a> for
-        all Live DVD files.
+        all Live ISO files.
       </p>
       <ul>
         <li>Write it to a USB drive of 8 GB or more with dd and boot from it (BIOS / UEFI).</li>
@@ -156,7 +156,7 @@ zpkg install linux grub</code></pre>
       <h2>Links</h2>
       <ul>
         <li><a href={releasePage}>GitHub Releases</a></li>
-        <li><a href={live.project}>SourceForge (Live DVD)</a></li>
+        <li><a href={live.project}>SourceForge (Live ISO)</a></li>
         <li><a href="/en/releases/current/">Details for this release</a></li>
         <li><a href="/releases.json">release.json</a></li>
         <li><a href="/en/docs/release-manifest/">Release manifest specification</a></li>

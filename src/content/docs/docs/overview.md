@@ -53,10 +53,13 @@ ZIGNOS はローリングリリースです。用途に応じて3つのチャン
 
 最初のデスクトップ環境として **KDE Plasma 6 (Wayland)** を用意しています。
 `plasma-meta` と `kde-applications` は分離され、必要なものだけを追加できます。
-SDDM は全チャンネル、Plasma Login Manager は Testing / Unstable で利用できます。
+SDDM は Live ISO のログインに、Plasma Login Manager は GUI インストーラで
+入れたシステムに使われます。stage3 から手動で入れる場合は、SDDM が全チャンネル、
+PLM が Testing / Unstable で利用できます。
 
-stage3 と既定のイメージは CLI の最小ベースのままです。デスクトップは
-[デスクトップ環境](/docs/desktop/) の手順で追加します。
+stage3 は CLI の最小ベースです。Live ISO には KDE Plasma 6 デスクトップと
+GUI インストーラが含まれ、デスクトップは
+[デスクトップ環境](/docs/desktop/)の手順で追加することもできます。
 
 ## リポジトリ
 

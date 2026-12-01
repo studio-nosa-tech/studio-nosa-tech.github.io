@@ -132,14 +132,15 @@ const newsSlug = release.release.replace(/\./g, '-');
         <a class="btn" href={`/news/${newsSlug}/`}>リリースノート</a>
       </div>
       <p style="margin-top: 1rem">
-        <a href="/download/#live">Live DVD (alpha) も SourceForge で配布中 →</a>
+        <a href="/download/#live">Live ISO (alpha) も SourceForge で配布中 →</a>
       </p>
     </section>
 
     <section class="section">
       <h2>はじめ方</h2>
       <p class="section-lead">
-        stage3 は展開して chroot し、その中でカーネルとブートローダーを導入します。
+        GUI で最短導入するなら Live ISO の GUI インストーラー、CLI から組むなら
+        stage3 を展開して chroot し、その中でカーネルとブートローダーを導入します。
       </p>
       <div class="grid">
         <article class="card">

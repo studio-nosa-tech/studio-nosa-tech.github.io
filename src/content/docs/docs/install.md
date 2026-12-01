@@ -1,47 +1,50 @@
 ---
 title: 実機インストール
-description: 公式 Live DVD の TUI インストーラーと stage3 tarball の 2 つの方法で ZIGNOS を実機へインストールします。利点・欠点の比較と、Live DVD に含まれるものも説明します。
+description: 公式 Live ISO の GUI インストーラーと stage3 tarball の 2 つの方法で ZIGNOS を実機へインストールします。利点・欠点の比較と、Live ISO に含まれるものも説明します。
 ---
 
 ZIGNOS の実機インストールには **2 つの方法**があります。
 
-1. **公式 Live DVD** — デスクトップ入りの起動イメージから、TUI インストーラーで
-   内部ディスクへコピーします。最短で KDE Plasma デスクトップまで到達できます。
+1. **公式 Live ISO** — KDE Plasma 6 デスクトップ入りの起動イメージから、
+   **GUI インストーラ (Qt6/QML)** で内部ディスクへコピーします。最短で
+   KDE Plasma デスクトップまで到達できます。TUI インストーラもフォールバック
+   として残っています。
 2. **stage3 tarball** — 最小ベースを展開し、chroot の中でカーネルと GRUB を
    組み立てます。チャンネル・ディスク構成・パッケージを自由に選べます。
 
 まず比較を読んで、用途に合う方を選んでください。
 
-| | Live DVD | stage3 |
+| | Live ISO | stage3 |
 |---|---|---|
-| 難易度 | ウィザードに答えるだけ | 手動(chroot / GRUB) |
+| 難易度 | GUI ウィザードに答えるだけ | 手動(chroot / GRUB) |
 | 所要時間 | 15〜30 分(ダウンロードを除く) | 30〜60 分以上 |
 | 初期状態 | testing のデスクトップ一式 | 最小 CLI |
 | チャンネル | testing | stable / testing / unstable |
 | ネットワーク | インストール中は不要 | パッケージ取得に必要 |
-| ディスク構成 | GPT+ESP または MBR を自動作成 | 手動(LVM / LUKS も可) |
+| ディスク構成 | GPT+ESP または MBR を自動作成 | 手動(LVM / XFS / Btrfs は自己責任。LUKS / TPM は未対応) |
 | 対象ディスク | SATA / USB / NVMe / eMMC | SATA / USB / NVMe(eMMC は SystemRescue が認識する場合のみ) |
 | カスタマイズ | 限定的 | 自由 |
 | 向いている用途 | まず試す / 標準デスクトップ | 最小構成 / サーバー / こだわり |
 
-**Live DVD の利点**
+**Live ISO の利点**
 
-- 最短で KDE Plasma デスクトップまで到達できる
+- 最短で KDE Plasma 6 デスクトップまで到達できる
 - GPU ドライバ(Intel / AMD / NVIDIA nouveau / VM)と日本語入力が最初から動く
 - インストール中にネットワークが不要
-- TUI なのでキーボードだけで操作できる
+- GUI でディスク・地域・ユーザーを設定できる。TUI もフォールバックとして使える
 
-**Live DVD の欠点**
+**Live ISO の欠点**
 
 - testing チャンネル固定(後から変更は可能)
 - Live の全パッケージがコピーされ、約 10 GB を使う
 - パーティション構成やパッケージ選択の自由度が低い
 - alpha 版のため、変更や不具合がある
+- オンラインインストールは準備中(オフラインのみ)
 
 **stage3 の利点**
 
 - 最小構成から自分で積める。不要なものは入らない
-- チャンネルを選べる。LUKS / LVM などディスク構成も自由
+- チャンネルを選べる。LVM / XFS / Btrfs などディスク構成も自由(LUKS / TPM は未対応)
 - ビルドと依存を理解できる
 
 **stage3 の欠点**
@@ -55,10 +58,10 @@ ZIGNOS の実機インストールには **2 つの方法**があります。
 > パーティションです。コマンドを実行すると対象ディスクの全データが消えます。
 > 必ず `lsblk` で確認してください。
 
-## Live DVD からインストール
+## Live ISO からインストール
 
-公式 Live DVD は、KDE Plasma 6 デスクトップを含む起動イメージです。
-Live セッションの TUI インストーラーが、実行中のシステムを内部ディスクへ
+公式 Live ISO は、KDE Plasma 6 デスクトップを含む起動イメージです。
+Live セッションの GUI インストーラが、実行中のシステムを内部ディスクへ
 コピーします。インストール後の環境は Live と同じ testing チャンネルの
 デスクトップになります。
 
@@ -66,7 +69,8 @@ Live セッションの TUI インストーラーが、実行中のシステム�
 
 - 8 GB 以上の USB メモリ
 - 2 GiB 以上のメモリ(4 GiB 推奨)
-- Live DVD: [ダウンロードページ](/download/#live)の ISO(約 4.4 GB)
+- Live ISO: [ダウンロードページ](/download/#live)の
+  `zignos-live-desktop-20261129-gui.iso`(約 4.1 GB)
 - インストール先: SATA / USB / NVMe / eMMC 接続のディスク
 - インストール中にネットワークは不要
 
@@ -75,15 +79,15 @@ Live セッションの TUI インストーラーが、実行中のシステム�
 [ダウンロードページ](/download/#live)から ISO と SHA-256 を取得します。
 
 ```sh
-sha256sum zignos-live-desktop-20261125.iso
-# 7876ca70d0308634d3bc10c9d749bffd5f3b77d01d14a89c9328a53d6f31835f
+sha256sum zignos-live-desktop-20261129-gui.iso
+# 0909bc23f900cbd9361514bff2523c4bd7bdc0f06994a20ed906043a091a6882
 ```
 
 ### USB に書き込む
 
 ```sh
 # Linux / macOS(デバイス名は lsblk で確認。例: /dev/sdX)
-sudo dd if=zignos-live-desktop-20261125.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=zignos-live-desktop-20261129-gui.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Windows では Rufus(DD モード)、balenaEtcher、Ventoy などで書き込みます。
@@ -94,27 +98,31 @@ Windows では Rufus(DD モード)、balenaEtcher、Ventoy などで書き込み
 - UEFI: Secure Boot を無効にし、USB を起動順の先頭にする
 - BIOS: USB から起動する
 - GRUB メニューの「ZIGNOS Live」を選ぶ
-- Live デスクトップが自動ログインで起動する(ユーザー `live`、パスワードなし)
+- Live デスクトップが自動ログインで起動する
 
-### インストーラーを起動する
+### GUI インストーラを起動する
 
-デスクトップの「Install ZIGNOS」アイコン、またはターミナルで:
+デスクトップの「Install ZIGNOS」アイコン、またはアプリケーションメニューから
+**Install ZIGNOS** を起動します。ターミナルから起動する場合は:
 
 ```sh
-doas zignos-installer
+zignos-installer-gui
 ```
 
-1. インストール先ディスクを選ぶ(全データが消えます)
-2. ファームウェア(UEFI / BIOS)を選ぶ
-3. ホスト名、ユーザー名、パスワード、タイムゾーン、ロケール、キーマップを入力
-4. 内容を確認して開始
-5. 進捗ゲージが進み、「Installation complete.」で完了
-6. 再起動し、USB を抜く
+1. **ようこそ** — オフラインインストールを選択(オンラインは準備中)
+2. **地域と言語** — タイムゾーン、ロケール、キーボードを選択
+3. **ディスク** — インストール先を選択(全データが消えます)
+4. **ユーザー** — ホスト名、ユーザー名、パスワードを設定
+5. **確認** — 内容を確認してインストール開始
+6. **インストール** — ディスク作成、コピー、設定、ブートローダの進捗を表示
+7. **完了** — 再起動し、USB を抜く
 
-再起動後は SDDM のログイン画面が出ます。作成したユーザーでログインしてください。
+GUI が使えない場合は、アプリケーションメニューの **Install ZIGNOS (TUI)**、
+またはターミナルで `doas zignos-installer` を実行します。
 
 ### インストール後の初期状態
 
+- ログインは **Plasma Login Manager (PLM)**。作成したユーザーでログインします
 - root はロック済み。管理操作は `doas`(作成ユーザーは wheel に所属)
 - KDE Plasma 6 (Wayland)、KDE アプリ、NetworkManager、PipeWire、
   fcitx5 + Mozc、Flatpak、GPU ドライバが入っています
@@ -129,8 +137,7 @@ doas zignos-installer
 - root のパスワードは設定されません。必要なら `doas passwd root` で設定できます
 - eMMC (`/dev/mmcblk*`) と NVMe (`/dev/nvme*`) もインストール先に選べます。
   パーティション名は `mmcblk0p1` / `nvme0n1p1` になります
-- eMMC/NVMe 対応は新しい Live イメージに含まれます。20261125 公開イメージは
-  旧カーネルのため、eMMC/NVMe が表示されない場合があります
+- オンラインインストールは GUI 上で「準備中」と表示されます
 
 ## stage3 からインストール(1〜10 章)
 
@@ -151,7 +158,7 @@ doas zignos-installer
 | インストール媒体 | SystemRescue を書き込んだ USB メモリ(現行 13.03) |
 | stage3 | [ダウンロードページ](/download/)の tarball と SHA-256 |
 
-stage3 は約 1.1 GiB です。カーネル、GRUB、追加パッケージ、ビルドキャッシュの
+stage3 は約 1.0 GiB です。カーネル、GRUB、追加パッケージ、ビルドキャッシュの
 容量は別途必要です。
 
 NVMe は `/dev/nvme0n1`、eMMC は `/dev/mmcblk0` として見えます。eMMC への
@@ -358,7 +365,7 @@ mount <DISK>1 /mnt/zignos
 
 stage3 は「カーネルと GRUB を除いた最小ベース」です。現行マニフェストは
 **{{release}} / stage3 {{stage3.revision}}({{stage3.package_count}} パッケージ /
-約 {{stage3.size_mib}} MiB)** です。r21 は Linux headers 6.18.65、
+約 {{stage3.size_mib}} MiB)** です。r22 は Linux headers 6.18.65、
 OpenSSL 4.0.3、zpkg 0.3.4-r4、locales(en_US.UTF-8 / ja_JP.UTF-8)、
 Go 1.27.4 を含みます。配布物は[ダウンロードページ](/download/)と
 GitHub Releases から取得できます。
@@ -367,22 +374,22 @@ GitHub Releases から取得できます。
 
 ```sh
 # ビルドホストの作業ツリー内
-sudo OUT=/var/tmp/zignos-stage3-20261124-r21-x86_64.tar.xz ./make-stage3.sh
-sha256sum /var/tmp/zignos-stage3-20261124-r21-x86_64.tar.xz \
-  > /var/tmp/zignos-stage3-20261124-r21-x86_64.tar.xz.sha256
+sudo OUT=/var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz ./make-stage3.sh
+sha256sum /var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz \
+  > /var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz.sha256
 ```
 
 生成物を USB / SSH で実機へ運び、**展開前にチェックサムを検証**します。
 
 ```sh
-sha256sum --check zignos-stage3-20261124-r21-x86_64.tar.xz.sha256
+sha256sum --check zignos-stage3-20261129-r22-x86_64.tar.xz.sha256
 ```
 
-> **現行マニフェスト(r21)**: {{build_date}} 時点で **{{stage3.package_count}} パッケージ /
+> **現行マニフェスト(r22)**: {{build_date}} 時点で **{{stage3.package_count}} パッケージ /
 > 約 {{stage3.size_mib}} MiB**。ファイル名は `{{stage3.filename}}`、SHA-256 は
 > `{{stage3.sha256}}` です。
 >
-> r21 は Linux headers 6.18.65、OpenSSL 4.0.3、zpkg 0.3.4-r4、locales、
+> r22 は Linux headers 6.18.65、OpenSSL 4.0.3、zpkg 0.3.4-r4、locales、
 > Go 1.27.4 を同梱します。起動後に `zpkg sync && zpkg upgrade` で
 > チャンネルを追加・更新できます。
 >
@@ -472,22 +479,19 @@ stage3 のレシピとパッケージはビルド時点のスナップショッ�
 止まりません。
 
 ```sh
-mkdir -p /usr/lib/modprobe.d   # r21 の既知の欠落(空ディレクトリ)
 zpkg sync        # レシピツリーを最新化(初回は必須)
 zpkg upgrade -p  # 変更一覧を確認
 zpkg upgrade     # 実行
 ```
 
 - `zpkg sync` は `/usr/share/zignos/recipes` を GitHub の最新ツリーに置き換えます。
-  stage3 r21 ではこの更新で `patch` の `attr`、`zstd` の `lz4`、`python3` の
-  `sqlite` 依存が入り、`zpkg upgrade` がビルド前に自動導入します
-- r21 の stage3 は空の `/usr/lib/modprobe.d` が欠けており、upgrade の最後の
-  整合性チェックで `kmod: usr/lib/modprobe.d: missing` になります。上の
-  `mkdir` で先に作るか、kmod の更新(`34.3-r1` の post_install)で解消します
+  r22 では依存関係の修正が取り込まれており、`zpkg upgrade` がビルド前に
+  新しい依存を自動導入します
+- r21 以前の stage3 では `/usr/lib/modprobe.d` の欠落や `attr` / `lz4` /
+  `sqlite` / `bison` の不足がありました。r22 では不要です。r21 を使う場合だけ
+  [トラブルシューティング](#トラブルシューティング)を参照してください
 - 再ビルドするパッケージが多いと 10〜30 分かかります。`-p` の一覧を確認してから
   実行してください
-- **この 5.2 を先に済ませれば、r21 の Wi-Fi 導入で必要だった
-  `zpkg install attr lz4 sqlite bison` は不要です**
 - testing / unstable に切り替える場合は、`zpkg sync` → `zpkg channel testing` →
   `zpkg upgrade` の順にします(5.1 の注意参照)
 
@@ -753,26 +757,16 @@ zpkg install networkmanager-wifi
 rc-update add networkmanager default
 ```
 
-> **stage3 r21 の既知の不具合**: r21 の stage3 では `libnl` の configure が
-> 要求する `bison` が入っておらず、`patch` と `zstd` のランタイム依存
-> (`attr` / `lz4`)も欠けています。**5.2 の `zpkg sync && zpkg upgrade` を
-> 済ませていれば不要です**。まだの場合、`networkmanager-wifi` を入れる前に
-> 次を実行してください。
->
-> ```sh
-> zpkg install attr lz4 sqlite bison
-> ```
->
-> `attr` は `patch`、`lz4` は `zstd`、`sqlite` は Python の `_sqlite3`、
-> `bison` は `libnl` の configure に必要です。レシピ側は 2026-11-26 に
-> 修正済み(`a78ff6c`)なので、r22 以降の stage3 では不要です。
+> r21 以前の stage3 では `libnl` の configure に必要な `bison` などが
+> 欠けていました。r22 では 5.2 の `zpkg sync && zpkg upgrade` を済ませれば
+> 追加の回避策は不要です。
 
 `networkmanager-wifi` は **NetworkManager + wpa_supplicant + iw +
 linux-firmware** をまとめて入れるメタパッケージです。ファームウェアを入れ忘れて
 WiFi が認識されない事故を避けるため、WiFi を使う場合はこちらを使ってください。
 有線専用なら `zpkg install networkmanager` だけでも構いません。
 
-> `networkmanager-wifi` は **stage3 r13 以降**に同梱されています(現行ビルドは r21)。r12 の場合は
+> `networkmanager-wifi` は **stage3 r13 以降**に同梱されています(現行ビルドは r22)。r12 の場合は
 > `zpkg install networkmanager wpa_supplicant iw linux-firmware` を使ってください。
 >
 > **WiFi しか使えない機体**では、この chroot の中で WiFi スタックまで入れてから
@@ -948,13 +942,9 @@ ip addr                  # 有線 DHCP を入れた場合
   入っていません**。testing / unstable は必ず `zpkg sync` でレシピツリーを
   取り込んでから切り替えます。sync せずに `zpkg channel testing` →
   `zpkg upgrade` とすると `release channel "testing" is not installed` で
-  止まります(r21 の stage3 では、先に `zpkg install attr lz4` で
-  `patch` / `zstd` の欠落依存を補ってください)。
+  止まります。
 
   ```sh
-  # r21 の stage3 では最初に一度だけ
-  zpkg install attr lz4
-
   zpkg sync
   zpkg channel testing
   zpkg upgrade -p
@@ -963,9 +953,9 @@ ip addr                  # 有線 DHCP を入れた場合
 
 ### 上級 A: 既存の ZIGNOS から `zignos-install` でコピー
 
-すでに動作している ZIGNOS を別のディスクへコピーする方法です。Live DVD の
-TUI インストーラーも内部でこの `zignos-install` を使っています。通常は
-「Live DVD からインストール」の手順を使ってください。
+すでに動作している ZIGNOS を別のディスクへコピーする方法です。Live ISO の
+GUI / TUI インストーラーも内部でこの `zignos-install` を使っています。通常は
+「Live ISO からインストール」の手順を使ってください。
 
 ```sh
 # 既存の ZIGNOS を起動して
@@ -1085,8 +1075,8 @@ chroot 内でネットワークを使うには `/etc/resolv.conf` と NIC の設
 
 ### `libattr.so.1` / `liblz4.so.1` が見つからない
 
-stage3 r21 の既知の不具合です。`patch` が `libattr`、`zstd` が `liblz4` を
-必要としますが、r21 の stage3 には入っていません(ビルドホストにあったため
+r21 以前の stage3 の既知の不具合です。`patch` が `libattr`、`zstd` が `liblz4` を
+必要としますが、r21 の stage3 には入っていませんでした(ビルドホストにあったため
 依存として宣言されていませんでした)。**5.2 の `zpkg sync && zpkg upgrade` を
 実行していれば解消しています**。まだの場合、次で個別に解消できます。
 
@@ -1099,7 +1089,7 @@ zpkg install attr lz4 sqlite
 
 ### `networkmanager-wifi` が libnl で止まる
 
-r21 の stage3 には `bison` が無く、同梱の `libnl` レシピも `makedepends` を
+r21 以前の stage3 には `bison` が無く、同梱の `libnl` レシピも `makedepends` を
 宣言していませんでした。**5.2 を先に実行していれば、修正済みレシピの
 `libnl` が bison を自動導入します**。まだの場合、`bison` を入れてから
 再実行します。
@@ -1151,7 +1141,7 @@ zpkg sync --git --from https://github.com/studio-nosa-tech/zignos-recipes
 
 # 新しい stage3 tarball / レシピ tarball / ディレクトリ / URL も可
 zpkg sync --from zignos-stage3-<new>.tar.xz
-zpkg sync --from zignos-recipes-20261123-r21.tar.xz
+zpkg sync --from zignos-recipes-20261129-r22.tar.xz
 zpkg sync --from ./zignos-recipes
 zpkg sync --from https://example.invalid/zignos-recipes.tar.xz
 
@@ -1171,7 +1161,7 @@ zpkg search networkmanager
 含みます。git を使わない場合はこの tarball を sync してから切り替えます。
 
 ```sh
-zpkg sync --from zignos-recipes-20261123-r21.tar.xz --allow-unsigned
+zpkg sync --from zignos-recipes-20261129-r22.tar.xz --allow-unsigned
 zpkg channel testing      # /etc/zpkg/make.conf の CHANNEL= を更新
 zpkg upgrade -p           # 変更一覧を確認
 zpkg upgrade              # 実行(確認プロンプトあり)
@@ -1184,14 +1174,14 @@ zpkg upgrade              # 実行(確認プロンプトあり)
 `--allow-unsigned` を付けてください(公式署名鍵の運用開始後は不要です)。
 
 ```sh
-zpkg sync --from zignos-recipes-20261123-r21.tar.xz --allow-unsigned
+zpkg sync --from zignos-recipes-20261129-r22.tar.xz --allow-unsigned
 ```
 
 署名済みツリーを検証する場合は、先に公開鍵を登録します。
 
 ```sh
 zpkg key import zignos-signing.pub
-zpkg sync --from zignos-recipes-20261123-r21.tar.xz
+zpkg sync --from zignos-recipes-20261129-r22.tar.xz
 ```
 
 詳細は [パッケージ署名と検証](/docs/signing/) を参照してください。

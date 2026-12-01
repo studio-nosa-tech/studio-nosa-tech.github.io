@@ -1,48 +1,50 @@
 ---
 title: Installation on real hardware
-description: Install ZIGNOS on real hardware from the official Live DVD (TUI installer) or the stage3 tarball, with the pros and cons of each and what the Live DVD contains.
+description: Install ZIGNOS on real hardware from the official Live ISO GUI installer or the stage3 tarball, with the pros and cons of each and what the Live ISO contains.
 ---
 
 There are **two ways** to install ZIGNOS on real hardware.
 
-1. **Official Live DVD** — boot a desktop image and use the TUI installer to copy
-   the running system to an internal disk. This is the fastest route to a KDE
-   Plasma desktop.
+1. **Official Live ISO** — boot a desktop image and use the **GUI installer
+   (Qt6/QML)** to copy the running system to an internal disk. This is the
+   fastest route to a KDE Plasma desktop. The TUI installer remains as a
+   fallback.
 2. **stage3 tarball** — unpack the minimal base and build the kernel and GRUB
    inside a chroot. You choose the channel, disk layout and packages.
 
 Read the comparison first, then follow the route that fits.
 
-| | Live DVD | stage3 |
+| | Live ISO | stage3 |
 |---|---|---|
-| Difficulty | Answer the installer prompts | Manual (chroot / GRUB) |
+| Difficulty | Answer the GUI wizard | Manual (chroot / GRUB) |
 | Time | 15–30 minutes (excluding download) | 30–60 minutes or more |
 | Initial state | Full testing desktop | Minimal CLI |
 | Channel | testing | stable / testing / unstable |
 | Network | Not needed during install | Needed for packages |
-| Disk layout | GPT+ESP or MBR created automatically | Manual (LVM / LUKS possible) |
+| Disk layout | GPT+ESP or MBR created automatically | Manual (LVM / XFS / Btrfs at your own risk; LUKS / TPM not supported) |
 | Target disk | SATA / USB / NVMe / eMMC | SATA / USB / NVMe (eMMC only if SystemRescue sees it) |
 | Customization | Limited | Full |
 | Best for | Trying it out / a standard desktop | Minimal systems / servers / full control |
 
-**Live DVD advantages**
+**Live ISO advantages**
 
 - The fastest route to a KDE Plasma desktop
 - GPU drivers (Intel / AMD / NVIDIA nouveau / VMs) and Japanese input work out of the box
 - No network needed during the install
-- The TUI works with the keyboard alone
+- A GUI for disk, locale and user setup; the TUI is also available as a fallback
 
-**Live DVD disadvantages**
+**Live ISO disadvantages**
 
 - Stuck on the testing channel (it can be changed later)
 - Copies every package from the Live system, using about 10 GB
 - Less control over partitions and package selection
 - Alpha build: things may change or break
+- Online installation is in preparation (offline only)
 
 **stage3 advantages**
 
 - Start from a minimal base and add only what you need
-- Choose the channel and the disk layout, including LUKS / LVM
+- Choose the channel and the disk layout, including LVM / XFS / Btrfs (LUKS / TPM not supported)
 - You can follow the build and dependency chain
 
 **stage3 disadvantages**
@@ -56,10 +58,10 @@ Read the comparison first, then follow the route that fits.
 > `nvme0n1p1`, `mmcblk0p1` or `sda1`. Running the commands destroys all data
 > on the target disk. Always confirm with `lsblk`.
 
-## Install from the Live DVD
+## Install from the Live ISO
 
-The official Live DVD is a bootable image with the KDE Plasma 6 desktop.
-The TUI installer in the Live session copies the running system to an internal
+The official Live ISO is a bootable image with the KDE Plasma 6 desktop.
+The GUI installer in the Live session copies the running system to an internal
 disk. The installed system is the same testing-channel desktop as the Live
 session.
 
@@ -67,7 +69,8 @@ session.
 
 - A USB drive of 8 GB or more
 - 2 GiB of memory (4 GiB recommended)
-- The Live DVD ISO from the [download page](/en/download/#live) (about 4.4 GB)
+- The Live ISO from the [download page](/en/download/#live):
+  `zignos-live-desktop-20261129-gui.iso` (about 4.1 GB)
 - Target disk: SATA / USB / NVMe / eMMC
 - No network during the install
 
@@ -76,15 +79,15 @@ session.
 Get the ISO and SHA-256 from the [download page](/en/download/#live).
 
 ```sh
-sha256sum zignos-live-desktop-20261125.iso
-# 7876ca70d0308634d3bc10c9d749bffd5f3b77d01d14a89c9328a53d6f31835f
+sha256sum zignos-live-desktop-20261129-gui.iso
+# 0909bc23f900cbd9361514bff2523c4bd7bdc0f06994a20ed906043a091a6882
 ```
 
 ### Write it to USB
 
 ```sh
 # Linux / macOS (find the device with lsblk; e.g. /dev/sdX)
-sudo dd if=zignos-live-desktop-20261125.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=zignos-live-desktop-20261129-gui.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 On Windows use Rufus (DD mode), balenaEtcher or Ventoy.
@@ -95,27 +98,31 @@ This ISO boots from USB on both BIOS and UEFI.
 - UEFI: disable Secure Boot and put the USB drive first in the boot order
 - BIOS: boot from the USB drive
 - Choose "ZIGNOS Live" in the GRUB menu
-- The Live desktop starts with automatic login (user `live`, no password)
+- The Live desktop starts with automatic login
 
-### Start the installer
+### Start the GUI installer
 
-Use the "Install ZIGNOS" icon on the desktop, or run:
+Use the "Install ZIGNOS" icon on the desktop, or start it from the application
+menu. From a terminal:
 
 ```sh
-doas zignos-installer
+zignos-installer-gui
 ```
 
-1. Choose the target disk (all data on it is destroyed)
-2. Choose the firmware (UEFI / BIOS)
-3. Enter the hostname, user name, password, timezone, locale and keymap
-4. Review the summary and start
-5. The progress gauge advances; wait for "Installation complete."
-6. Reboot and remove the USB drive
+1. **Welcome** — choose offline installation (online is in preparation)
+2. **Region and language** — timezone, locale and keyboard
+3. **Disk** — choose the target disk (all data on it is destroyed)
+4. **User** — hostname, user name and password
+5. **Summary** — review and start
+6. **Install** — disk setup, copy, configuration and boot loader progress
+7. **Complete** — reboot and remove the USB drive
 
-SDDM appears after the reboot. Log in as the user you created.
+If the GUI is unavailable, choose **Install ZIGNOS (TUI)** from the application
+menu, or run `doas zignos-installer` in a terminal.
 
 ### Initial state after install
 
+- Login uses **Plasma Login Manager (PLM)**. Log in as the user you created
 - root is locked; use `doas` (the new user is in wheel)
 - KDE Plasma 6 (Wayland), KDE applications, NetworkManager, PipeWire,
   fcitx5 + Mozc, Flatpak and the GPU drivers are installed
@@ -131,8 +138,7 @@ SDDM appears after the reboot. Log in as the user you created.
 - No root password is set. Set one with `doas passwd root` if you need it
 - eMMC (`/dev/mmcblk*`) and NVMe (`/dev/nvme*`) disks can also be selected as
   the target. Partition names are `mmcblk0p1` / `nvme0n1p1`
-- eMMC/NVMe support is included in new Live images. The published 20261125
-  image uses the older kernel and may not show eMMC/NVMe devices
+- Online installation is shown as "in preparation" in the GUI
 
 ## Install from stage3 (sections 1–10)
 
@@ -153,7 +159,7 @@ additional packages.
 | Installation media | USB flash drive with SystemRescue written to it (currently 13.03) |
 | stage3 | The tarball and SHA-256 from the [download page](/en/download/) |
 
-stage3 is about 1.1 GiB. Space for the kernel, GRUB, additional packages and
+stage3 is about 1.0 GiB. Space for the kernel, GRUB, additional packages and
 the build cache is required separately.
 
 NVMe appears as `/dev/nvme0n1` and eMMC as `/dev/mmcblk0`. Installing to eMMC
@@ -365,7 +371,7 @@ mount <DISK>1 /mnt/zignos
 
 stage3 is a minimal base without the kernel and GRUB. The current manifest is
 **{{release}} / stage3 {{stage3.revision}} ({{stage3.package_count}} packages /
-about {{stage3.size_mib}} MiB)**. r21 includes Linux headers 6.18.65,
+about {{stage3.size_mib}} MiB)**. r22 includes Linux headers 6.18.65,
 OpenSSL 4.0.3, zpkg 0.3.4-r4, locales (en_US.UTF-8 / ja_JP.UTF-8) and
 Go 1.27.4. The release is available from the [download page](/en/download/)
 and GitHub Releases.
@@ -374,23 +380,23 @@ For developers, it is generated in a build VM.
 
 ```sh
 # In the working tree on the build host
-sudo OUT=/var/tmp/zignos-stage3-20261124-r21-x86_64.tar.xz ./make-stage3.sh
-sha256sum /var/tmp/zignos-stage3-20261124-r21-x86_64.tar.xz \
-  > /var/tmp/zignos-stage3-20261124-r21-x86_64.tar.xz.sha256
+sudo OUT=/var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz ./make-stage3.sh
+sha256sum /var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz \
+  > /var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz.sha256
 ```
 
 Carry the result to the target machine over USB or SSH and **verify the
 checksum before unpacking**.
 
 ```sh
-sha256sum --check zignos-stage3-20261124-r21-x86_64.tar.xz.sha256
+sha256sum --check zignos-stage3-20261129-r22-x86_64.tar.xz.sha256
 ```
 
-> **Current manifest (r21)**: as of {{build_date}}, **{{stage3.package_count}}
+> **Current manifest (r22)**: as of {{build_date}}, **{{stage3.package_count}}
 > packages / about {{stage3.size_mib}} MiB**. The file name is
 > `{{stage3.filename}}` and the SHA-256 is `{{stage3.sha256}}`.
 >
-> r21 bundles Linux headers 6.18.65, OpenSSL 4.0.3, zpkg 0.3.4-r4, locales and
+> r22 bundles Linux headers 6.18.65, OpenSSL 4.0.3, zpkg 0.3.4-r4, locales and
 > Go 1.27.4. After booting, add and update channels with
 > `zpkg sync && zpkg upgrade`.
 >
@@ -483,23 +489,18 @@ Updating right after the chroot keeps the later `linux` / `grub` / Wi-Fi
 installs from stopping on stale dependencies.
 
 ```sh
-mkdir -p /usr/lib/modprobe.d   # missing in the r21 stage3
 zpkg sync        # refresh the recipe tree (required on first use)
 zpkg upgrade -p  # review the changes
 zpkg upgrade     # run
 ```
 
 - `zpkg sync` replaces `/usr/share/zignos/recipes` with the latest GitHub tree.
-  On the r21 stage3 this adds the `attr` dependency of `patch`, `lz4` of
-  `zstd` and `sqlite` of `python3`; `zpkg upgrade` installs them before
-  building.
-- The r21 stage3 is missing the empty `/usr/lib/modprobe.d` directory, so the
-  final integrity check stops with `kmod: usr/lib/modprobe.d: missing`.
-  Create it with the `mkdir` above, or let the kmod update (the `34.3-r1`
-  post_install) create it.
+  r22 includes the dependency fixes, and `zpkg upgrade` installs new
+  dependencies before building.
+- r21 and earlier had a missing `/usr/lib/modprobe.d` and missing
+  `attr` / `lz4` / `sqlite` / `bison`. r22 does not need those workarounds.
+  For r21, see [Troubleshooting](#troubleshooting).
 - Rebuilding many packages can take 10-30 minutes. Review `-p` first.
-- **Once 5.2 is done, the `zpkg install attr lz4 sqlite bison` workaround for
-  Wi-Fi on r21 is no longer needed.**
 - To switch to testing / unstable, run `zpkg sync` → `zpkg channel testing` →
   `zpkg upgrade` (see 5.1).
 
@@ -773,19 +774,9 @@ zpkg install networkmanager-wifi
 rc-update add networkmanager default
 ```
 
-> **Known issue in stage3 r21**: the r21 stage3 lacks `bison`, which libnl's
-> configure requires, and the runtime libraries `attr` / `lz4` that `patch`
-> and `zstd` link against. **This is unnecessary if you completed 5.2
-> (`zpkg sync && zpkg upgrade`).** Otherwise, run the following before
-> installing `networkmanager-wifi`.
->
-> ```sh
-> zpkg install attr lz4 sqlite bison
-> ```
->
-> `attr` is needed by `patch`, `lz4` by `zstd`, `sqlite` by Python's
-> `_sqlite3`, and `bison` by libnl's configure. The recipes were fixed on
-> 2026-11-26 (`a78ff6c`), so stage3 r22 and later do not need this.
+> r21 and earlier lacked `bison` for libnl's configure and other build
+> dependencies. On r22, completing `zpkg sync && zpkg upgrade` in 5.2 is
+> sufficient.
 
 `networkmanager-wifi` is a meta package that installs **NetworkManager +
 wpa_supplicant + iw + linux-firmware** together. To avoid the mistake of
@@ -793,7 +784,7 @@ forgetting the firmware and having WiFi go unrecognized, use this when you
 need WiFi. For wired only, `zpkg install networkmanager` alone is fine.
 
 > `networkmanager-wifi` is included in **stage3 r13 and later** (the current
-> build is r21). On r12, use
+> build is r22). On r12, use
 > `zpkg install networkmanager wpa_supplicant iw linux-firmware`.
 >
 > On **machines with WiFi only**, installing the WiFi stack inside this chroot
@@ -969,14 +960,9 @@ ip addr                  # If wired DHCP was installed
   the channel it was built with.** Always fetch the full recipe tree with
   `zpkg sync` before switching to testing / unstable. Switching first and then
   running `zpkg upgrade` stops with
-  `release channel "testing" is not installed`. On the r21 stage3, run
-  `zpkg install attr lz4` first to supply the missing `patch` / `zstd`
-  dependencies.
+  `release channel "testing" is not installed`.
 
   ```sh
-  # once, on the r21 stage3
-  zpkg install attr lz4
-
   zpkg sync
   zpkg channel testing
   zpkg upgrade -p
@@ -985,9 +971,9 @@ ip addr                  # If wired DHCP was installed
 
 ### Advanced A: copy from an existing ZIGNOS with `zignos-install`
 
-Copy a running ZIGNOS to another disk. The Live DVD's TUI installer uses the
-same `zignos-install` engine internally; for normal installs follow the
-"Install from the Live DVD" steps above.
+Copy a running ZIGNOS to another disk. The Live ISO's GUI / TUI installers use
+the same `zignos-install` engine internally; for normal installs follow the
+"Install from the Live ISO" steps above.
 
 ```sh
 # On the running ZIGNOS
@@ -1114,8 +1100,8 @@ the chroot requires `/etc/resolv.conf` and NIC configuration.
 
 ### `libattr.so.1` / `liblz4.so.1` is not found
 
-A known issue in stage3 r21. `patch` needs `libattr` and `zstd` needs `liblz4`,
-but neither library is in the r21 stage3 (the build host had them, so they
+A known issue in stage3 r21 and earlier. `patch` needs `libattr` and `zstd` needs `liblz4`,
+but neither library was in the r21 stage3 (the build host had them, so they
 were not declared as dependencies). **This is already resolved if you ran
 5.2 (`zpkg sync && zpkg upgrade`).** Otherwise, fix it individually with:
 
@@ -1128,7 +1114,7 @@ recipes are fixed (`a78ff6c`), so stage3 r22 and later do not need it.
 
 ### `networkmanager-wifi` stops at libnl
 
-The r21 stage3 does not contain `bison`, and its bundled `libnl` recipe did
+The r21 and earlier stage3 do not contain `bison`, and their bundled `libnl` recipe did
 not declare `makedepends` for it. **If you ran 5.2, the fixed libnl recipe
 pulls bison automatically.** Otherwise, install bison and retry:
 
@@ -1179,7 +1165,7 @@ zpkg sync --git --from https://github.com/studio-nosa-tech/zignos-recipes
 
 # A new stage3 tarball, recipe tarball, directory or URL also works
 zpkg sync --from zignos-stage3-<new>.tar.xz
-zpkg sync --from zignos-recipes-20261123-r21.tar.xz
+zpkg sync --from zignos-recipes-20261129-r22.tar.xz
 zpkg sync --from ./zignos-recipes
 zpkg sync --from https://example.invalid/zignos-recipes.tar.xz
 
@@ -1199,7 +1185,7 @@ The distributed recipe tarball contains **all three channels: stable / testing
 / unstable**. If you do not use git, sync this tarball and then switch.
 
 ```sh
-zpkg sync --from zignos-recipes-20261123-r21.tar.xz --allow-unsigned
+zpkg sync --from zignos-recipes-20261129-r22.tar.xz --allow-unsigned
 zpkg channel testing      # Updates CHANNEL= in /etc/zpkg/make.conf
 zpkg upgrade -p           # Review the change list
 zpkg upgrade              # Run (with a confirmation prompt)
@@ -1213,14 +1199,14 @@ release** add `--allow-unsigned` explicitly (this becomes unnecessary once the
 official signing key is in use).
 
 ```sh
-zpkg sync --from zignos-recipes-20261123-r21.tar.xz --allow-unsigned
+zpkg sync --from zignos-recipes-20261129-r22.tar.xz --allow-unsigned
 ```
 
 To verify a signed tree, import the public key first.
 
 ```sh
 zpkg key import zignos-signing.pub
-zpkg sync --from zignos-recipes-20261123-r21.tar.xz
+zpkg sync --from zignos-recipes-20261129-r22.tar.xz
 ```
 
 See [Package signing and verification](/en/docs/signing/) for details.

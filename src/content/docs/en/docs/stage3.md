@@ -14,13 +14,13 @@ inside.
 ## Contents
 
 - **64 packages** — the **dependency closure** of `base.list` minus linux and grub
-  (current build r21 / about 1.1 GiB):
+  (current build r22 / about 1066 MiB):
   glibc / gcc / binutils / make / bash / coreutils / tar / gzip / xz / bzip2 /
   pkgconf / busybox / openrc / initscripts / eudev / kmod / gperf / util-linux /
   shadow / e2fsprogs / kbd / tzdata / inetutils / procps / dosfstools / zpkg /
   git / ca-certificates / bubblewrap, plus their dependencies and makedepends
 - PAM-enabled `login` and `/etc/pam.d` (login / su / passwd / system-auth /
-  system-login / system-local-login). The current manifest is **r21**
+  system-login / system-local-login). The current manifest is **r22**
   ({{release}} / {{stage3.package_count}} packages / about {{stage3.size_mib}} MiB, SHA-256
   `{{stage3.sha256}}`)
 - Includes what is needed for source builds, such as meson / ninja / python3 / go
@@ -34,10 +34,10 @@ inside.
   with `/mnt/zignos/usr/sbin/zignos-fstab /mnt/zignos` or enter the UUID from
   `blkid`. Enabling a wrong UUID makes `/` boot read-only)
 - Signed trees also bundle `recipes.manifest` / `recipes.manifest.sig`.
-  The current build r21 is unsigned because the official signing key is not yet in
+  The current build r22 is unsigned because the official signing key is not yet in
   operation. stage3's `/etc/zpkg/sync.conf` sets `RECIPEALLOWUNSIGNED=1`
   (see [Package signing and verification](/en/docs/signing/) for details). The zpkg
-  in r21 is 0.3.4, and the DB also includes provenance and SPDX SBOM
+  in r22 is 0.3.4-r4, and the DB also includes provenance and SPDX SBOM. The current recipe tree has zpkg 0.6.2; update it with `zpkg sync` and `zpkg upgrade`
 - `/etc/zpkg/sync.conf` points to the GitHub recipe repository by default.
   `zpkg sync` compares the `.zpkg-git` commit with the remote HEAD and shallow-clones
   only when there are changes. There is no need to create a recipe tarball manually.
@@ -48,7 +48,7 @@ inside.
 
 > The old layout (2026-11-17) was 2.1 GiB / 86 packages. After the move to a minimal
 > base and the addition of eudev / tzdata / inetutils / procps, PAM, and git, the
-> current manifest is r21 with 64 packages / about 1.1 GiB. The previous
+> current manifest is r22 with 64 packages / about 1066 MiB. The previous
 > 2026.11.19-alpha / r12 was 54 packages / 977 MiB.
 
 ## Distribution
@@ -57,7 +57,7 @@ inside.
 - Developers can also generate it with `make-stage3.sh`. For the actual file names
   and SHA-256, see the release manifest (`/releases.json`,
   [specification](/en/docs/release-manifest/))
-- Within GitHub Releases' 2 GiB per-file limit (currently 1.1 GiB)
+- Within GitHub Releases' 2 GiB per-file limit (currently about 1.0 GiB)
 
 ## Build
 
@@ -125,7 +125,7 @@ efibootmgr -v
 
 | Form | Contents | Purpose |
 |---|---|---|
-| **stage3** (this document) | dependency closure of base.list − linux/grub (64 in current r21) | Default installation on real hardware. Unpack, chroot, and finish it yourself |
+| **stage3** (this document) | dependency closure of base.list − linux/grub (64 in current r22) | Default installation on real hardware. Unpack, chroot, and finish it yourself |
 | **seed** (`make-seed.sh`) | A running full system | For developers to duplicate and extend an existing system |
 | **image** (`make-image.sh`) | A bootable finished disk image (BIOS/UEFI) | dd it and boot immediately |
 | **installer** (`zignos-install`) | Copies the running system to another disk | Boot from USB and install to the internal disk |

@@ -30,7 +30,8 @@ you must `zpkg install` and enable them yourself.
 
 ## Is a desktop required?
 
-No. stage3 and the default images are CLI only. KDE Plasma 6 is added
+No. stage3 is CLI only, but the official Live ISO includes the KDE Plasma 6
+desktop and a GUI installer. If you use stage3, KDE Plasma 6 is added
 optionally from `desktop/`. If you use only the CLI, Qt and Mesa are not
 installed.
 

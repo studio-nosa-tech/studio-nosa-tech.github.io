@@ -31,14 +31,14 @@ X11 専用のアプリは Xwayland 経由で動きます。ZIGNOS では Xwaylan
 ## グラフィックス
 
 - Mesa は stable 26.2.7 / testing・unstable 26.3.1
-- QEMU では `virtio-gpu` + `kms_swrast` で Plasma のパネル / デスクトップを確認
+- QEMU の virtio-gpu / qxl で Live とインストール先の Plasma を確認
 - 実機 GPU での Plasma / SDDM / PLM の目視確認は継続中
-- QEMU の Mesa softpipe では greeter の透過合成で KWin が落ちる既知の問題がある
 
 ## ログイン
 
-- SDDM 0.21 — 全チャンネル
-- Plasma Login Manager 6.8.3 — Testing / Unstable
+- Live ISO — SDDM 0.21
+- GUI インストーラで入れたシステム — Plasma Login Manager 6.8.3
+- stage3 から手動 — SDDM(全チャンネル)または PLM(Testing / Unstable)
 
 両方を同時に有効化しないでください。VT の扱いと tty1 の getty については
 [KDE Plasma 6](/docs/system/desktop/) を参照してください。

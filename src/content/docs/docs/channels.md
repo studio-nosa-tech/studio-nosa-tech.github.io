@@ -9,8 +9,8 @@ ZIGNOS はローリングリリースです。レシピツリーの HEAD が現�
 
 | チャンネル | 用途 | 同梱 |
 |---|---|---|
-| `stable` | 安定版。既定 | stage3 / イメージ |
-| `testing` | 次期 stable の検証 | `zpkg sync` で追加 |
+| `stable` | 安定版。既定 | stage3 |
+| `testing` | 次期 stable の検証 | Live ISO のベース / `zpkg sync` で追加 |
 | `unstable` | 開発中の最新版。破壊的変更を含み得る | `zpkg sync` で追加 |
 
 ## レシピツリーの構造
@@ -26,8 +26,9 @@ zpkg は `ZPKG_REPOS` が未設定のとき、選択チャンネルの
 `core` / `main` / `desktop` を自動的に検索します。M39 以前のフラットな
 `recipes/{core,main,desktop}` は **stable として** 引き続き動作します。
 
-stage3 とイメージには **stable だけ**が同梱されます。testing / unstable を
-使うには、`zpkg sync` で全チャンネルを取得します。stage3 の
+stage3 には **stable だけ**が同梱されます。Live ISO は **testing** をベースに
+KDE Plasma 6 を含めた環境です。testing / unstable のレシピを stage3 で使うには、
+`zpkg sync` で全チャンネルを取得します。stage3 の
 `/etc/zpkg/sync.conf` は既定で GitHub のレシピリポジトリを git モードで
 参照し、`.zpkg-git` の commit とリモート HEAD を比較して変更時だけ取得します。
 

@@ -38,6 +38,8 @@ zpkg install plasma-meta kde-applications
 ## ログイン
 
 ```sh
+# Live ISO のログインは SDDM(GUI インストーラで入れたシステムは PLM)
+# stage3 から手動で入れる場合:
 # SDDM(全チャンネル)
 rc-update add sddm default
 
@@ -65,15 +67,16 @@ PipeWire / WirePlumber は Plasma の XDG autostart から起動します。
 
 | チャンネル | Qt | KF6 | Plasma | Gear |
 |---|---|---|---|---|
-| stable | 6.8.5 LTS | 6.18 | 6.4.5 | 25.04.3 |
+| stable | 6.8.5 LTS | 6.18 | 6.4.6 | 25.04.3 |
 | testing | 6.11.3 | 6.32 | 6.8.3 | 26.08.3 |
 | unstable | 6.11.3 | 6.32 | 6.8.3 | 26.11.80 beta |
 
 ## 注意
 
-- 実機 GPU での Plasma / SDDM / PLM の目視確認は継続中です
-- QEMU の Mesa softpipe では greeter の透過合成で KWin が落ちる既知の問題があります
-- 日本語表示は IPAex フォントで対応していますが、UI の日本語翻訳は未対応です
-- デスクトップ入りイメージは配布していません。stage3 から自分で追加してください
+- QEMU の virtio-gpu / qxl で Live とインストール先の Plasma を確認済みです。
+  実機 GPU での Plasma / SDDM / PLM の目視確認は継続中です
+- 日本語表示は Noto CJK / IPAex フォントで対応していますが、UI の日本語翻訳は未対応です
+- Live ISO (2026.11.29 Alpha) には GUI インストーラと KDE Plasma 6 が含まれます。
+  stage3 から自分で追加することもできます
 
 構成と実装状況の詳細は [デスクトップ環境](/docs/desktop/) を参照してください。

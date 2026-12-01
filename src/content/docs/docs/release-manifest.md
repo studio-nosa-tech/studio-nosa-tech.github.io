@@ -26,36 +26,36 @@ tarball の隣に置く sidecar です。
 ```json
 {
   "schema": 1,
-  "release": "2026.11.20-alpha",
+  "release": "2026.11.29",
   "channel": "stable",
-  "availability": "coming-soon",
-  "generated": "2026-11-20T21:43:30Z",
-  "build_date": "2026-11-20",
+  "availability": "available",
+  "generated": "2026-11-29T14:45:38Z",
+  "build_date": "2026-11-29",
   "stage3": {
-    "revision": "r20",
-    "filename": "zignos-stage3-20261121-r20-x86_64.tar.xz",
-    "size": 1114279740,
-    "size_mib": 1063,
-    "sha256": "9409ff19...",
-    "package_count": 67,
+    "revision": "r22",
+    "filename": "zignos-stage3-20261129-r22-x86_64.tar.xz",
+    "size": 1117734792,
+    "size_mib": 1066,
+    "sha256": "92b598f4...",
+    "package_count": 64,
     "packages": [
       {"name": "glibc", "version": "2.44", "revision": 0, "slot": "0", "category": "core"}
     ]
   },
-  "zpkg": {"version": "0.3.1"},
-  "kernel": {"package": "linux", "version": "6.18.64", "revision": 7, "in_stage3": false},
+  "zpkg": {"version": "0.3.4"},
+  "kernel": {"package": "linux", "version": "6.18.65", "revision": 2, "in_stage3": false},
   "bootloader": {"package": "grub", "version": "2.14", "revision": 2, "in_stage3": false},
-  "base": {"top_level": 38, "closure": 69},
+  "base": {"top_level": 39, "closure": 75},
   "recipes": {
-    "filename": "zignos-recipes-20261120-r20.tar.xz",
-    "size": 813948,
-    "sha256": "5f3f7577...",
-    "per_channel": 382,
-    "total": 1160,
+    "filename": "zignos-recipes-20261129-r22.tar.xz",
+    "size": 999444,
+    "sha256": "2912c954...",
+    "per_channel": 452,
+    "total": 1376,
     "channels": {
-      "stable": {"core": 77, "main": 100, "desktop": 205},
-      "testing": {"core": 77, "main": 102, "desktop": 210},
-      "unstable": {"core": 77, "main": 102, "desktop": 210}
+      "stable": {"core": 78, "main": 113, "desktop": 261},
+      "testing": {"core": 78, "main": 115, "desktop": 269},
+      "unstable": {"core": 78, "main": 115, "desktop": 269}
     }
   },
   "boot": {"bios": "not-tested", "uefi": "not-tested", "hardware": "not-tested", "checked": null},
@@ -66,17 +66,17 @@ tarball の隣に置く sidecar です。
     "build": {"commit": "...", "dirty": false}
   },
   "artifacts": [
-    {"name": "stage3", "filename": "...", "size": 1114279740, "sha256": "..."},
-    {"name": "recipes", "filename": "...", "size": 813948, "sha256": "..."},
-    {"name": "zpkg", "filename": "zpkg-0.3.1-x86_64", "size": 12000000, "sha256": "..."}
+    {"name": "stage3", "filename": "...", "size": 1117734792, "sha256": "..."},
+    {"name": "recipes", "filename": "...", "size": 999444, "sha256": "..."},
+    {"name": "zpkg", "filename": "zpkg-0.3.4-r4-x86_64", "size": 11719901, "sha256": "059eee9d..."}
   ]
 }
 ```
 
-> 上の値は r20 ビルドの値をもとにした抜粋です(packages / artifacts は省略)。
-> 開発ツリーはこれより新しく、
-> zpkg 0.3.3 / stable 389 / testing・unstable 399 レシピです。実際に配布する
-> manifest は `make-stage3.sh` / `release-manifest.py` がビルドごとに生成します。
+> 上の値は r22 ビルドの値をもとにした抜粋です(packages / artifacts は省略)。
+> 現在の開発ツリーは zpkg 0.6.2 / stable 452 / testing・unstable 462 レシピです。
+> 実際に配布する manifest は `make-stage3.sh` / `release-manifest.py` が
+> ビルドごとに生成します。
 >
 > `recipes.per_channel` はビルドしたチャンネル(stage3 なら stable)の数です。
 > チャンネルごとの内訳は `recipes.channels` を使います。
@@ -96,14 +96,14 @@ makedepends を含みます。
 
 ```sh
 python3 release-manifest.py generate \
-  --release 2026.11.20-alpha --revision r20 --channel stable \
-  --stage3 /var/tmp/zignos-stage3-20261121-r20-x86_64.tar.xz \
+  --release 2026.11.29 --revision r22 --channel stable \
+  --stage3 /var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz \
   --db-root /var/tmp/stage3-db/var/lib/zpkg \
   --recipes /mnt/sources/zignos-recipes \
-  --base-list base.list --base-closure 69 \
+  --base-list base.list --base-closure 75 \
   --boot-tests /var/tmp/zignos-boot-tests.json \
-  --artifact recipes=/var/tmp/zignos-recipes-20261120-r20.tar.xz \
-  --artifact zpkg=/var/tmp/zpkg-0.3.1-x86_64 \
+  --artifact recipes=/var/tmp/zignos-recipes-20261129-r22.tar.xz \
+  --artifact zpkg=/var/tmp/zpkg-0.3.4-r4-x86_64 \
   --commit zignos=<sha> --commit zpkg=<sha> \
   --commit recipes=<sha> --commit build=<sha> \
   --out /var/tmp/<stage3>.release.json

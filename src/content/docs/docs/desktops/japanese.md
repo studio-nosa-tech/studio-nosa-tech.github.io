@@ -103,6 +103,18 @@ GTK 3 アプリ(例: `gtk3-demo`)でも同様に確認できます。
   再インストールします
 - **環境変数が空になる** — `/etc/environment` を書き換えたあとログインし直したか
   確認してください。PAM はログイン時にしか読みません
+- **TTY では値があるのに Plasma セッションだけ空になる** — PLM のセッションで
+  `/etc/environment` が反映されない場合の回避策として、
+  `~/.config/plasma-workspace/env/im.sh` に次の 3 行を書きます
+
+  ```sh
+  export GTK_IM_MODULE=fcitx5
+  export QT_IM_MODULE=fcitx5
+  export XMODIFIERS=@im=fcitx5
+  ```
+
+  ログアウト → ログインで反映されます。`/proc/<plasmashell の PID>/environ`
+  で実際の値、TTY の `env` で PAM の値を確認すると切り分けられます
 - **GTK アプリだけ変換できない** — `fcitx5-gtk` を再インストールし、
   `/usr/lib/gtk-3.0/3.0.0/immodules/im-fcitx5.so` があるか確認してください
 - **Xwayland のアプリだけ変換できない** — `XMODIFIERS` が反映されていません。

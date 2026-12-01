@@ -8,22 +8,57 @@ M2 以降の各節は**実走行の記録**(実走行で判明した修正を含
 /about/ の「ステータス」も参照。
 
 > 各マイルストーン節の数値・構成は**その時点の記録**。パッケージ数やベース構成は
-> 以後のマイルストーンで変わっている(現在は下の M51 の行と「現在のシステム」が正)。
+> 以後のマイルストーンで変わっている(現在は下の「現在のシステム」が正)。
 
-## 現在のシステム(2026-11-21)
+## 現在のシステム(2026-12-02)
 
-- **GUI: M51 完了** — Stable / Testing / Unstable の系列分岐、SDDM / Plasma Login Manager、Spectacle / kio-extras、zpkg 0.3.2 の自己更新と新規依存の先行導入まで実装した。Stable は Linux 6.18.64 LTS / Qt 6.8.5 LTS / KF6 6.18 / Plasma 6.4.5 / Gear 25.04.3 / Mesa 26.2.7、Testing は Linux 7.3.5 / Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3 / Mesa 26.3.1、Unstable は Linux 7.4-rc3 / Gear 26.11.80 beta。Testing のデスクトップは QEMU でパネル・壁紙・KRunner・Dolphin・Kate・UDisks2 まで確認し、未解決 soname 0。SDDM / PLM は daemon・PAM セッション・KWin 起動まで確認したが、QEMU の Mesa softpipe (`sp_find_cached_tile`) が greeter の透過合成で落ちるため、画面表示は実 GPU 待ち
-- **base.list 39 トップレベル = 依存込み 72 パッケージ**(linux / grub を含む)。そこからカーネルとブートローダーを除いた **stage3 r21 は 64 パッケージ / 約 1.1 GiB**(公開中)。レシピツリーは **stable 429(core 78 + main 109 + desktop 242)/ testing・unstable 439(core 78 + main 111 + desktop 250)**
-- 起動: BIOS/MBR または UEFI/GPT → GRUB 2.14 → kernel 6.18.64(stable)+ initramfs(busybox) → OpenRC 0.64.1 → eudev 3.3.0 → serial/VGA ログイン(shadow / PAM)
-- カーネル: x86_64_defconfig + `x86_64-generic.config`(起動系は組み込み、GPU/WiFi/追加 NIC はモジュール)。root は initramfs が `root=UUID=` で解決
-- ネットワーク: **ベースには含まない**(opt-in)。`zpkg install dhcpcd openssh` の後 `rc-update add dhcpcd boot` / `rc-update add sshd default`
-- NetworkManager 1.58.1 は main から任意導入。polkit 認証を有効化し、`zpkg install plasma-nm` で KDE のトレイ/KCM から操作できる。WiFi は `networkmanager-wifi`
-- 無線: wpa_supplicant 2.12 + iw(libnl、D-Bus 制御 IF)を main/ から任意インストール。WiFi ドライバはカーネルモジュール、firmware は `main/linux-firmware`
-- サービス: ベースが有効化するのは udev(eudev)/ console(ttyS0)/ console-vga(tty1) のみ。mdev はフォールバックとして同梱するが無効。dhcpcd/dbus/sshd/chronyd/wpa_supplicant/crond/nftables は入れてから自分で有効化。デスクトップでは dbus/elogind/polkit を default で有効化し、UPower は専用の OpenRC サービス、PipeWire/WirePlumber は Plasma の XDG autostart から起動する
-- 運用: ベースは toolchain + coreutils + zpkg + tzdata + eudev + inetutils/procps。main/ には 100–102 パッケージ(エディタ / SSH / man / git / curl / wget / doas、M30 のネットワーク診断・ビルド・圧縮・監視、M34 の NetworkManager/nmtui、M46 のストレージ/グラフィックスライブラリ)があり、任意インストール
-- zpkg: DB schema 2・world/upgrade・USE フラグ(package.use/IUSE)・フック(ldconfig 自動)・トランザクション・slots・binpkg リポジトリ・レシピ同期(`zpkg sync`)・依存アトム解決(バージョン制約 / provides / conflicts / 逆依存 / USE 制約)・Ed25519 署名(index / レシピ manifest / ロールバック・期限)・bubblewrap ビルド隔離(ro root / namespace / capability / network)・再現可能ビルド(SOURCE_DATE_EPOCH / ログ / provenance / SBOM)・リリースチャンネル(stable/testing/unstable)・upgrade の差分表示/新規依存の先行導入/全ビルド後インストール/整合性チェック・リリースマニフェスト(ビルドごとの release.json)
-- bootstrap: stage0/1(cross toolchain、メンテナ専用)→ stage2 フェーズ1(bootstrap core)→ **フェーズ2(base.list 全量)**。/usr は完全に zpkg 管理
-- リリースモデル: **ローリングリリース**(ブートストラップ設計)。更新は `zpkg upgrade` と `build-system.sh`
+- **配布** — 2026.11.29 に **stage3 r22**(64 パッケージ / 約 1066 MiB /
+  zpkg 0.3.4-r4)と **Live 2026.11.29 (Alpha)** を公開。Live は KDE Plasma 6 と
+  **GUI インストーラ (Qt6/QML)** を含む USB ハイブリッド ISO。オフライン
+  インストール (Testing + Plasma のコピー) に対応し、オンラインは準備中。
+  TUI インストーラはフォールバックとして残る
+- **チャンネル** — Stable は Linux 6.18.65 LTS / Qt 6.8.5 LTS / KF6 6.18 /
+  Plasma 6.4.6 / Gear 25.04.3 / Mesa 26.2.7。Testing は Linux 7.3.6 /
+  Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3 / Mesa 26.3.1。
+  Unstable は Linux 7.4-rc3 / Gear 26.11.80 beta
+- **デスクトップ** — QEMU の virtio-gpu / qxl で Live とインストール先の
+  Plasma を確認済み。Live は SDDM、GUI インストーラで入れたシステムは
+  Plasma Login Manager。実 GPU の目視確認は継続中
+- **レシピ** — stable 452(core 78 + main 113 + desktop 261)/
+  testing・unstable 462(core 78 + main 115 + desktop 269)、合計 1376。
+  現在のレシピツリーの zpkg は **0.6.2**(stage3 r22 同梱は 0.3.4-r4)。
+  `bump` は全レシピの自動推論に対応し、更新候補を PR にできる
+- **base.list 39 トップレベル = 依存込み 75 パッケージ**(linux / grub を含む)。
+  stage3 はカーネルとブートローダーを除いた 64 パッケージ / 約 1066 MiB
+- 起動: BIOS/MBR または UEFI/GPT → GRUB 2.14 → kernel 6.18.65(stable)+
+  initramfs(busybox) → OpenRC 0.64.1 → eudev 3.3.0 → serial/VGA ログイン
+- カーネル: x86_64_defconfig + `x86_64-generic.config`(起動系は組み込み、
+  GPU/WiFi/追加 NIC はモジュール)。root は initramfs が `root=UUID=` で解決
+- ネットワーク: **ベースには含まない**(opt-in)。`zpkg install dhcpcd openssh` の後
+  `rc-update add dhcpcd boot` / `rc-update add sshd default`
+- NetworkManager は main から任意導入。polkit 認証を有効化し、
+  `zpkg install plasma-nm` で KDE のトレイ/KCM から操作できる。WiFi は
+  `networkmanager-wifi`
+- 無線: wpa_supplicant + iw(libnl、D-Bus 制御 IF)を main/ から任意インストール。
+  WiFi ドライバはカーネルモジュール、firmware は `main/linux-firmware`
+- サービス: ベースが有効化するのは udev(eudev)/ console(ttyS0)/
+  console-vga(tty1) のみ。dhcpcd/dbus/sshd/chronyd/wpa_supplicant/crond/
+  nftables は入れてから自分で有効化。デスクトップでは dbus/elogind/polkit を
+  default で有効化し、UPower は専用の OpenRC サービス、PipeWire/WirePlumber は
+  Plasma の XDG autostart から起動する
+- zpkg: DB schema 2・world/upgrade・USE フラグ(package.use/IUSE)・フック
+  (ldconfig 自動)・トランザクション・slots・binpkg リポジトリ・レシピ同期
+  (`zpkg sync`)・依存アトム解決(バージョン制約 / provides / conflicts /
+  逆依存 / USE 制約)・Ed25519 署名(index / レシピ manifest / ロールバック・期限)・
+  bubblewrap ビルド隔離・再現可能ビルド(SOURCE_DATE_EPOCH / ビルドログ /
+  provenance / SPDX 2.3 SBOM / `--repro-check`)・リリースチャンネル・
+  upgrade の差分表示/新規依存の先行導入/全ビルド後インストール/整合性チェック・
+  リリースマニフェスト・全レシピの bump 推論
+- bootstrap: stage0/1(cross toolchain、メンテナ専用)→ stage2 フェーズ1
+  (bootstrap core)→ **フェーズ2(base.list 全量)**。/usr は完全に zpkg 管理
+- リリースモデル: **ローリングリリース**。更新は `zpkg upgrade` と
+  `build-system.sh`
+
 
 | # | マイルストーン | 状態 | 目安 |
 |---|---|---|---|
@@ -74,7 +109,7 @@ M2 以降の各節は**実走行の記録**(実走行で判明した修正を含
 | M43 | デスクトップ基盤(PAM / elogind / Wayland / Mesa / フォント / Qt6) | 完了(2026-11-19 実走行) | - |
 | M44 | KF6 + KWin + Plasma 最小(Xwayland / kactivitymanagerd / PAM login) | 完了(2026-11-20 QEMU 実走行) | - |
 | M45 | フル Plasma(音声 / NetworkManager / 電源 / アプリ / GLX) | 完了(2026-11-20 QEMU 実走行) | - |
-| M46 | 配布物(イメージ/ISO/実機/LTS 移行)+ UDisks2 / KDE アプリ | UDisks2・アプリ・BIOS 検証イメージ完了(2026-11-20)。配布用 ISO / 実機 / LTS 移行は継続 | 配布用 ISO・実機 GPU |
+| M46 | 配布物(イメージ/ISO/実機/LTS 移行)+ UDisks2 / KDE アプリ | UDisks2・アプリ・BIOS 検証イメージ完了(2026-11-20)。Live ISO / GUI インストーラは 2026-11-29 に公開 | 実機 GPU・LTS 移行 |
 | M47 | Stable / Testing / Unstable のパッケージ系列分岐 | 完了(2026-11-21 Testing デスクトップ QEMU 確認、stage3 r17) | Qt 6.12 / Plasma 6.9 は次期 |
 | M48 | SDDM 全チャンネル + Plasma Login Manager | 完了(2026-11-21 パッケージ・PAM・グループ修正。greeter 目視は実 GPU 待ち) | QEMU softpipe の修正待ち |
 | M49 | レシピ同期の git 化 | 完了(2026-11-21 zpkg 0.3.1 / initscripts r26 / stage3 r20) | - |

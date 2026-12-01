@@ -37,6 +37,8 @@ zpkg install plasma-meta kde-applications
 ## Login
 
 ```sh
+# The Live ISO uses SDDM; the GUI installer switches installed systems to PLM.
+# For a manual stage3 installation:
 # SDDM (all channels)
 rc-update add sddm default
 
@@ -63,18 +65,18 @@ PipeWire / WirePlumber start from Plasma's XDG autostart.
 
 | Channel | Qt | KF6 | Plasma | Gear |
 |---|---|---|---|---|
-| stable | 6.8.5 LTS | 6.18 | 6.4.5 | 25.04.3 |
+| stable | 6.8.5 LTS | 6.18 | 6.4.6 | 25.04.3 |
 | testing | 6.11.3 | 6.32 | 6.8.3 | 26.08.3 |
 | unstable | 6.11.3 | 6.32 | 6.8.3 | 26.11.80 beta |
 
 ## Notes
 
-- Visual verification of Plasma / SDDM / PLM on real GPUs is ongoing
-- With QEMU's Mesa softpipe there is a known issue where KWin crashes on the
-  greeter's transparency compositing
-- Japanese display is supported with IPAex fonts, but the UI's Japanese
-  translation is not available
-- No image with a desktop is distributed. Add it yourself from stage3
+- Live and installed Plasma have been verified in QEMU with virtio-gpu / qxl.
+  Visual verification of Plasma / SDDM / PLM on real GPUs is ongoing
+- Japanese display is supported with Noto CJK / IPAex fonts, but the UI's
+  Japanese translation is not available
+- The Live ISO (2026.11.29 Alpha) includes the GUI installer and KDE Plasma 6.
+  You can also add the desktop yourself from stage3
 
 See [Desktop environment](/en/docs/desktop/) for the layout and implementation
 status.

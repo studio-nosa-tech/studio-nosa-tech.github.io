@@ -3,7 +3,7 @@ title: zpkg design
 description: The design of zpkg. Recipe format, DB schema 2, USE flags, transactions, binpkgs.
 ---
 
-Status: v0.5.0 design (updated together with the implementation. DB schema 2, world/upgrade, USE
+Status: v0.6.2 design (updated together with the implementation. DB schema 2, world/upgrade, USE
 flags, hooks, transactions, dependency atom resolution, recipe sync, overlays and reproducible
 build are implemented — see the sections below)
 
@@ -16,7 +16,7 @@ build are implemented — see the sections below)
 - Start as a simple implementation of a few hundred to about 1500 lines. Evolve it toward a full package manager over the long term
 - **Written in Go**: runs as a single static binary, even inside a chroot. Future USE flag and solver extensions use the same codebase
 
-## Not there yet (as of v0.5.0)
+## Not there yet (as of v0.6.2)
 
 - Distribution and operation of a public binary repository (the signing mechanism and `keys/` output are implemented)
 
@@ -412,7 +412,7 @@ Packages can also be placed directly in the repository root as before (`packages
 
 ## Release channels and upgrade (M40 / M51)
 
-In zpkg 0.3.3 the recipe tree has three channels: `stable` / `testing` / `unstable`.
+In zpkg 0.6.2 the recipe tree has three channels: `stable` / `testing` / `unstable`.
 The selection is overridden in the order `CHANNEL=` in `/etc/zpkg/make.conf` (default stable),
 the `ZPKG_CHANNEL` environment variable, `--channel`.
 
@@ -440,7 +440,7 @@ the `ZPKG_CHANNEL` environment variable, `--channel`.
 
 See [Release channels](/en/docs/channels/) for details.
 
-## Commands (v0.5.0)
+## Commands (v0.6.2)
 
 | Command | Description |
 |---|---|
@@ -457,6 +457,7 @@ See [Release channels](/en/docs/channels/) for details.
 | `recover` | repair an interrupted transaction (install rolls back, remove completes) |
 | `mkindex [--key <private>] [--generation N] [--expires ...] [dir]` | generate `index.json` for a binpkg repository. Signs with `--key` and also outputs `keys/<keyid>.pub` |
 | `sync [--from <src>] [--dest <dir>] [--git] [--branch <name>] [-n] [--allow-unsigned]` | atomically replace the recipe tree from a stage3/recipe tarball, directory, URL or git repository. For git, compares the commit in `.zpkg-git` with the remote HEAD and shallow-clones only when it changed. Verifies `recipes.manifest` |
+| `bump --check [pkg...]` / `bump <pkg> [ver] --apply` | Detect upstream from `update.conf` or inferred version/sources, then update version/sources/checksums/build/revision. `--build` verifies and rolls back on failure |
 | `overlay add <name> [url] [--branch B] [--priority N] [--allow-unsigned] [--no-sync]` | register and sync an extra recipe repository; `zignos-menu` has a built-in URL |
 | `overlay list` / `sync [name]` / `remove <name> [--keep-tree]` | list, update and remove overlays; removal keeps installed packages |
 | `key generate --private <path> [--public <path>]` | generate an Ed25519 key pair (private key 0600) |

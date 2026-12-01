@@ -5,8 +5,9 @@ description: Source-based builds, zpkg, OpenRC, three channels, KDE Plasma 6 and
 
 ## Source-based
 
-Packages are built from shell script recipes. Binaries are cached and can be
-rebuilt from the same recipe and the same inputs. Recipes are published in
+Packages are built from shell script recipes. Setting `BUILD_BINPKG=1` keeps a
+local binpkg cache so the same recipe and inputs can be rebuilt without a full
+rebuild (no cache is kept by default). Recipes are published in
 [zignos-recipes](https://github.com/studio-nosa-tech/zignos-recipes).
 
 ## zpkg
@@ -44,7 +45,9 @@ The Plasma 6 stack and KDE applications are provided in `desktop/`.
 - `kde-applications` — Konsole / Dolphin / Kate / Ark / Gwenview / Okular /
   Spectacle / kio-extras and so on
 
-SDDM is available on all channels; Plasma Login Manager on Testing / Unstable.
+The Live ISO logs in with SDDM; systems installed by the GUI installer use
+Plasma Login Manager. For a manual stage3 installation, SDDM is available on all
+channels and PLM on Testing / Unstable.
 
 ## Flatpak
 

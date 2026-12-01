@@ -3,7 +3,7 @@ title: zpkg 設計
 description: zpkg の設計。レシピ形式、DB schema 2、USE フラグ、トランザクション、binpkg。
 ---
 
-ステータス: v0.5.0 設計(実装と合わせて更新する。DB schema 2・world/upgrade・USE
+ステータス: v0.6.2 設計(実装と合わせて更新する。DB schema 2・world/upgrade・USE
 フラグ・フック・トランザクション・依存アトム解決・レシピ同期・オーバーレイ・
 reproducible build は実装済み — 後述の各節参照)
 
@@ -16,7 +16,7 @@ reproducible build は実装済み — 後述の各節参照)
 - 最初は数百行〜1500 行程度のシンプルな実装。長期的に本格的なパッケージマネージャ相当へ進化させる
 - **Go で書く**: 単一静的バイナリとして chroot 内でも動かせる。将来の USE フラグ・ソルバー拡張も同じコードベースで行う
 
-## まだ無いもの(v0.5.0 時点)
+## まだ無いもの(v0.6.2 時点)
 
 - 公開バイナリリポジトリの配布・運用(署名の仕組みと `keys/` 出力は実装済み)
 
@@ -409,7 +409,7 @@ binrepo/
 
 ## リリースチャンネルと upgrade(M40 / M51)
 
-zpkg 0.5.0 では、レシピツリーは `stable` / `testing` / `unstable` の3チャンネルを
+zpkg 0.6.2 では、レシピツリーは `stable` / `testing` / `unstable` の3チャンネルを
 持つ。選択は `/etc/zpkg/make.conf` の `CHANNEL=`(既定 stable)、
 `ZPKG_CHANNEL` 環境変数、`--channel` の順で上書きできる。
 
@@ -437,7 +437,7 @@ zpkg 0.5.0 では、レシピツリーは `stable` / `testing` / `unstable` の3
 
 詳細は [リリースチャンネル](/docs/channels/) を参照。
 
-## コマンド(v0.5.0)
+## コマンド(v0.6.2)
 
 | コマンド | 内容 |
 |---|---|
@@ -454,6 +454,7 @@ zpkg 0.5.0 では、レシピツリーは `stable` / `testing` / `unstable` の3
 | `recover` | 中断されたトランザクションの修復(install はロールバック、remove は完了) |
 | `mkindex [--key <private>] [--generation N] [--expires ...] [dir]` | binpkg リポジトリ用の `index.json` を生成。`--key` で署名し `keys/<keyid>.pub` も出力 |
 | `sync [--from <src>] [--dest <dir>] [--git] [--branch <name>] [-n] [--allow-unsigned]` | レシピツリーを stage3/レシピ tarball・ディレクトリ・URL・git リポジトリから原子的に置換。git では `.zpkg-git` の commit とリモート HEAD を比較し、変更時だけ shallow clone。`recipes.manifest` を検証 |
+| `bump --check [pkg...]` / `bump <pkg> [ver] --apply` | `update.conf` または version/sources の自動推論から上流を検出し、version/sources/checksums/build/revision を更新。`--build` で検証、失敗時はロールバック |
 | `overlay add <name> [url] [--branch B] [--priority N] [--allow-unsigned] [--no-sync]` | 追加レシピリポジトリを登録して同期。`zignos-menu` は URL 組み込み |
 | `overlay list` / `sync [name]` / `remove <name> [--keep-tree]` | オーバーレイの一覧・更新・削除。削除しても導入済みパッケージは残る |
 | `key generate --private <path> [--public <path>]` | Ed25519 鍵ペアを生成(秘密鍵 0600) |

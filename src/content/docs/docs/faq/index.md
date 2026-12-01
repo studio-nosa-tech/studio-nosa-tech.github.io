@@ -24,7 +24,8 @@ ZIGNOS についてよくある質問をまとめます。目的別の入口は�
 
 ### GUI は使えますか?
 
-stage3 は CLI のみです。ただし全チャンネルに KDE Plasma 6 (Wayland) の
+公式 Live ISO には KDE Plasma 6 (Wayland) デスクトップと GUI インストーラが
+含まれます。stage3 は CLI のみですが、全チャンネルに KDE Plasma 6 の
 レシピがあり、`zpkg install plasma-meta kde-applications` で追加できます。
 
 ### アップデートはどうしますか?

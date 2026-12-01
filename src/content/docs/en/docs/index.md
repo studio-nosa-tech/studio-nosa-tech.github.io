@@ -6,7 +6,8 @@ description: Entry points to the ZIGNOS overview, installation, system administr
 ZIGNOS is a source-based Linux distribution built from scratch.
 It is developed by [Studio NØSa.](https://studio-nosa.live/).
 
-> stage3 is available from [Download](/en/download/) (GitHub Releases).
+> stage3 and the Live ISO are available from [Download](/en/download/)
+> (stage3 from GitHub Releases, the Live ISO from SourceForge).
 
 ## Getting started
 
@@ -20,7 +21,7 @@ It is developed by [Studio NØSa.](https://studio-nosa.live/).
 
 ### Installation
 
-- [Installation](/en/docs/install/) — requirements, SystemRescue, stage3, chroot, kernel, GRUB, VIDEO_CARDS, desktop
+- [Installation](/en/docs/install/) — the Live ISO GUI installer, SystemRescue and stage3, chroot, kernel, GRUB, VIDEO_CARDS, desktop
 
 ### System administration
 

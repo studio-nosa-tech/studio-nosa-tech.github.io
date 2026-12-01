@@ -57,9 +57,10 @@ zpkg upgrade
 
 ## binpkg
 
-ビルドしたパッケージは `/var/cache/zpkg/binpkgs/` にキャッシュされます。
-同じ版・同じ USE の binpkg があれば再利用されます。`ZPKG_NO_BINPKG=1` で
-キャッシュを無効化できます。
+ローカル binpkg の作成は既定で無効です。`/etc/zpkg/build.conf` で
+`BUILD_BINPKG=1` にすると、ビルドしたパッケージが
+`/var/cache/zpkg/binpkgs/` に保存され、同じ版・同じ USE の binpkg を
+再利用できます。`ZPKG_NO_BINPKG=1` で一時的に無効化できます。
 
 ## レシピ
 

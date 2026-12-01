@@ -24,7 +24,8 @@ starting from stage3.
 
 ### Can I use a GUI?
 
-stage3 is CLI only. However, all channels have recipes for KDE Plasma 6
+The official Live ISO includes the KDE Plasma 6 (Wayland) desktop and a GUI
+installer. stage3 is CLI only, but all channels have recipes for KDE Plasma 6
 (Wayland), and you can add it with
 `zpkg install plasma-meta kde-applications`.
 

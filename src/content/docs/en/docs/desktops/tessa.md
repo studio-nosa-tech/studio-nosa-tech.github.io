@@ -1,6 +1,6 @@
 ---
 title: Tessa (tiling Wayland compositor)
-description: Install Tessa on ZIGNOS and start it from SDDM. See the Tessa website for detailed configuration.
+description: Install Tessa on ZIGNOS and start it from a display manager. See the Tessa website for detailed configuration.
 ---
 
 **Tessa** is a tiling Wayland compositor and desktop shell written in Zig on
@@ -31,7 +31,7 @@ installed automatically.
 
 ## Starting
 
-Select **Tessa** in the SDDM session menu
+Select **Tessa** in the SDDM or Plasma Login Manager (PLM) session menu
 (`/usr/share/wayland-sessions/tessa.desktop`). To try it directly from a TTY:
 
 ```sh

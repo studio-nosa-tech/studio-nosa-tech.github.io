@@ -41,7 +41,8 @@ Three services are enabled in stage3.
 | `plasmalogin` | `plasma-meta` (Testing / Unstable) | Plasma Login Manager |
 
 On the desktop, enable `dbus` / `elogind` / `polkit` in the default runlevel;
-UPower runs as its own service. Enable **only one** of SDDM and PLM.
+UPower runs as its own service. The Live ISO uses SDDM; systems installed with
+the GUI installer use Plasma Login Manager. Enable **only one** of SDDM and PLM.
 
 ## Troubleshooting
 

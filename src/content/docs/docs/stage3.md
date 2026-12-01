@@ -13,13 +13,13 @@ ZIGNOS の **stage3 tarball** は、カーネルとブートローダーを除�
 ## 中身
 
 - `base.list` の**依存クロージャ**から linux と grub を除いた
-  **64 パッケージ**(現行ビルド r21 / 約 1.1 GiB):
+  **64 パッケージ**(現行ビルド r22 / 約 1066 MiB):
   glibc / gcc / binutils / make / bash / coreutils / tar / gzip / xz / bzip2 /
   pkgconf / busybox / openrc / initscripts / eudev / kmod / gperf / util-linux /
   shadow / e2fsprogs / kbd / tzdata / inetutils / procps / dosfstools / zpkg /
   git / ca-certificates / bubblewrap と、その依存・makedepends
 - PAM 対応の `login` と `/etc/pam.d`(login / su / passwd / system-auth /
-  system-login / system-local-login)。現行マニフェストは **r21**
+  system-login / system-local-login)。現行マニフェストは **r22**
   ({{release}} / {{stage3.package_count}} パッケージ / 約 {{stage3.size_mib}} MiB、SHA-256
   `{{stage3.sha256}}`)
 - meson / ninja / python3 / go など、ソースビルドに必要なものも含む
@@ -33,10 +33,11 @@ ZIGNOS の **stage3 tarball** は、カーネルとブートローダーを除�
   `/mnt/zignos/usr/sbin/zignos-fstab /mnt/zignos` で生成するか `blkid` の
   UUID を記入する。間違った UUID を有効にすると `/` が read-only で起動する)
 - 署名済みツリーでは `recipes.manifest` / `recipes.manifest.sig` も同梱される。
-  現行ビルド r21 は公式署名鍵が未運用のため未署名。stage3 の
+  現行ビルド r22 は公式署名鍵が未運用のため未署名。stage3 の
   `/etc/zpkg/sync.conf` が `RECIPEALLOWUNSIGNED=1` を設定している
-  (詳細は [パッケージ署名と検証](/docs/signing/))。r21 の zpkg は 0.3.4 で、
-  DB には provenance と SPDX SBOM も含まれる
+  (詳細は [パッケージ署名と検証](/docs/signing/))。r22 の zpkg は 0.3.4-r4 で、
+  DB には provenance と SPDX SBOM も含まれる。現在のレシピツリーの zpkg は
+  0.6.2 なので、`zpkg sync` と `zpkg upgrade` で更新する
 - `/etc/zpkg/sync.conf` は既定で GitHub のレシピリポジトリを指す。
   `zpkg sync` は `.zpkg-git` の commit とリモート HEAD を比較し、変更がある
   ときだけ shallow clone する。レシピ tarball を手動で作る必要はない。
@@ -47,7 +48,7 @@ ZIGNOS の **stage3 tarball** は、カーネルとブートローダーを除�
 
 > 旧構成(2026-11-17)は 2.1 GiB / 86 パッケージだった。現在は最小ベース化、
 > eudev / tzdata / inetutils / procps、PAM、git の追加を経て
-> 現行マニフェストは r21 で 64 パッケージ / 約 1.1 GiB。前回の
+> 現行マニフェストは r22 で 64 パッケージ / 約 1066 MiB。前回の
 > 2026.11.19-alpha / r12 は 54 パッケージ / 977 MiB でした。
 
 ## 配布
@@ -55,7 +56,7 @@ ZIGNOS の **stage3 tarball** は、カーネルとブートローダーを除�
 - stage3 は [ダウンロードページ](/download/)と GitHub Releases で公開中
 - 開発者向けには `make-stage3.sh` でも生成できる。実際のファイル名・SHA-256 は
   リリースマニフェスト(`/releases.json`、[仕様](/docs/release-manifest/))を参照
-- GitHub Releases の 1 ファイル 2 GiB 制限内(現行 1.1 GiB)
+- GitHub Releases の 1 ファイル 2 GiB 制限内(現行 約 1.0 GiB)
 
 ## ビルド
 
@@ -122,7 +123,7 @@ efibootmgr -v
 
 | 形態 | 中身 | 用途 |
 |---|---|---|
-| **stage3**(本ドキュメント) | base.list の依存クロージャ − linux/grub(現行 r21 は 64) | 既定の実機インストール。自分で展開・chroot して完成させる |
+| **stage3**(本ドキュメント) | base.list の依存クロージャ − linux/grub(現行 r22 は 64) | 既定の実機インストール。自分で展開・chroot して完成させる |
 | **seed**(`make-seed.sh`) | 実行中のフルシステム | 開発者が既存システムを複製・拡張する |
 | **イメージ**(`make-image.sh`) | 起動可能な完成ディスク像(BIOS/UEFI) | dd してすぐ起動する |
 | **installer**(`zignos-install`) | 実行中システムを別ディスクへコピー | USB から起動して内部ディスクへ導入する |

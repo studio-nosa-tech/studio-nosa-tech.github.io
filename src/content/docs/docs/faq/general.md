@@ -29,7 +29,8 @@ SSH / DHCP / ファイアウォールなどは最初から入っていないた�
 
 ## デスクトップは必須ですか?
 
-いいえ。stage3 と既定のイメージは CLI のみです。KDE Plasma 6 は
+いいえ。stage3 は CLI のみですが、公式 Live ISO には KDE Plasma 6 デスクトップと
+GUI インストーラが含まれます。stage3 から使う場合は、KDE Plasma 6 を
 `desktop/` から任意で追加します。CLI だけで使う場合、Qt や Mesa は入りません。
 
 ## 更新はどうやって受け取りますか?

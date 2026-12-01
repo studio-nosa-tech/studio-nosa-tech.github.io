@@ -59,8 +59,10 @@ for details.
 
 ## binpkg
 
-Built packages are cached in `/var/cache/zpkg/binpkgs/`. A binpkg with the
-same version and USE flags is reused. `ZPKG_NO_BINPKG=1` disables the cache.
+Local binpkg creation is disabled by default. Set `BUILD_BINPKG=1` in
+`/etc/zpkg/build.conf` to save built packages in `/var/cache/zpkg/binpkgs/`;
+then a binpkg with the same version and USE flags is reused.
+`ZPKG_NO_BINPKG=1` disables it temporarily.
 
 ## Recipes
 

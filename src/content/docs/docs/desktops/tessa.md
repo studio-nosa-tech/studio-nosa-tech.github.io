@@ -1,6 +1,6 @@
 ---
 title: Tessa (タイル型 Wayland コンポジタ)
-description: ZIGNOS で Tessa を導入し、SDDM から起動するための手順。詳しい設定は Tessa 公式サイトを参照。
+description: ZIGNOS で Tessa を導入し、ディスプレイマネージャから起動するための手順。詳しい設定は Tessa 公式サイトを参照。
 ---
 
 **Tessa** は Zig と wlroots で書かれたタイル型の Wayland コンポジタ兼
@@ -30,8 +30,9 @@ zpkg install tessa
 
 ## 起動
 
-SDDM のセッション選択で **Tessa** を選ぶと起動します
-(`/usr/share/wayland-sessions/tessa.desktop`)。TTY から直接試す場合:
+SDDM または Plasma Login Manager (PLM) のセッション選択で **Tessa** を
+選ぶと起動します(`/usr/share/wayland-sessions/tessa.desktop`)。
+TTY から直接試す場合:
 
 ```sh
 tessa

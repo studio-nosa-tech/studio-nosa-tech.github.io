@@ -103,6 +103,18 @@ done. The same check works in GTK 3 apps (e.g. `gtk3-demo`).
   missing, reinstall
 - **The environment variables are empty** — check that you logged in again after
   editing `/etc/environment`. PAM reads it only at login
+- **The values exist in a TTY but are empty only in the Plasma session** — if a
+  PLM session does not pick up `/etc/environment`, write these 3 lines to
+  `~/.config/plasma-workspace/env/im.sh` as a workaround
+
+  ```sh
+  export GTK_IM_MODULE=fcitx5
+  export QT_IM_MODULE=fcitx5
+  export XMODIFIERS=@im=fcitx5
+  ```
+
+  Log out and back in to apply it. Compare `env` in a TTY (the PAM value) with
+  `/proc/<plasmashell PID>/environ` (the session value) to isolate the cause
 - **Only GTK apps cannot convert** — reinstall `fcitx5-gtk` and check that
   `/usr/lib/gtk-3.0/3.0.0/immodules/im-fcitx5.so` exists
 - **Only Xwayland apps cannot convert** — `XMODIFIERS` is not in effect. Check

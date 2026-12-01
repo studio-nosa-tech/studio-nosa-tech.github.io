@@ -6,20 +6,19 @@ description: ZIGNOS のデスクトップ環境として KDE Plasma 6 を Waylan
 ZIGNOS はコンソール主体の最小ベースとして育ってきましたが、最初のデスクトップ
 環境として **KDE Plasma 6 (Wayland)** を導入しています。
 
-**M47 で Stable / Testing / Unstable のデスクトップ系列を実際に分岐し、
-M48 で SDDM を全チャンネル、Plasma Login Manager を Testing / Unstable に
-追加しました。M50 で Spectacle と kio-extras を加え、M51 で zpkg 0.3.2 の
-自己更新と新規依存の自動導入を追加しています。Flatpak / xdg-desktop-portal
-にも対応しました。`desktop/` は stable 252 / testing・unstable 260 レシピ、
-`kde-applications` は 11 アプリです。
-Stable は Qt 6.8.5 / KF6 6.18.0 / Plasma 6.4.6 / Gear 25.04.3、Testing は
-Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3、Unstable は
-Linux 7.4-rc3 と Gear 26.11.80 beta を採用しています。
-stage3 と既定のイメージは CLI の最小ベースのままです。**
+**2026-12-02 現在** — M47–M51 で Stable / Testing / Unstable の系列、
+SDDM / Plasma Login Manager、Spectacle / kio-extras、zpkg の自己更新を実装しました。
+その後のリリースで **Live ISO 2026.11.29 (Alpha)** に KDE Plasma 6 と
+GUI インストーラを同梱し、インストール先では Plasma Login Manager を使います。
+`desktop/` は stable 261 / testing・unstable 269 レシピ、`kde-applications` は
+11 アプリです。Stable は Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 / Gear 25.04.3、
+Testing は Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3、Unstable は
+Linux 7.4-rc3 と Gear 26.11.80 beta を採用しています。**stage3 は CLI の
+最小ベース**で、デスクトップは Live ISO または `desktop/` から追加します。
 
 ![ZIGNOS の KDE Plasma 6(Wayland)デスクトップ。Konsole で fastfetch、Quick Settings を開いた状態](images/plasma6-desktop.png)
 
-*Testing チャンネル(Linux 7.3.5 / Plasma 6.8.3)を Intel HD Graphics 520 で動作させた画面。*
+*撮影時の Testing チャンネル(Linux 7.3.5 / Plasma 6.8.3)を Intel HD Graphics 520 で動作させた画面。*
 
 ## 目標
 
@@ -290,16 +289,18 @@ QEMU の virtio-gpu と Wayland を使い、DRM/seat を含む実際のセッシ
   検索などの worker を提供する。Samba / MTP / AFC / NFS は未導入のため無効
 - 日本語表示は IPAex Gothic / Mincho で対応済み(UI の翻訳は英語のまま。
   日本語ロケールの UI 翻訳は未対応)
-- SDDM 0.21 は全チャンネル、PLM 6.8.3 は Testing / Unstable に導入済み。
-  両方とも QEMU の Mesa softpipe で greeter の KWin が落ちるため、
-  画面表示とログインの目視確認は実 GPU 待ち
+- Live ISO のログインは **SDDM**、GUI インストーラで入れたシステムは
+  **Plasma Login Manager (PLM)**。stage3 から手動で入れる場合、SDDM は
+  全チャンネル、PLM は Testing / Unstable で利用できる
+- QEMU の virtio-gpu / qxl で Live とインストール先の Plasma を確認済み。
+  実機 GPU での目視確認は継続中
 - SDDM と PLM は同時に有効化しない。SDDM が tty1 を取れない場合は
   `rc-update del console default` で console getty を止める
 - Xwayland の GLX は有効(Mesa の `libGL` / `libGLX_mesa`)。実機 GPU での
   確認は残っています
 - PipeWire の Bluetooth / RTKit 連携は未導入
-- デスクトップ入りイメージは BIOS/MBR の検証用 2 種のみ(開発ツール入りと、
-  stage3 から入れたクリーンな 291 パッケージ版)。配布用 ISO と UEFI 版、
-  初回セットアップは次の増分
+- **Live ISO 2026.11.29 (Alpha)** は BIOS / UEFI の USB ハイブリッドで、
+  GUI インストーラと KDE Plasma 6 を含む。stage3 からデスクトップを追加する
+  手順も引き続き利用できる
 
 設計・実装の詳細は、リポジトリ内の `zignos/docs/desktop-kde.md` にあります。

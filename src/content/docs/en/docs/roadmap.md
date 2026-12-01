@@ -10,23 +10,62 @@ state, see "Status" at /en/about/.
 
 > The numbers and composition in each milestone section are **a record at that
 > point in time**. Package counts and the base composition have changed in
-> later milestones (the current values are the M51 row below and "Current
-> system").
+> later milestones (the current values are in "Current
+> system" below).
 
-## Current system (2026-11-21)
+## Current system (2026-12-02)
 
-- **GUI: M51 complete** — Implemented up to series branching for Stable / Testing / Unstable, SDDM / Plasma Login Manager, Spectacle / kio-extras, and zpkg 0.3.2's self-update and advance installation of new dependencies. Stable is Linux 6.18.64 LTS / Qt 6.8.5 LTS / KF6 6.18 / Plasma 6.4.5 / Gear 25.04.3 / Mesa 26.2.7, Testing is Linux 7.3.5 / Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3 / Mesa 26.3.1, and Unstable is Linux 7.4-rc3 / Gear 26.11.80 beta. The Testing desktop was verified in QEMU through the panel, wallpaper, KRunner, Dolphin, Kate and UDisks2, with 0 unresolved sonames. SDDM / PLM were verified through the daemon, PAM session and KWin startup, but QEMU's Mesa softpipe (`sp_find_cached_tile`) crashes during the greeter's transparent compositing, so the on-screen display waits for a real GPU
-- **base.list 39 top-level = 72 packages with dependencies** (including linux / grub). Excluding the kernel and bootloader gives **stage3 r21 at 64 packages / about 1.1 GiB** (published). The recipe tree is **stable 429 (core 78 + main 109 + desktop 242) / testing and unstable 439 (core 78 + main 111 + desktop 250)**
-- Boot: BIOS/MBR or UEFI/GPT → GRUB 2.14 → kernel 6.18.64 (stable) + initramfs (busybox) → OpenRC 0.64.1 → eudev 3.3.0 → serial/VGA login (shadow / PAM)
-- Kernel: x86_64_defconfig + `x86_64-generic.config` (boot path built in, GPU/WiFi/additional NICs as modules). root is resolved by initramfs with `root=UUID=`
-- Network: **not included in the base** (opt-in). After `zpkg install dhcpcd openssh`, run `rc-update add dhcpcd boot` / `rc-update add sshd default`
-- NetworkManager 1.58.1 is an optional install from main. polkit authentication is enabled, and `zpkg install plasma-nm` lets you operate it from the KDE tray/KCM. WiFi uses `networkmanager-wifi`
-- Wireless: wpa_supplicant 2.12 + iw (libnl, D-Bus control interface) as optional installs from main/. WiFi drivers are kernel modules, firmware is `main/linux-firmware`
-- Services: the base enables only udev (eudev) / console (ttyS0) / console-vga (tty1). mdev is bundled as a fallback but disabled. dhcpcd/dbus/sshd/chronyd/wpa_supplicant/crond/nftables are enabled by you after installing them. On the desktop, dbus/elogind/polkit are enabled in default, UPower is a dedicated OpenRC service, and PipeWire/WirePlumber start from Plasma's XDG autostart
-- Operation: the base is toolchain + coreutils + zpkg + tzdata + eudev + inetutils/procps. main/ has 100–102 packages (editors / SSH / man / git / curl / wget / doas, M30's network diagnostics, build, compression and monitoring tools, M34's NetworkManager/nmtui, M46's storage/graphics libraries), all optional installs
-- zpkg: DB schema 2, world/upgrade, USE flags (package.use/IUSE), hooks (automatic ldconfig), transactions, slots, binpkg repository, recipe sync (`zpkg sync`), dependency atom resolution (version constraints / provides / conflicts / reverse dependencies / USE constraints), Ed25519 signing (index / recipe manifest / rollback expiry), bubblewrap build sandbox (ro root / namespace / capability / network), reproducible builds (SOURCE_DATE_EPOCH / logs / provenance / SBOM), release channels (stable/testing/unstable), upgrade diff display / advance installation of new dependencies / install after all builds / integrity check, release manifest (release.json per build)
-- bootstrap: stage0/1 (cross toolchain, maintainer only) → stage2 phase 1 (bootstrap core) → **phase 2 (full base.list)**. /usr is entirely zpkg-managed
-- Release model: **rolling release** (bootstrap design). Updates via `zpkg upgrade` and `build-system.sh`
+- **Distribution** — On 2026.11.29 we published **stage3 r22** (64 packages /
+  about 1066 MiB / zpkg 0.3.4-r4) and **Live 2026.11.29 (Alpha)**. Live is a
+  USB-hybrid ISO with KDE Plasma 6 and a **GUI installer (Qt6/QML)**. Offline
+  installation (a copy of Testing + Plasma) works; online installation is in
+  preparation. The TUI installer remains as a fallback
+- **Channels** — Stable: Linux 6.18.65 LTS / Qt 6.8.5 LTS / KF6 6.18 /
+  Plasma 6.4.6 / Gear 25.04.3 / Mesa 26.2.7. Testing: Linux 7.3.6 /
+  Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3 / Mesa 26.3.1.
+  Unstable: Linux 7.4-rc3 / Gear 26.11.80 beta
+- **Desktop** — Live and installed Plasma have been verified in QEMU with
+  virtio-gpu / qxl. Live logs in with SDDM; the GUI-installed system uses
+  Plasma Login Manager. Visual verification on real GPUs is ongoing
+- **Recipes** — stable 452 (core 78 + main 113 + desktop 261) / testing and
+  unstable 462 (core 78 + main 115 + desktop 269), 1376 total. The current
+  recipe tree has zpkg **0.6.2** (stage3 r22 bundles 0.3.4-r4). `bump` now infers
+  metadata for every recipe and can open review PRs
+- **base.list 39 top-level = 75 packages with dependencies** (including
+  linux / grub). stage3 is 64 packages / about 1066 MiB after excluding the
+  kernel and bootloader
+- Boot: BIOS/MBR or UEFI/GPT → GRUB 2.14 → kernel 6.18.65 (stable) + initramfs
+  (busybox) → OpenRC 0.64.1 → eudev 3.3.0 → serial/VGA login (shadow / PAM)
+- Kernel: x86_64_defconfig + `x86_64-generic.config` (boot path built in,
+  GPU/WiFi/additional NICs as modules). root is resolved by initramfs with
+  `root=UUID=`
+- Network: **not included in the base** (opt-in). After
+  `zpkg install dhcpcd openssh`, run `rc-update add dhcpcd boot` /
+  `rc-update add sshd default`
+- NetworkManager is an optional install from main. polkit authentication is
+  enabled, and `zpkg install plasma-nm` lets you operate it from the KDE
+  tray/KCM. WiFi uses `networkmanager-wifi`
+- Wireless: wpa_supplicant + iw (libnl, D-Bus control interface) as optional
+  installs from main/. WiFi drivers are kernel modules, firmware is
+  `main/linux-firmware`
+- Services: the base enables only udev (eudev) / console (ttyS0) /
+  console-vga (tty1). dhcpcd/dbus/sshd/chronyd/wpa_supplicant/crond/nftables
+  are enabled by you after installing them. On the desktop, dbus/elogind/polkit
+  are enabled in default, UPower is a dedicated OpenRC service, and
+  PipeWire/WirePlumber start from Plasma's XDG autostart
+- zpkg: DB schema 2, world/upgrade, USE flags (package.use/IUSE), hooks,
+  transactions, slots, binpkg repository, recipe sync (`zpkg sync`), dependency
+  atom resolution, Ed25519 signing, bubblewrap build sandbox, reproducible
+  builds (SOURCE_DATE_EPOCH / logs / provenance / SBOM), release channels,
+  upgrade diff / advance installation of new dependencies / install after all
+  builds / integrity check, release manifest, and bump inference for every
+  recipe
+- bootstrap: stage0/1 (cross toolchain, maintainer only) → stage2 phase 1
+  (bootstrap core) → **phase 2 (full base.list)**. /usr is entirely
+  zpkg-managed
+- Release model: **rolling release**. Updates via `zpkg upgrade` and
+  `build-system.sh`
+
 
 | # | Milestone | Status | Target |
 |---|---|---|---|

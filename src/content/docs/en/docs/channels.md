@@ -9,8 +9,8 @@ three channels: **stable / testing / unstable**.
 
 | Channel | Purpose | Bundled |
 |---|---|---|
-| `stable` | Stable. The default | stage3 / images |
-| `testing` | Validation for the next stable | Added by `zpkg sync` |
+| `stable` | Stable. The default | stage3 |
+| `testing` | Validation for the next stable | Base of the Live ISO / added by `zpkg sync` |
 | `unstable` | Latest under development. May include breaking changes | Added by `zpkg sync` |
 
 ## Recipe tree structure
@@ -26,7 +26,8 @@ When `ZPKG_REPOS` is not set, zpkg automatically searches `core` / `main` /
 `desktop` of the selected channel. The flat `recipes/{core,main,desktop}` from
 before M39 continues to work **as stable**.
 
-stage3 and images bundle **only stable**. To use testing / unstable, fetch all
+stage3 bundles **only stable**. The Live ISO is based on **testing** and includes
+KDE Plasma 6. To use the testing / unstable recipes with stage3, fetch all
 channels with `zpkg sync`. stage3's `/etc/zpkg/sync.conf` references the GitHub
 recipe repository in git mode by default, compares the `.zpkg-git` commit with the
 remote HEAD, and fetches only when there are changes.

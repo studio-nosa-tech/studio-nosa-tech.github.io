@@ -134,8 +134,9 @@ import release from '../data/release.json';
           <p>
             インストールしてすぐ GUI を使いたい人。自動アップデートや巨大な
             バイナリリポジトリを求める人。Secure Boot が必須の人。
-            2026.11.24 で最初の正式版を公開しました。stage3 に GUI は含まれていません
-            (KDE Plasma 6 はレシピから追加できます)。
+            2026.11.29 に stage3 r22 と Live ISO を公開しました。stage3 単体には
+            GUI は含まれませんが、Live ISO には KDE Plasma 6 と GUI インストーラーが
+            含まれます(stage3 でも KDE Plasma 6 はレシピから追加できます)。
           </p>
         </article>
       </div>
@@ -152,8 +153,9 @@ import release from '../data/release.json';
         </dd>
         <dt>デスクトップ環境は入っていますか?</dt>
         <dd>
-          stage3 は CLI のみで、GUI は含まれていません。ただし全チャンネルに
-          KDE Plasma 6 (Wayland) のレシピがあり、
+          stage3 は CLI のみで、GUI は含まれていません。公式の Live ISO には
+          KDE Plasma 6 (Wayland) と GUI インストーラーが含まれます。stage3 から
+          使う場合も全チャンネルに KDE Plasma 6 のレシピがあり、
           <code>zpkg install plasma-meta</code> で追加できます。
           詳細は <a href="/docs/desktop/">デスクトップ環境</a> を参照してください。
         </dd>
@@ -161,7 +163,8 @@ import release from '../data/release.json';
         <dd>
           ゼロから手で組むより簡単です。stage3 を展開して chroot し、
           <code>zpkg install linux grub</code> でカーネルとブートローダーを導入します。
-          BIOS / UEFI 向けのインストーラも用意しています。
+          BIOS / UEFI の USB ハイブリッド Live ISO には GUI インストーラーが
+          含まれており、Testing + KDE Plasma をオフラインで導入できます。
         </dd>
         <dt>対応アーキテクチャは?</dt>
         <dd>x86_64 のみです。BIOS / UEFI の両方で起動できます。</dd>
@@ -172,7 +175,7 @@ import release from '../data/release.json';
         </dd>
         <dt>パッケージはどれくらいありますか?</dt>
         <dd>
-          stable / testing / unstable の3チャンネルで、r21 時点は合計
+          stable / testing / unstable の3チャンネルで、r22 時点は合計
           {release.recipes.total} レシピです
           (stable {release.recipes.channels.stable.core + release.recipes.channels.stable.main + release.recipes.channels.stable.desktop} /
           testing {release.recipes.channels.testing.core + release.recipes.channels.testing.main + release.recipes.channels.testing.desktop} /
