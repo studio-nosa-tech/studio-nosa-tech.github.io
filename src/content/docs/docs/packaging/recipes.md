@@ -25,6 +25,8 @@ description: zpkg レシピのファイル構成、メタデータ、依存、�
 | `slot` | 任意 | スロット(既定 0) |
 | `depends` | 任意 | 実行時依存 |
 | `makedepends` | 任意 | ビルド時依存 |
+| `postdepends` | 任意 | 選択上必要な実行時依存。ビルド順には入れない(PDEPEND 相当) |
+| `rebuild_after` | 任意 | plan 内でこのパッケージが入ったら、全インストール後に再ビルドするトリガ |
 | `iuse` | 任意 | パッケージが認識する USE フラグ |
 | `provides` | 任意 | 仮想パッケージ |
 | `conflicts` | 任意 | 競合 |
@@ -88,6 +90,21 @@ make DESTDIR="$ZPKG_DESTROOT" install
 `depends` は実行時に必要なパッケージ、`makedepends` はビルド時だけ必要な
 パッケージです。バージョン制約や `provides` を含むアトムが使えます。
 依存解決の詳細は [zpkg 設計](/docs/design-pkg/) を参照してください。
+
+### 二段ビルド (postdepends / rebuild_after)
+
+相互にビルド依存する組み合わせ(例: elogind と polkit)では、`postdepends`
+で選択上の依存だけを持たせ、`rebuild_after` で「トリガが plan 内で入ったら
+owner を全インストール後に再ビルドする」ことを指示できます。
+
+- 1 回目はトリガ無しでビルドし、2 回目を最終成果物にする
+- 1 回目の binpkg は保存しない
+- `post_install` は 1 回目と 2 回目の両方で実行されるため冪等にする
+- トリガは同じ plan 内だけ。ヘッダ/ABI を変える用途には使えない
+- `zpkg build`(インストールしない)は二段ビルドしない
+
+elogind は `rebuild_after=polkit` のみを使い、polkit は Plasma 側が引きます。
+stage3/base に polkit を強制しません。
 
 ## USE フラグ
 

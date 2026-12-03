@@ -25,6 +25,8 @@ installed with `zpkg overlay add zignos-menu`. See
 | `slot` | Optional | Slot (default 0) |
 | `depends` | Optional | Runtime dependencies |
 | `makedepends` | Optional | Build-time dependencies |
+| `postdepends` | Optional | Runtime dependencies required for selection but not build ordering (PDEPEND-like) |
+| `rebuild_after` | Optional | Rebuild the package after all installs when this package is in the same plan |
 | `iuse` | Optional | USE flags the package understands |
 | `provides` | Optional | Virtual packages |
 | `conflicts` | Optional | Conflicts |
@@ -90,6 +92,23 @@ tests at build time.
 needed only at build time. Atoms can include version constraints and
 `provides`. See [zpkg design](/en/docs/design-pkg/) for dependency resolution
 details.
+
+### Two-phase builds (postdepends / rebuild_after)
+
+When two packages need each other at build time (for example elogind and
+polkit), `postdepends` can express the selection dependency without adding a
+build-order edge. `rebuild_after` then rebuilds the owner after every install
+once the trigger package is present in the same plan.
+
+- The first build runs without the trigger; the second is the final artifact
+- The first build's binpkg is not cached
+- `post_install` runs for both builds, so hooks must be idempotent
+- Triggers are limited to the current plan; this is for runtime feature
+  detection, not header/ABI changes
+- `zpkg build` (no install) does not run the second phase
+
+elogind uses only `rebuild_after=polkit`; Plasma pulls polkit, so the
+stage3/base system does not get polkit forced in.
 
 ## USE flags
 
