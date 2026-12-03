@@ -42,9 +42,9 @@ Unstable → Testing → Stable の順に検証されます。詳細は
 - `plasma-meta` — KWin / plasma-workspace / systemsettings / NetworkManager / PipeWire / UDisks2 など
 - `kde-applications` — Konsole / Dolphin / Kate / Ark / Gwenview / Okular / Spectacle / kio-extras など
 
-Live ISO のログインは SDDM、GUI インストーラで入れたシステムは Plasma Login
-Manager です。stage3 から手動で入れる場合、SDDM は全チャンネル、PLM は
-Testing / Unstable で利用できます。
+Live ISO のログインは SDDM、オフライン GUI で入れたシステムは Plasma Login
+Manager、オンラインの stable は SDDM です。stage3 から手動で入れる場合、
+SDDM は全チャンネル、PLM は Testing / Unstable で利用できます。
 
 ## Flatpak
 

@@ -75,15 +75,17 @@ fcitx5 -d --replace
 3. 「入力メソッド」タブで **Mozc** を追加する
 4. 既定では `Ctrl+Space` で日本語入力のオン/オフを切り替えられる
 
-fcitx5 は XDG autostart で Plasma と一緒に起動します。起動していない場合は
-`fcitx5 -d` をシステム設定 → 自動起動 に追加してください。
+fcitx5 は Qt/GTK/XIM 用に XDG autostart でも起動しますが、**Wayland の
+text-input を使うには KWin に仮想キーボードとして起動させる必要があります**。
+「システム設定 → 入力デバイス → 仮想キーボード」で **Fcitx 5** を選び、
+ログインし直してください。XDG autostart の fcitx5 だけでは、Wayland
+ネイティブアプリに文字が届きません。
 
 Wayland ネイティブのアプリはコンポジタの入力メソッドプロトコルを使うため、
-上記の環境変数が無くても動作します。ただし Electron アプリ(Chromium 系)は
-`--enable-wayland-ime` を明示する必要があります。ZIGNOS の Discord
-(r1 以降)はランチャーでこのフラグを渡します。KDE Plasma の
-「システム設定 → 入力デバイス → 仮想キーボード」で Fcitx5 を選んでおくと、
-Wayland の入力メソッドプロトコルが有効になります。
+上記の環境変数が無くても動作します。Electron アプリ(Chromium 系)は
+`--enable-wayland-ime` が必要で、KWin は text-input-v3 を使うため
+`--wayland-text-input-version=3` も渡します。ZIGNOS の Discord (r2 以降)は
+ランチャーで両方を指定します。
 
 ## 動作確認
 
@@ -119,10 +121,16 @@ GTK 3 アプリ(例: `gtk3-demo`)でも同様に確認できます。
   `/usr/lib/gtk-3.0/3.0.0/immodules/im-fcitx5.so` があるか確認してください
 - **Xwayland のアプリだけ変換できない** — `XMODIFIERS` が反映されていません。
   `/etc/environment` の 3 行と再ログインを確認してください
-- **Discord で入力できない** — Discord (r1 以降)は Wayland で
-  `--enable-wayland-ime` 付きで起動します。古いパッケージの場合は
+- **Discord で入力できない** — Discord (r2 以降)は Wayland で
+  `--enable-wayland-ime --wayland-text-input-version=3` 付きで起動します。
   `zpkg install -f discord` で更新してください。KDE の「仮想キーボード」で
-  Fcitx5 が選ばれていることも確認してください
+  Fcitx5 が選ばれているかに加え、次が `true` / Fcitx 5 の desktop ファイルに
+  なっているか確認してください。
+
+  ```sh
+  kreadconfig6 --file kwinrc --group Wayland --key VirtualKeyboardEnabled
+  kreadconfig6 --file kwinrc --group Wayland --key InputMethod
+  ```
 - **日本語が表示されない** — `fonts-noto-cjk`(または `ipaex-fonts`)を
   インストールしてください
 

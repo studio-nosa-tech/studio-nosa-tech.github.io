@@ -116,6 +116,8 @@ zpkg install linux grub</code></pre>
         <strong>ZIGNOS Live ISO {live.label}</strong> は、インストールせずに試せる
         デスクトップ Live イメージです。<code>{live.channel}</code> チャンネルをベースに、
         KDE Plasma 6 (Wayland)、BIOS / UEFI 起動、GUI インストーラー (Qt6/QML) を含みます。
+        GUI はオフラインコピーと、stable stage3 からソースビルドするオンライン
+        インストールに対応しています。
       </p>
       <div class="notice">
         <strong>SourceForge で配布中です。</strong>
@@ -137,7 +139,7 @@ zpkg install linux grub</code></pre>
       </p>
       <ul>
         <li>8 GB 以上の USB メモリに dd で書き込んで起動します(BIOS / UEFI)。</li>
-        <li>GUI インストーラーは eMMC / NVMe へのインストールに対応しています。オンラインインストールは準備中です。</li>
+        <li>GUI インストーラーは eMMC / NVMe へのインストールに対応しています。オフラインコピーと、stable stage3 からのオンラインインストールを選べます。</li>
         <li>AMD / NVIDIA GPU での実機動作確認は未実施です。NVIDIA のプロプライエタリドライバは公式リポジトリにありません(nouveau のみ)。</li>
         <li>alpha 版です。不具合は<a href="/docs/community/forum/">フォーラム</a>または Issue へ。</li>
         <li>インストールは Live 内の GUI インストーラーを使います(stage3 手順とは異なります)。</li>

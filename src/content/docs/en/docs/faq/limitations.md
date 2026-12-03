@@ -12,9 +12,12 @@ The following are the known limitations as of 2026-12-02.
 - The **Live ISO** is available from [Download](/en/download/#live). It includes
   KDE Plasma 6 and a GUI installer (Qt6/QML), and boots from USB on BIOS and
   UEFI
-- Live installation is **offline** (a copy of Testing + KDE Plasma 6). Online
-  installation is in preparation
-- No public binpkg repository is operated. Packages are built from source
+- Live installation supports **offline** (a copy of Testing + KDE Plasma 6) and
+  **online** (stable stage3 + source builds of the selected packages)
+- Online is stable only. Switch to testing / unstable after install with
+  `zpkg sync` → `zpkg channel` → `zpkg upgrade`
+- No public binpkg repository is operated. Online Plasma and other packages
+  are source builds and take time
 
 ## Security
 
@@ -45,10 +48,14 @@ The following are the known limitations as of 2026-12-02.
   Noto CJK / IPAex fonts is supported)
 - systemd is not used. Software that depends on systemd may not work as is
 - PipeWire's Bluetooth / RTKit integration is not installed
-- Live logs in with SDDM; systems installed by the GUI installer use Plasma
-  Login Manager. SDDM and PLM cannot be enabled at the same time
-- The online installer, software selection and network-based package
-  installation are not implemented yet
+- Live logs in with SDDM; offline-installed systems use Plasma Login Manager,
+  and online stable uses SDDM. SDDM and PLM cannot be enabled at the same time
+- Online is a source build: Plasma can take 8–15 hours and 20–30 GB. A minimal
+  build takes 30–60 minutes
+- Online WiFi uses the WiFi firmware in the Live image. Real-hardware chip
+  verification is ongoing
+- Online software selection is KDE Plasma / KDE apps / Tessa / Flatpak /
+  Japanese input / SSH / NetworkManager + WiFi
 
 ## Operations
 

@@ -8,8 +8,9 @@ ZIGNOS has grown as a console-centric minimal base, but it now provides
 
 **As of 2026-12-02** — M47–M51 implemented the Stable / Testing / Unstable
 series, SDDM / Plasma Login Manager, Spectacle / kio-extras and zpkg
-self-update. A later release bundled **KDE Plasma 6 and the GUI installer** in
-**Live ISO 2026.11.29 (Alpha)**; installed systems use Plasma Login Manager.
+self-update. A later release bundled **KDE Plasma 6 and the GUI installer**
+(offline / online) in **Live ISO 2026.11.29 (Alpha)**; offline installs use
+Plasma Login Manager, and online stable uses SDDM.
 `desktop/` has 261 recipes on stable and 269 on testing / unstable;
 `kde-applications` has 11 apps. Stable uses Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 /
 Gear 25.04.3, Testing uses Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3,
@@ -291,9 +292,10 @@ Validation on real GPUs (Intel / AMD) comes after the foundation is stable in QE
   therefore disabled
 - Japanese display is covered by IPAex Gothic / Mincho (UI translations remain
   English. Japanese-locale UI translation is not supported)
-- The Live ISO logs in with **SDDM**; systems installed with the GUI installer
-  use **Plasma Login Manager (PLM)**. For a manual stage3 installation, SDDM is
-  available on all channels and PLM on Testing / Unstable
+- The Live ISO logs in with **SDDM**; offline GUI installs use
+  **Plasma Login Manager (PLM)**, and online stable uses SDDM. For a manual
+  stage3 installation, SDDM is available on all channels and PLM on
+  Testing / Unstable
 - Live and installed Plasma have been confirmed in QEMU with virtio-gpu / qxl.
   Visual confirmation on real GPUs is ongoing
 - Do not enable SDDM and PLM at the same time. If SDDM cannot take tty1, stop

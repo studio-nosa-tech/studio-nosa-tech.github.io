@@ -14,8 +14,9 @@ minimal CLI base, so the desktop is added optionally from recipes in `desktop/`.
   - `plasma-meta` — the session itself
   - `kde-applications` — Konsole / Dolphin / Kate / Ark / Gwenview / Okular / Spectacle and so on
 - Stay on OpenRC and create the session with PAM / elogind / polkit
-- The Live ISO uses SDDM; the GUI-installed system uses Plasma Login Manager.
-  For a manual stage3 installation, SDDM (all channels) or PLM (Testing / Unstable)
+- The Live ISO uses SDDM; offline GUI installs use Plasma Login Manager, and
+  online stable uses SDDM. For a manual stage3 installation, SDDM (all channels)
+  or PLM (Testing / Unstable)
 - Japanese display uses Noto CJK / Noto Emoji and IPAex fonts; Japanese input uses fcitx5 + mozc
 - Supports Flatpak and xdg-desktop-portal (KDE backend)
 - The tiling **Tessa** compositor (Zig + wlroots + scenefx) is also official;

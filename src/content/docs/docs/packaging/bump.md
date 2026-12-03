@@ -70,6 +70,35 @@ PR を送れます。**誰でも開発に協力できるわかりやすい仕組
 ビルドまで成功したレシピだけが「適用済み」になります。`--build` を付けた場合、
 失敗すると書き込みもロールバックされます。
 
+## 依存の最低バージョン検査
+
+`--apply` は新しいソースの `configure.ac` / `CMakeLists.txt` / `meson.build`
+から最低依存バージョンを抽出し、`depends` / `makedepends` にある依存が
+recipe tree の版で満たせるか確認します。満たせない場合はレシピを書かずに
+停止します。
+
+```sh
+zpkg bump libxslt 1.1.45 --channel testing --apply
+# libxslt: upstream requires libxml2 >= 2.15.1 (configure.ac:407; tree: 2.13.9)
+
+# 明示的に上書きする
+zpkg bump libxslt 1.1.45 --channel testing --apply --ignore-requirements
+```
+
+明示パッケージなら、書き込みなしで同じ検査ができます。
+
+```sh
+zpkg bump --check --check-deps libxslt 1.1.45 --channel testing
+```
+
+- `pkgconfig.map`(recipe tree 直下)と zpkg の組み込み表でモジュール名を
+  レシピ名に解決します。未対応モジュールは警告で、ブロックしません
+- そのレシピの `depends` / `makedepends` に宣言されている依存だけを対象に
+  するため、条件付き依存や無効化した機能の誤検知を抑えています
+- 全件の `--check --all-channels` はソースを取得しません。深い検査は
+  `--apply` と明示パッケージの `--check-deps` だけです
+- 現時点では最低バージョンのみ。soname / ABI 変更は検出しません
+
 ## update.conf
 
 自動推論を上書きしたいときに置きます。`KEY=VALUE` 形式で、`#` から始まる行は
@@ -159,6 +188,10 @@ SOURCE_TEMPLATE=https://github.com/Keychrom/Tessa/archive/refs/tags/v${VERSION}.
 push します。`gh`(`github-cli` レシピ)があれば PR を作成し、無ければ
 compare URL を表示します。PR の本文にはチャンネル・パッケージ・
 ビルド結果が入ります。
+
+`--commit` が作るコミットは未署名です。`main` へ直接 push する場合は
+`zignos-recipes` の `scripts/sign-recipes.sh` で署名してから push してください。
+`--pr` のブランチは未署名のままで構いません(マージ後にメンテナが署名します)。
 
 ## 制限
 

@@ -9,7 +9,8 @@ ZIGNOS はコンソール主体の最小ベースとして育ってきました�
 **2026-12-02 現在** — M47–M51 で Stable / Testing / Unstable の系列、
 SDDM / Plasma Login Manager、Spectacle / kio-extras、zpkg の自己更新を実装しました。
 その後のリリースで **Live ISO 2026.11.29 (Alpha)** に KDE Plasma 6 と
-GUI インストーラを同梱し、インストール先では Plasma Login Manager を使います。
+GUI インストーラ(オフライン / オンライン)を同梱しました。オフラインの
+インストール先は Plasma Login Manager、オンラインの stable は SDDM を使います。
 `desktop/` は stable 261 / testing・unstable 269 レシピ、`kde-applications` は
 11 アプリです。Stable は Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 / Gear 25.04.3、
 Testing は Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3、Unstable は
@@ -289,9 +290,10 @@ QEMU の virtio-gpu と Wayland を使い、DRM/seat を含む実際のセッシ
   検索などの worker を提供する。Samba / MTP / AFC / NFS は未導入のため無効
 - 日本語表示は IPAex Gothic / Mincho で対応済み(UI の翻訳は英語のまま。
   日本語ロケールの UI 翻訳は未対応)
-- Live ISO のログインは **SDDM**、GUI インストーラで入れたシステムは
-  **Plasma Login Manager (PLM)**。stage3 から手動で入れる場合、SDDM は
-  全チャンネル、PLM は Testing / Unstable で利用できる
+- Live ISO のログインは **SDDM**、オフライン GUI で入れたシステムは
+  **Plasma Login Manager (PLM)**、オンラインの stable は SDDM。stage3
+  から手動で入れる場合、SDDM は全チャンネル、PLM は Testing / Unstable で
+  利用できる
 - QEMU の virtio-gpu / qxl で Live とインストール先の Plasma を確認済み。
   実機 GPU での目視確認は継続中
 - SDDM と PLM は同時に有効化しない。SDDM が tty1 を取れない場合は

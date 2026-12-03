@@ -89,6 +89,39 @@ zpkg sign-recipes --key ~/zignos-signing.key \
 
 ディレクトリ、レシピ tarball、stage3 tarball のどの入力でも同じ検証が行われます。
 
+### 公式ツリーのコミット署名
+
+公式 `zignos-recipes` の `main` は、コミットごとにツリー全体へ署名する運用です。
+秘密鍵はリポジトリに置かず、**オフライン USB** で管理します。公開鍵は
+`keys/recipes-signing.pub` に置き、fingerprint をサイトとリリースノートで
+告知します。
+
+```sh
+# 変更を作り、いったん全部 stage する(未追跡ファイルを残さない)
+git add -A
+
+# USB をマウントして署名(manifest と .sig が更新・stage される)
+ZIGNOS_SIGNING_KEY=/media/zignos-signing/zignos-recipes.key \
+  scripts/sign-recipes.sh
+
+git commit -m "..."
+scripts/verify-recipes.sh
+git push origin main
+```
+
+- `recipes.manifest` と `recipes.manifest.sig` はコミット対象です
+- `generation` は前回の manifest から自動で +1 されます
+- 有効期限は既定 180 日です。変更が無くても期限前に再署名コミットが必要です
+- 署名は Linux の ext4 上で行います。WSL の `/mnt/d` など DrvFs は
+  ファイルモードが 0777 になるため、`scripts/sign-recipes.sh` が拒否します
+- CI が `main` への push で `scripts/verify-recipes.sh` と同じ検証を行います
+- 外部コントリビューターの PR は未署名のままレビューし、マージ後に
+  メンテナが署名します
+
+鍵の生成・バックアップ・ローテーションの手順は
+[`keys/README.md`](https://github.com/studio-nosa-tech/zignos-recipes/blob/main/keys/README.md)
+にあります。
+
 チャンネルツリー(`stable/` / `testing/` / `unstable/`)では**ツリー全体**を
 1つの `recipes.manifest` で署名します。配布用レシピ tarball は全チャンネルを
 含むため、1回の sync で全チャンネルが検証されます。stage3 は stable サブツリー
@@ -154,9 +187,10 @@ ALLOW_EXPIRED=0
 
 ## 現在の配布物について
 
-署名の仕組みは zpkg に実装済みですが、公式の署名鍵はまだ運用を開始していません。
-そのため、現行の stage3 / レシピ tarball は未署名です。未署名の配布物を
-`zpkg sync` する場合は、明示的に例外を指定してください。
+署名の仕組みと per-commit 署名の手順・CI 検証は `zignos-recipes` に用意済みですが、
+公式の署名鍵はまだ生成していません。`keys/recipes-signing.pub` が追加されるまで、
+CI の署名検証はスキップされます。現行の stage3 / レシピ tarball は未署名です。
+未署名の配布物を `zpkg sync` する場合は、明示的に例外を指定してください。
 
 ```sh
 zpkg sync --from zignos-recipes-....tar.xz --allow-unsigned
@@ -165,8 +199,9 @@ zpkg sync --from zignos-recipes-....tar.xz --allow-unsigned
 公式オーバーレイ ZIGNOS MENU も未署名です。`zpkg overlay add zignos-menu` は
 公式名を認識して `ALLOW_UNSIGNED=1` を記録するため、追加の指定は不要です。
 
-公式鍵の生成・公開後は、`zpkg key import` で信頼してから `--allow-unsigned`
-なしで運用する形に移行します。鍵の生成は `zpkg key generate` で行えます。
+公式鍵をオフライン USB で生成して `keys/recipes-signing.pub` を公開した後は、
+利用者は `zpkg key import` で信頼してから `--allow-unsigned` なしで運用します。
+`main` へのコミットは署名済みでなければ CI を通りません。
 
 ## 限界
 

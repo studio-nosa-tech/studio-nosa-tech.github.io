@@ -41,9 +41,9 @@ stage3 の時点で有効なのは次の3つです。
 | `plasmalogin` | `plasma-meta` (Testing / Unstable) | Plasma Login Manager |
 
 デスクトップでは `dbus` / `elogind` / `polkit` を default で有効化し、
-UPower は専用サービスとして起動します。Live ISO は SDDM、GUI インストーラで
-入れたシステムは Plasma Login Manager を使います。SDDM と PLM は
-**どちらか一方だけ**を有効化してください。
+UPower は専用サービスとして起動します。Live ISO は SDDM、オフライン GUI で
+入れたシステムは Plasma Login Manager、オンラインの stable は SDDM を
+使います。SDDM と PLM は **どちらか一方だけ**を有効化してください。
 
 ## トラブルシュート
 

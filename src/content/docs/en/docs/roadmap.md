@@ -18,15 +18,19 @@ state, see "Status" at /en/about/.
 - **Distribution** — On 2026.11.29 we published **stage3 r22** (64 packages /
   about 1066 MiB / zpkg 0.3.4-r4) and **Live 2026.11.29 (Alpha)**. Live is a
   USB-hybrid ISO with KDE Plasma 6 and a **GUI installer (Qt6/QML)**. Offline
-  installation (a copy of Testing + Plasma) works; online installation is in
-  preparation. The TUI installer remains as a fallback
+  (a copy of Testing + Plasma) and online (stable stage3 + selected source
+  builds) installation work. The TUI installer remains as a fallback
 - **Channels** — Stable: Linux 6.18.65 LTS / Qt 6.8.5 LTS / KF6 6.18 /
   Plasma 6.4.6 / Gear 25.04.3 / Mesa 26.2.7. Testing: Linux 7.3.6 /
   Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3 / Mesa 26.3.1.
   Unstable: Linux 7.4-rc3 / Gear 26.11.80 beta
 - **Desktop** — Live and installed Plasma have been verified in QEMU with
-  virtio-gpu / qxl. Live logs in with SDDM; the GUI-installed system uses
-  Plasma Login Manager. Visual verification on real GPUs is ongoing
+  virtio-gpu / qxl. Live logs in with SDDM; offline GUI installs use Plasma
+  Login Manager, and online stable uses SDDM. Visual verification on real
+  GPUs is ongoing
+- **Installer** — the Live GUI offers offline (Live copy) and online (stable
+  stage3 + software selection/source build, WiFi setup) modes. A minimal
+  online install is linux/grub/doas
 - **Recipes** — stable 452 (core 78 + main 113 + desktop 261) / testing and
   unstable 462 (core 78 + main 115 + desktop 269), 1376 total. The current
   recipe tree has zpkg **0.6.2** (stage3 r22 bundles 0.3.4-r4). `bump` now infers

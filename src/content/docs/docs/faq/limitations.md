@@ -11,9 +11,12 @@ ZIGNOS は 2026.11.29 に **stage3 r22** と **Live 2026.11.29 (Alpha)** を
 - stage3 は [ダウンロード](/download/)(GitHub Releases)から取得できます
 - **Live ISO** を [ダウンロード](/download/#live)で公開しています。KDE Plasma 6 と
   GUI インストーラ (Qt6/QML) を含み、BIOS / UEFI の USB から起動できます
-- Live のインストールは **オフライン** (Testing + KDE Plasma 6 のコピー) です。
-  オンラインインストールは準備中です
-- 公開 binpkg リポジトリは運用していません。パッケージはソースからビルドします
+- Live のインストールは **オフライン**(Testing + KDE Plasma 6 のコピー)と
+  **オンライン**(stable stage3 + 選択パッケージのソースビルド)に対応しています
+- オンラインは stable のみです。testing / unstable はインストール後に
+  `zpkg sync` → `zpkg channel` → `zpkg upgrade` で切り替えます
+- 公開 binpkg リポジトリは運用していません。オンラインの Plasma などは
+  ソースビルドのため時間がかかります
 
 ## セキュリティ
 
@@ -43,10 +46,15 @@ ZIGNOS は 2026.11.29 に **stage3 r22** と **Live 2026.11.29 (Alpha)** を
   表示は対応)
 - systemd は使いません。systemd 依存のソフトウェアはそのままでは動かない場合があります
 - PipeWire の Bluetooth / RTKit 連携は未導入です
-- Live のログインは SDDM、GUI インストーラで入れたシステムは
-  Plasma Login Manager です。SDDM と PLM は同時に有効化できません
-- オンラインインストーラ、ソフトウェア選択、ネットワークからの
-  パッケージ取得は未実装です
+- Live のログインは SDDM、オフラインで入れたシステムは
+  Plasma Login Manager、オンラインの stable は SDDM です。
+  SDDM と PLM は同時に有効化できません
+- オンラインはソースビルドです。Plasma まで入れると 8〜15 時間・20〜30 GB
+  かかる場合があります。最小構成は 30〜60 分です
+- オンラインの WiFi は Live 内の WiFi ファームウェアを使います。実機での
+  チップ対応検証は継続中です
+- オンラインのソフトウェア選択は KDE Plasma / KDE アプリ / Tessa /
+  Flatpak / 日本語入力 / SSH / NetworkManager + WiFi の組み合わせです
 
 ## 運用
 

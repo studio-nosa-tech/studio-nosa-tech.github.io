@@ -37,7 +37,8 @@ included in the dependencies.
 ## Login
 
 - Live ISO — SDDM 0.21
-- GUI-installed system — Plasma Login Manager 6.8.3
+- Offline GUI install — Plasma Login Manager 6.8.3
+- Online stable — SDDM 0.21
 - Manual stage3 — SDDM (all channels) or PLM (Testing / Unstable)
 
 Do not enable both at the same time. See [KDE Plasma 6](/en/docs/system/desktop/)

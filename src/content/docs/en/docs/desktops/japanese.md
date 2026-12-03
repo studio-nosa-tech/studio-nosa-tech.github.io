@@ -75,15 +75,16 @@ fcitx5 -d --replace
 3. Add **Mozc** on the "Input Method" tab
 4. By default, `Ctrl+Space` toggles Japanese input on/off
 
-fcitx5 starts together with Plasma via XDG autostart. If it is not running, add
-`fcitx5 -d` under System Settings → Autostart.
+fcitx5 starts via XDG autostart for Qt/GTK/XIM, but **Wayland text-input
+requires KWin to launch it as the virtual keyboard**. Select **Fcitx 5** under
+"System Settings → Input Devices → Virtual Keyboard" and log in again. An
+fcitx5 started only by XDG autostart does not deliver text to Wayland-native
+apps.
 
 Wayland-native apps use the compositor's input method protocol, so they work
-without the environment variables above. Electron apps (Chromium-based),
-however, must specify `--enable-wayland-ime`. ZIGNOS's Discord (r1 and later)
-passes this flag in the launcher. Selecting Fcitx5 under "System Settings →
-Input Devices → Virtual Keyboard" in KDE Plasma enables the Wayland input
-method protocol.
+without the environment variables above. Electron apps (Chromium-based) need
+`--enable-wayland-ime`; because KWin exposes text-input-v3, ZIGNOS's Discord
+(r2 and later) also passes `--wayland-text-input-version=3` in the launcher.
 
 ## Checking it works
 
@@ -119,10 +120,15 @@ done. The same check works in GTK 3 apps (e.g. `gtk3-demo`).
   `/usr/lib/gtk-3.0/3.0.0/immodules/im-fcitx5.so` exists
 - **Only Xwayland apps cannot convert** — `XMODIFIERS` is not in effect. Check
   the 3 lines in `/etc/environment` and log in again
-- **Input does not work in Discord** — Discord (r1 and later) starts with
-  `--enable-wayland-ime` on Wayland. For older packages, update with
-  `zpkg install -f discord`. Also check that Fcitx5 is selected under KDE's
-  "Virtual Keyboard"
+- **Input does not work in Discord** — Discord (r2 and later) starts with
+  `--enable-wayland-ime --wayland-text-input-version=3` on Wayland. Update with
+  `zpkg install -f discord`. Also check that Fcitx 5 is selected under KDE's
+  "Virtual Keyboard" and that these report the expected values:
+
+  ```sh
+  kreadconfig6 --file kwinrc --group Wayland --key VirtualKeyboardEnabled
+  kreadconfig6 --file kwinrc --group Wayland --key InputMethod
+  ```
 - **Japanese is not displayed** — install `fonts-noto-cjk` (or `ipaex-fonts`)
 
 Related: [Desktop](/en/docs/desktops/) /

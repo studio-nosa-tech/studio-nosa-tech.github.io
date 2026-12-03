@@ -15,15 +15,18 @@ M2 以降の各節は**実走行の記録**(実走行で判明した修正を含
 - **配布** — 2026.11.29 に **stage3 r22**(64 パッケージ / 約 1066 MiB /
   zpkg 0.3.4-r4)と **Live 2026.11.29 (Alpha)** を公開。Live は KDE Plasma 6 と
   **GUI インストーラ (Qt6/QML)** を含む USB ハイブリッド ISO。オフライン
-  インストール (Testing + Plasma のコピー) に対応し、オンラインは準備中。
-  TUI インストーラはフォールバックとして残る
+  インストール (Testing + Plasma のコピー) と、stable stage3 + 選択パッケージの
+  オンラインインストールに対応。TUI インストーラはフォールバックとして残る
 - **チャンネル** — Stable は Linux 6.18.65 LTS / Qt 6.8.5 LTS / KF6 6.18 /
   Plasma 6.4.6 / Gear 25.04.3 / Mesa 26.2.7。Testing は Linux 7.3.6 /
   Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3 / Mesa 26.3.1。
   Unstable は Linux 7.4-rc3 / Gear 26.11.80 beta
 - **デスクトップ** — QEMU の virtio-gpu / qxl で Live とインストール先の
-  Plasma を確認済み。Live は SDDM、GUI インストーラで入れたシステムは
-  Plasma Login Manager。実 GPU の目視確認は継続中
+  Plasma を確認済み。Live は SDDM、オフライン GUI は Plasma Login Manager、
+  オンライン stable は SDDM。実 GPU の目視確認は継続中
+- **インストーラ** — Live ISO の GUI はオフライン(Live コピー)と
+  オンライン(stable stage3 + ソフトウェア選択/ソースビルド、WiFi 設定)の
+  2 モード。オンラインの最小構成は linux/grub/doas
 - **レシピ** — stable 452(core 78 + main 113 + desktop 261)/
   testing・unstable 462(core 78 + main 115 + desktop 269)、合計 1376。
   現在のレシピツリーの zpkg は **0.6.2**(stage3 r22 同梱は 0.3.4-r4)。

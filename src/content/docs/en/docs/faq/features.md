@@ -45,9 +45,9 @@ The Plasma 6 stack and KDE applications are provided in `desktop/`.
 - `kde-applications` — Konsole / Dolphin / Kate / Ark / Gwenview / Okular /
   Spectacle / kio-extras and so on
 
-The Live ISO logs in with SDDM; systems installed by the GUI installer use
-Plasma Login Manager. For a manual stage3 installation, SDDM is available on all
-channels and PLM on Testing / Unstable.
+The Live ISO logs in with SDDM; offline GUI installs use Plasma Login
+Manager, and online stable uses SDDM. For a manual stage3 installation, SDDM is
+available on all channels and PLM on Testing / Unstable.
 
 ## Flatpak
 

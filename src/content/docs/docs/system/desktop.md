@@ -38,7 +38,7 @@ zpkg install plasma-meta kde-applications
 ## ログイン
 
 ```sh
-# Live ISO のログインは SDDM(GUI インストーラで入れたシステムは PLM)
+# Live は SDDM。オフライン GUI は PLM、オンライン stable は SDDM
 # stage3 から手動で入れる場合:
 # SDDM(全チャンネル)
 rc-update add sddm default

@@ -1,6 +1,6 @@
 ---
 title: パッケージングワークフロー
-description: レシピの追加・更新、ビルド、テスト、git 同期、PR 提出までの流れ。
+description: レシピの追加・更新、ビルド、テスト、署名、git 同期、PR 提出までの流れ。
 ---
 
 ## 前提
@@ -123,6 +123,21 @@ Pull Request には次を添えてください。
 ## 7. マージ後
 
 - testing で検証してから stable へ昇格
+- **`main` へ push する前にレシピツリーへ署名する**(メンテナ)
+
+  ```sh
+  git add -A
+  ZIGNOS_SIGNING_KEY=/media/zignos-signing/zignos-recipes.key \
+    scripts/sign-recipes.sh
+  git commit -m "sign recipes"
+  scripts/verify-recipes.sh
+  git push origin main
+  ```
+
+  外部コントリビューターの PR は未署名のままで構いません。マージ後に
+  メンテナが上記の署名コミットを追加します。秘密鍵はリポジトリに置かず、
+  オフライン USB で管理します。詳細は
+  [パッケージ署名と検証](/docs/signing/) を参照してください。
 - ステージ3 / イメージを作る場合は、レシピツリーを
   `/mnt/sources/zignos-recipes` に反映してから `make-stage3.sh`
 - リリースノートと `release.json` はビルド時に生成

@@ -1,6 +1,6 @@
 ---
 title: Workflow
-description: The flow from adding or updating a recipe through building, testing, git sync and submitting a PR.
+description: The flow from adding or updating a recipe through building, testing, signing, git sync and submitting a PR.
 ---
 
 ## Prerequisites
@@ -129,6 +129,21 @@ Include the following in the Pull Request.
 ## 7. After merge
 
 - Verify in testing, then promote to stable
+- **Sign the recipe tree before pushing to `main`** (maintainer)
+
+  ```sh
+  git add -A
+  ZIGNOS_SIGNING_KEY=/media/zignos-signing/zignos-recipes.key \
+    scripts/sign-recipes.sh
+  git commit -m "sign recipes"
+  scripts/verify-recipes.sh
+  git push origin main
+  ```
+
+  External contributor PRs may stay unsigned. After merging, the maintainer
+  adds the signing commit above. The private key is never stored in the
+  repository; keep it on the offline USB. See
+  [Package signing and verification](/en/docs/signing/) for details.
 - To build stage3 / images, reflect the recipe tree in
   `/mnt/sources/zignos-recipes` first, then run `make-stage3.sh`
 - Release notes and `release.json` are generated at build time

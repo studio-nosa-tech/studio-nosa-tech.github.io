@@ -54,9 +54,9 @@ flow backwards. Check the differences with `zpkg upgrade -p` before switching.
 
 **KDE Plasma 6 (Wayland)** is available as the first desktop environment.
 `plasma-meta` and `kde-applications` are separate, so you can install only what
-you need. The Live ISO logs in with SDDM; systems installed by the GUI installer use
-Plasma Login Manager. For a manual stage3 installation, SDDM is available on all
-channels and PLM on Testing / Unstable.
+you need. The Live ISO logs in with SDDM; offline GUI installs use Plasma
+Login Manager, and online stable uses SDDM. For a manual stage3 installation,
+SDDM is available on all channels and PLM on Testing / Unstable.
 
 stage3 is a minimal CLI base. The Live ISO includes the KDE Plasma 6 desktop and
 a GUI installer; you can also add a desktop with the steps in

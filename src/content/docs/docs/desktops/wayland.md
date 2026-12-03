@@ -37,7 +37,8 @@ X11 専用のアプリは Xwayland 経由で動きます。ZIGNOS では Xwaylan
 ## ログイン
 
 - Live ISO — SDDM 0.21
-- GUI インストーラで入れたシステム — Plasma Login Manager 6.8.3
+- オフライン GUI で入れたシステム — Plasma Login Manager 6.8.3
+- オンラインの stable — SDDM 0.21
 - stage3 から手動 — SDDM(全チャンネル)または PLM(Testing / Unstable)
 
 両方を同時に有効化しないでください。VT の扱いと tty1 の getty については

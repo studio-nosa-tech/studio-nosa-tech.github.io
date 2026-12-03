@@ -14,8 +14,8 @@ Plasma 6 と GUI インストーラが含まれます。stage3 は CLI の最小
   - `plasma-meta` — セッション本体
   - `kde-applications` — Konsole / Dolphin / Kate / Ark / Gwenview / Okular / Spectacle など
 - OpenRC のまま、PAM / elogind / polkit でセッションを作る
-- Live は SDDM、GUI インストーラで入れたシステムは Plasma Login Manager。
-  stage3 から手動なら SDDM(全チャンネル)または PLM(Testing / Unstable)
+- Live は SDDM、オフライン GUI は Plasma Login Manager、オンライン stable は
+  SDDM。stage3 から手動なら SDDM(全チャンネル)または PLM(Testing / Unstable)
 - 日本語表示は Noto CJK / Noto Emoji と IPAex フォント、日本語入力は fcitx5 + mozc
 - Flatpak と xdg-desktop-portal (KDE バックエンド) に対応
 - タイル型の **Tessa**(Zig + wlroots + scenefx)も公式に提供。`zpkg install tessa` で導入

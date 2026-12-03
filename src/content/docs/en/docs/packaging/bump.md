@@ -72,6 +72,36 @@ the tree half-updated.
 A recipe counts as applied only after every step succeeds. With `--build`, a
 failed build rolls the writes back.
 
+## Minimum dependency versions
+
+`--apply` extracts minimum dependency versions from the new source's
+`configure.ac` / `CMakeLists.txt` / `meson.build` and checks them against the
+versions in the recipe tree. If a declared dependency is too old, no recipe
+file is written.
+
+```sh
+zpkg bump libxslt 1.1.45 --channel testing --apply
+# libxslt: upstream requires libxml2 >= 2.15.1 (configure.ac:407; tree: 2.13.9)
+
+# Override explicitly
+zpkg bump libxslt 1.1.45 --channel testing --apply --ignore-requirements
+```
+
+For an explicit package the same inspection is available without writing:
+
+```sh
+zpkg bump --check --check-deps libxslt 1.1.45 --channel testing
+```
+
+- Module names are resolved to recipes through `pkgconfig.map` at the tree
+  root and zpkg's built-in table. Unknown modules are warnings, not blockers
+- Only dependencies actually declared in the recipe's `depends` /
+  `makedepends` block the update, which keeps conditional or disabled
+  features from producing false positives
+- A full `--check --all-channels` does not download sources. The deep check
+  runs on `--apply` and on explicit `--check-deps` only
+- This checks minimum versions only; soname / ABI changes are not detected
+
 ## update.conf
 
 Use this file to override the inference. `KEY=VALUE` lines; lines starting with
@@ -159,6 +189,11 @@ Run `--build` and `--pr` on a build host. `--commit` commits to a
 `bump/<pkg>-<version>` branch, and `--pr --yes` pushes it. When `gh` is
 installed (the `github-cli` recipe) it opens the PR; otherwise it prints a
 GitHub compare URL. The PR body lists the channel, packages and build result.
+
+The commit created by `--commit` is unsigned. Before pushing it directly to
+`main`, sign the tree with `scripts/sign-recipes.sh` in `zignos-recipes`.
+Branches pushed for `--pr` may stay unsigned; the maintainer signs after the
+merge.
 
 ## Limitations
 

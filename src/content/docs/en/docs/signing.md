@@ -94,6 +94,39 @@ signature over the raw bytes of that manifest.
 The same verification runs for any input: a directory, a recipe tarball or a
 stage3 tarball.
 
+### Per-commit signing of the official tree
+
+Every commit on the official `zignos-recipes` `main` signs the whole tree. The
+private key never lives in the repository; it is kept on an **offline USB**.
+The public key is published as `keys/recipes-signing.pub`, and its fingerprint
+is announced on the site and in release notes.
+
+```sh
+# Make the change and stage everything (no untracked files)
+git add -A
+
+# Mount the USB and sign (updates and stages the manifest and .sig)
+ZIGNOS_SIGNING_KEY=/media/zignos-signing/zignos-recipes.key \
+  scripts/sign-recipes.sh
+
+git commit -m "..."
+scripts/verify-recipes.sh
+git push origin main
+```
+
+- `recipes.manifest` and `recipes.manifest.sig` are committed
+- `generation` increments automatically from the previous manifest
+- The default expiry is 180 days. Even without changes, a re-signing commit is
+  needed before it expires
+- Sign on a Linux ext4 filesystem. DrvFs paths such as WSL `/mnt/d` expose
+  file modes as 0777, so `scripts/sign-recipes.sh` refuses them
+- CI runs the same check as `scripts/verify-recipes.sh` on every push to `main`
+- External contributor PRs are reviewed unsigned; the maintainer signs after
+  merging
+
+Key generation, backup and rotation are described in
+[`keys/README.md`](https://github.com/studio-nosa-tech/zignos-recipes/blob/main/keys/README.md).
+
 For channel trees (`stable/` / `testing/` / `unstable/`), the **entire tree**
 is signed by one `recipes.manifest`. The distributed recipe tarball contains
 all channels, so a single sync verifies every channel. stage3 bundles only the
@@ -160,10 +193,11 @@ ALLOW_EXPIRED=0
 
 ## Current distribution status
 
-The signing mechanism is implemented in zpkg, but the official signing key is
-not yet in operation. The current stage3 / recipe tarballs are therefore
-unsigned. When running `zpkg sync` on an unsigned distribution, specify the
-exception explicitly.
+The signing mechanism and the per-commit signing workflow / CI check are in
+place in `zignos-recipes`, but the official signing key has not been generated
+yet. Until `keys/recipes-signing.pub` is published, CI skips signature
+verification. The current stage3 / recipe tarballs are unsigned. When running
+`zpkg sync` on an unsigned distribution, specify the exception explicitly.
 
 ```sh
 zpkg sync --from zignos-recipes-....tar.xz --allow-unsigned
@@ -173,9 +207,10 @@ The official ZIGNOS MENU overlay is unsigned as well. `zpkg overlay add
 zignos-menu` recognises the official name and records `ALLOW_UNSIGNED=1`, so
 no extra option is needed.
 
-Once the official key is generated and published, operation will move to
-trusting it with `zpkg key import` and running without `--allow-unsigned`.
-Keys can be generated with `zpkg key generate`.
+Once the official key is generated on the offline USB and
+`keys/recipes-signing.pub` is published, users import it with `zpkg key import`
+and run without `--allow-unsigned`. Every commit to `main` must then be signed
+for CI to pass.
 
 ## Limitations
 

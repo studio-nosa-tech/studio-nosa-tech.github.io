@@ -1,45 +1,49 @@
 ---
 title: 実機インストール
-description: 公式 Live ISO の GUI インストーラーと stage3 tarball の 2 つの方法で ZIGNOS を実機へインストールします。利点・欠点の比較と、Live ISO に含まれるものも説明します。
+description: 公式 Live ISO の GUI インストーラー（オフライン / オンライン）と stage3 tarball の方法で ZIGNOS を実機へインストールします。
 ---
 
 ZIGNOS の実機インストールには **2 つの方法**があります。
 
+> **配布中の Live ISO (2026.11.29) はオフラインのみです。** オンラインインストーラは次期 ISO に含まれます。今すぐ stable から構築する場合は「stage3」の手順を使ってください。
+
 1. **公式 Live ISO** — KDE Plasma 6 デスクトップ入りの起動イメージから、
-   **GUI インストーラ (Qt6/QML)** で内部ディスクへコピーします。最短で
-   KDE Plasma デスクトップまで到達できます。TUI インストーラもフォールバック
-   として残っています。
+   **GUI インストーラ (Qt6/QML)** でインストールします。
+   - **オフライン**: Live の Testing + KDE Plasma をそのままコピー。15〜30 分
+   - **オンライン**: stable stage3 を取得し、選んだソフトウェアをソースから
+     ビルド。最小構成で 30〜60 分、Plasma まで入れると 8〜15 時間が目安
+   TUI インストーラもフォールバックとして残っています。
 2. **stage3 tarball** — 最小ベースを展開し、chroot の中でカーネルと GRUB を
    組み立てます。チャンネル・ディスク構成・パッケージを自由に選べます。
 
 まず比較を読んで、用途に合う方を選んでください。
 
-| | Live ISO | stage3 |
-|---|---|---|
-| 難易度 | GUI ウィザードに答えるだけ | 手動(chroot / GRUB) |
-| 所要時間 | 15〜30 分(ダウンロードを除く) | 30〜60 分以上 |
-| 初期状態 | testing のデスクトップ一式 | 最小 CLI |
-| チャンネル | testing | stable / testing / unstable |
-| ネットワーク | インストール中は不要 | パッケージ取得に必要 |
-| ディスク構成 | GPT+ESP または MBR を自動作成 | 手動(LVM / XFS / Btrfs は自己責任。LUKS / TPM は未対応) |
-| 対象ディスク | SATA / USB / NVMe / eMMC | SATA / USB / NVMe(eMMC は SystemRescue が認識する場合のみ) |
-| カスタマイズ | 限定的 | 自由 |
-| 向いている用途 | まず試す / 標準デスクトップ | 最小構成 / サーバー / こだわり |
+| | Live ISO (オフライン) | Live ISO (オンライン) | stage3 |
+|---|---|---|---|
+| 難易度 | GUI ウィザード | GUI ウィザード | 手動(chroot / GRUB) |
+| 所要時間 | 15〜30 分 | 30〜60 分(最小)/ 8〜15 時間(Plasma) | 30〜60 分以上 |
+| 初期状態 | testing のデスクトップ一式 | 選んだ stable パッケージ | 最小 CLI |
+| チャンネル | testing | stable(後から変更可) | stable / testing / unstable |
+| ネットワーク | 不要 | 必須 | パッケージ取得に必要 |
+| ディスク構成 | GPT+ESP または MBR を自動作成 | 同左 | 手動(LVM / XFS / Btrfs は自己責任。LUKS / TPM は未対応) |
+| 対象ディスク | SATA / USB / NVMe / eMMC | 同左 | SATA / USB / NVMe(eMMC は SystemRescue が認識する場合のみ) |
+| カスタマイズ | 限定的 | ソフトウェアを選択 | 自由 |
+| 向いている用途 | まず試す / 標準デスクトップ | stable を選んで構築 | 最小構成 / サーバー / こだわり |
 
 **Live ISO の利点**
 
-- 最短で KDE Plasma 6 デスクトップまで到達できる
+- 最短で KDE Plasma 6 デスクトップまで到達できる(オフライン)
 - GPU ドライバ(Intel / AMD / NVIDIA nouveau / VM)と日本語入力が最初から動く
-- インストール中にネットワークが不要
-- GUI でディスク・地域・ユーザーを設定できる。TUI もフォールバックとして使える
+- オフラインはインストール中にネットワークが不要
+- オンラインは stable stage3 から必要なソフトだけを選んで構築できる
+- GUI でディスク・地域・ユーザー・WiFi を設定できる。TUI もフォールバックとして使える
 
 **Live ISO の欠点**
 
-- testing チャンネル固定(後から変更は可能)
-- Live の全パッケージがコピーされ、約 10 GB を使う
-- パーティション構成やパッケージ選択の自由度が低い
+- オフラインは testing チャンネル固定(後から変更は可能)で、約 10 GB を使う
+- オンラインはソースビルドのため時間がかかり、ネットワークが必須
+- パーティション構成の自由度は低い
 - alpha 版のため、変更や不具合がある
-- オンラインインストールは準備中(オフラインのみ)
 
 **stage3 の利点**
 
@@ -61,18 +65,19 @@ ZIGNOS の実機インストールには **2 つの方法**があります。
 ## Live ISO からインストール
 
 公式 Live ISO は、KDE Plasma 6 デスクトップを含む起動イメージです。
-Live セッションの GUI インストーラが、実行中のシステムを内部ディスクへ
-コピーします。インストール後の環境は Live と同じ testing チャンネルの
-デスクトップになります。
+Live セッションの GUI インストーラで **オフライン**(実行中の Testing +
+KDE Plasma をコピー)または **オンライン**(stable stage3 を取得して
+選択したソフトウェアをビルド)を選びます。
 
 ### 用意するもの
 
-- 8 GB 以上の USB メモリ
-- 2 GiB 以上のメモリ(4 GiB 推奨)
+- 8 GB 以上の USB メモリ(オンライン + WiFi ファームウェア同梱版は
+  16 GB 推奨。ISO は約 5.5 GB)
+- オンラインは 8 GiB 以上のメモリを推奨(stage3 を一時的に RAM 上に置く)
 - Live ISO: [ダウンロードページ](/download/#live)の
   `zignos-live-desktop-20261129-gui.iso`(約 4.1 GB)
 - インストール先: SATA / USB / NVMe / eMMC 接続のディスク
-- インストール中にネットワークは不要
+- オフラインはネットワーク不要。オンラインは有線または WiFi で接続
 
 ### ダウンロードと検証
 
@@ -109,25 +114,44 @@ Windows では Rufus(DD モード)、balenaEtcher、Ventoy などで書き込み
 zignos-installer-gui
 ```
 
-1. **ようこそ** — オフラインインストールを選択(オンラインは準備中)
+1. **ようこそ** — オフラインまたはオンラインを選択。オンラインは
+   「WiFi / ネットワーク」から接続し、ネットワーク確認が終わるまで待つ
 2. **地域と言語** — タイムゾーン、ロケール、キーボードを選択
 3. **ディスク** — インストール先を選択(全データが消えます)
 4. **ユーザー** — ホスト名、ユーザー名、パスワードを設定
-5. **確認** — 内容を確認してインストール開始
-6. **インストール** — ディスク作成、コピー、設定、ブートローダの進捗を表示
-7. **完了** — 再起動し、USB を抜く
+5. **ソフトウェア(オンラインのみ)** — KDE Plasma / KDE アプリ / Tessa /
+   Flatpak / 日本語入力 / SSH / NetworkManager + WiFi を選択し、GPU を確認
+6. **確認** — 内容を確認してインストール開始
+7. **インストール** — ダウンロード、展開、ビルド、設定、GRUB の進捗を表示
+8. **完了** — 再起動し、USB を抜く
+
+オフラインは 5 のソフトウェア選択がなく、7 段階です。オンラインの
+インストール内容は次の通りです。
+
+- 常に: Linux カーネル、GRUB、doas
+- 選択時: KDE Plasma 6 (`plasma-meta`)、KDE アプリ、Tessa、
+  Flatpak、日本語入力 (fcitx5 + Mozc / Plasma)、OpenSSH、
+  NetworkManager + WiFi ファームウェア
+- 選んだデスクトップに応じて GPU の `VIDEO_CARDS` を設定
 
 GUI が使えない場合は、アプリケーションメニューの **Install ZIGNOS (TUI)**、
 またはターミナルで `doas zignos-installer` を実行します。
 
 ### インストール後の初期状態
 
-- ログインは **Plasma Login Manager (PLM)**。作成したユーザーでログインします
+- オフライン: ログインは **Plasma Login Manager (PLM)**。作成したユーザーで
+  ログインします
+- オンライン: stable の **SDDM** でログインします(選択したデスクトップに
+  よっては Tessa もセッション一覧に出ます)
 - root はロック済み。管理操作は `doas`(作成ユーザーは wheel に所属)
-- KDE Plasma 6 (Wayland)、KDE アプリ、NetworkManager、PipeWire、
+- オフライン: KDE Plasma 6 (Wayland)、KDE アプリ、NetworkManager、PipeWire、
   fcitx5 + Mozc、Flatpak、GPU ドライバが入っています
-- チャンネルは testing。変更する場合は `zpkg channel` を使います
-- Live の内容がそのままコピーされるため、約 10 GB のディスク容量を使います
+- オンライン: 選択したパッケージだけが入ります。NetworkManager + WiFi を
+  選んだ場合は linux-firmware も入ります
+- チャンネルはオフラインが testing、オンラインが stable。変更する場合は
+  `zpkg channel` を使います
+- オフラインは Live の内容をコピーするため約 10 GB、オンラインは選択内容に
+  応じて 20〜55 GB 以上を使います
 
 ### 注意
 
@@ -137,7 +161,63 @@ GUI が使えない場合は、アプリケーションメニューの **Install
 - root のパスワードは設定されません。必要なら `doas passwd root` で設定できます
 - eMMC (`/dev/mmcblk*`) と NVMe (`/dev/nvme*`) もインストール先に選べます。
   パーティション名は `mmcblk0p1` / `nvme0n1p1` になります
-- オンラインインストールは GUI 上で「準備中」と表示されます
+- オンラインは stable stage3 と同梱レシピを使います。testing / unstable は
+  インストール後に `zpkg sync` → `zpkg channel` → `zpkg upgrade` で切り替えます
+- オンラインはソースビルドです。Plasma まで入れると 8〜15 時間・20〜30 GB
+  かかる場合があります。公開 binpkg リポジトリはまだありません
+- オンラインの WiFi は Live 内の WiFi ファームウェアを使います。対応チップは
+  実機検証中です。有線 LAN が最も確実です
+- 公開署名鍵はまだ運用していません。stage3 は HTTPS + SHA-256 で検証します
+
+## オンラインインストール
+
+Live ISO の GUI で「オンライン」を選ぶと、Live の Testing デスクトップを
+コピーせず、**stable stage3** を取得して必要なパッケージをソースから
+ビルドします。
+
+1. Live の NetworkManager で有線または WiFi に接続する
+   (「WiFi / ネットワーク」から接続。オープンな AP はパスワード空欄)
+2. ようこそ画面で「オンライン」を選ぶ。ネットワーク確認が終わるまで
+   「次へ」は無効
+3. 地域・ディスク・ユーザーを設定する
+4. ソフトウェアを選ぶ
+   - KDE Plasma 6
+   - KDE アプリ(Plasma が必要)
+   - Tessa
+   - Flatpak(Plasma または Tessa が必要)
+   - 日本語入力 (fcitx5 + Mozc / Plasma)
+   - OpenSSH
+   - NetworkManager + WiFi ファームウェア
+   - デスクトップを選んだ場合は GPU (`VIDEO_CARDS`) を確認
+5. 確認して開始する
+
+インストールの流れ:
+
+```
+stage3 ダウンロード → SHA-256 検証 → ディスク作成 → stage3 展開
+→ パッケージのビルド/導入 → ユーザー/サービス設定 → カーネル確認
+→ GRUB → 完了
+```
+
+- **ダウンロードと検証が終わるまでディスクを消しません**。ネットワークや
+  SHA-256 の失敗でディスクが消えた、という事故を避けます
+- stage3 は ISO に埋め込まず、公式 GitHub Releases から取得します
+- インストール中は stage3 の同梱 stable レシピを使うため `zpkg sync` は
+  行いません。インストール後に最新ツリーへ更新できます
+- 最小構成(カーネル + GRUB + doas)で 30〜60 分、Plasma で 8〜15 時間が
+  目安です。ディスクは最小 20 GB、Plasma 40 GB、KDE アプリ込み 55 GB 以上
+  を推奨します
+- インストール後のチャンネルは stable です。testing / unstable に変える場合:
+
+  ```sh
+  zpkg sync
+  zpkg channel testing
+  zpkg upgrade -p
+  zpkg upgrade
+  ```
+
+- オンラインの WiFi は Live 内の WiFi ファームウェアを使います。実機での
+  対応チップ検証は継続中です。有線 LAN が最も確実です
 
 ## stage3 からインストール(1〜10 章)
 
@@ -701,9 +781,17 @@ EOF
 ### 一般ユーザー
 
 ```sh
-useradd -m -G wheel -s /bin/bash yourname
+useradd -m -G wheel,video,render,audio,input -s /bin/bash yourname
 passwd yourname
 ```
+
+`video` / `render` は Wayland の DRM デバイス、`audio` は音声、`input` は入力デバイスへのアクセスに必要です。GUI インストーラは自動で追加します。既存ユーザーは次で追加できます。
+
+```sh
+usermod -aG video,render,audio,input yourname
+```
+
+ログイン後に画面が暗転して左上にカーソルだけが出る場合は、このグループが不足している可能性があります。追加後に再起動してください。
 
 `wheel` グループは initscripts が提供します。特権昇格は base では `su` のみです。
 `doas` を使うなら:

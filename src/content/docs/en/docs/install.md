@@ -1,45 +1,49 @@
 ---
 title: Installation on real hardware
-description: Install ZIGNOS on real hardware from the official Live ISO GUI installer or the stage3 tarball, with the pros and cons of each and what the Live ISO contains.
+description: Install ZIGNOS on real hardware from the official Live ISO GUI installer (offline or online) or the stage3 tarball.
 ---
 
 There are **two ways** to install ZIGNOS on real hardware.
 
+> **The currently published Live ISO (2026.11.29) is offline-only.** The online installer will be included in the next ISO. To build from stable now, use the stage3 procedure.
+
 1. **Official Live ISO** — boot a desktop image and use the **GUI installer
-   (Qt6/QML)** to copy the running system to an internal disk. This is the
-   fastest route to a KDE Plasma desktop. The TUI installer remains as a
-   fallback.
+   (Qt6/QML)**.
+   - **Offline**: copy the Live Testing + KDE Plasma system. 15–30 minutes
+   - **Online**: download a stable stage3 and build the selected software
+     from source. 30–60 minutes for a minimal system, 8–15 hours with Plasma
+   The TUI installer remains as a fallback.
 2. **stage3 tarball** — unpack the minimal base and build the kernel and GRUB
    inside a chroot. You choose the channel, disk layout and packages.
 
 Read the comparison first, then follow the route that fits.
 
-| | Live ISO | stage3 |
-|---|---|---|
-| Difficulty | Answer the GUI wizard | Manual (chroot / GRUB) |
-| Time | 15–30 minutes (excluding download) | 30–60 minutes or more |
-| Initial state | Full testing desktop | Minimal CLI |
-| Channel | testing | stable / testing / unstable |
-| Network | Not needed during install | Needed for packages |
-| Disk layout | GPT+ESP or MBR created automatically | Manual (LVM / XFS / Btrfs at your own risk; LUKS / TPM not supported) |
-| Target disk | SATA / USB / NVMe / eMMC | SATA / USB / NVMe (eMMC only if SystemRescue sees it) |
-| Customization | Limited | Full |
-| Best for | Trying it out / a standard desktop | Minimal systems / servers / full control |
+| | Live ISO (offline) | Live ISO (online) | stage3 |
+|---|---|---|---|
+| Difficulty | GUI wizard | GUI wizard | Manual (chroot / GRUB) |
+| Time | 15–30 minutes | 30–60 min (minimal) / 8–15 h (Plasma) | 30–60 minutes or more |
+| Initial state | Full testing desktop | Selected stable packages | Minimal CLI |
+| Channel | testing | stable (changeable later) | stable / testing / unstable |
+| Network | Not needed | Required | Needed for packages |
+| Disk layout | GPT+ESP or MBR created automatically | Same | Manual (LVM / XFS / Btrfs at your own risk; LUKS / TPM not supported) |
+| Target disk | SATA / USB / NVMe / eMMC | Same | SATA / USB / NVMe (eMMC only if SystemRescue sees it) |
+| Customization | Limited | Software selection | Full |
+| Best for | Trying it out / a standard desktop | Building from stable | Minimal systems / servers / full control |
 
 **Live ISO advantages**
 
-- The fastest route to a KDE Plasma desktop
+- The fastest route to a KDE Plasma desktop (offline)
 - GPU drivers (Intel / AMD / NVIDIA nouveau / VMs) and Japanese input work out of the box
-- No network needed during the install
-- A GUI for disk, locale and user setup; the TUI is also available as a fallback
+- Offline needs no network during the install
+- Online builds only the selected software from a stable stage3
+- A GUI for disk, locale, user and WiFi setup; the TUI is also available as a fallback
 
 **Live ISO disadvantages**
 
-- Stuck on the testing channel (it can be changed later)
-- Copies every package from the Live system, using about 10 GB
-- Less control over partitions and package selection
+- Offline is stuck on the testing channel (changeable later) and uses about 10 GB
+- Online is a source build: slow and requires a network
+- Less control over partitions
 - Alpha build: things may change or break
-- Online installation is in preparation (offline only)
 
 **stage3 advantages**
 
@@ -61,18 +65,19 @@ Read the comparison first, then follow the route that fits.
 ## Install from the Live ISO
 
 The official Live ISO is a bootable image with the KDE Plasma 6 desktop.
-The GUI installer in the Live session copies the running system to an internal
-disk. The installed system is the same testing-channel desktop as the Live
-session.
+The GUI installer offers **offline** (copy the running Testing + KDE Plasma
+system) or **online** (download a stable stage3 and build the selected
+software).
 
 ### What you need
 
-- A USB drive of 8 GB or more
-- 2 GiB of memory (4 GiB recommended)
+- A USB drive of 8 GB or more (16 GB recommended for the online + WiFi
+  firmware build; the ISO is about 5.5 GB)
+- 8 GiB of memory recommended for online (the stage3 is staged in RAM)
 - The Live ISO from the [download page](/en/download/#live):
   `zignos-live-desktop-20261129-gui.iso` (about 4.1 GB)
 - Target disk: SATA / USB / NVMe / eMMC
-- No network during the install
+- Offline needs no network; online needs wired or WiFi connectivity
 
 ### Download and verify
 
@@ -109,25 +114,41 @@ menu. From a terminal:
 zignos-installer-gui
 ```
 
-1. **Welcome** — choose offline installation (online is in preparation)
+1. **Welcome** — choose offline or online. For online, use
+   "WiFi / network" to connect and wait for the connectivity check
 2. **Region and language** — timezone, locale and keyboard
 3. **Disk** — choose the target disk (all data on it is destroyed)
 4. **User** — hostname, user name and password
-5. **Summary** — review and start
-6. **Install** — disk setup, copy, configuration and boot loader progress
-7. **Complete** — reboot and remove the USB drive
+5. **Software (online only)** — KDE Plasma / KDE apps / Tessa / Flatpak /
+   Japanese input / SSH / NetworkManager + WiFi, and confirm the GPU
+6. **Summary** — review and start
+7. **Install** — download, extraction, build, configuration and GRUB progress
+8. **Complete** — reboot and remove the USB drive
+
+Offline has no software step (seven steps). The online install always
+includes the Linux kernel, GRUB and doas, then adds the selected items:
+KDE Plasma 6 (`plasma-meta`), KDE apps, Tessa, Flatpak, Japanese input
+(fcitx5 + Mozc), OpenSSH and NetworkManager + WiFi firmware. `VIDEO_CARDS` is
+set for the selected desktop.
 
 If the GUI is unavailable, choose **Install ZIGNOS (TUI)** from the application
 menu, or run `doas zignos-installer` in a terminal.
 
 ### Initial state after install
 
-- Login uses **Plasma Login Manager (PLM)**. Log in as the user you created
+- Offline: login uses **Plasma Login Manager (PLM)**. Log in as the user you
+  created
+- Online: login uses stable **SDDM** (Tessa also appears in the session list
+  when selected)
 - root is locked; use `doas` (the new user is in wheel)
-- KDE Plasma 6 (Wayland), KDE applications, NetworkManager, PipeWire,
+- Offline: KDE Plasma 6 (Wayland), KDE applications, NetworkManager, PipeWire,
   fcitx5 + Mozc, Flatpak and the GPU drivers are installed
-- The channel is testing; change it with `zpkg channel`
-- Because the Live system is copied as-is, it uses about 10 GB
+- Online: only the selected packages are installed. NetworkManager + WiFi also
+  installs linux-firmware
+- The channel is testing for offline and stable for online; change it with
+  `zpkg channel`
+- Offline copies the Live system and uses about 10 GB; online uses 20–55 GB
+  or more depending on the selection
 
 ### Notes
 
@@ -138,7 +159,65 @@ menu, or run `doas zignos-installer` in a terminal.
 - No root password is set. Set one with `doas passwd root` if you need it
 - eMMC (`/dev/mmcblk*`) and NVMe (`/dev/nvme*`) disks can also be selected as
   the target. Partition names are `mmcblk0p1` / `nvme0n1p1`
-- Online installation is shown as "in preparation" in the GUI
+- Online uses the stable stage3 and its bundled recipes. Switch to
+  testing / unstable after install with `zpkg sync` → `zpkg channel` →
+  `zpkg upgrade`
+- Online is a source build: Plasma can take 8–15 hours and 20–30 GB. There is
+  no public binpkg repository yet
+- Online WiFi uses the Live image's WiFi firmware. Real-hardware support for
+  WiFi chips is still under verification; wired Ethernet is the safest path
+- The official signing key is not in use yet; stage3 is verified with
+  HTTPS + SHA-256
+
+## Online installation
+
+Choosing **Online** in the Live GUI does not copy the Testing desktop.
+Instead it downloads a **stable stage3** and builds the selected packages
+from source.
+
+1. Connect wired or WiFi in the Live NetworkManager
+   ("WiFi / network"; leave the password empty for an open AP)
+2. Choose Online on the welcome screen. Next stays disabled until the
+   connectivity check succeeds
+3. Set region, disk and user
+4. Choose software:
+   - KDE Plasma 6
+   - KDE applications (requires Plasma)
+   - Tessa
+   - Flatpak (requires Plasma or Tessa)
+   - Japanese input (fcitx5 + Mozc / Plasma)
+   - OpenSSH
+   - NetworkManager + WiFi firmware
+   - Confirm the GPU (`VIDEO_CARDS`) when a desktop is selected
+5. Review and start
+
+The install phases are:
+
+```
+stage3 download → SHA-256 verify → disk setup → extract stage3
+→ build/install packages → user/service setup → kernel check
+→ GRUB → complete
+```
+
+- **The target disk is not touched until the download and checksum pass**,
+  so a network or checksum failure does not leave a wiped machine
+- stage3 is not embedded in the ISO; it is fetched from the official GitHub
+  Releases
+- The stage3's bundled stable recipes are used, so `zpkg sync` is not run
+  during the install. Update to the latest tree after first boot
+- A minimal build (kernel + GRUB + doas) takes 30–60 minutes; Plasma takes
+  8–15 hours. Use at least 20 GB (40 GB with Plasma, 55 GB with KDE apps)
+- The installed channel is stable. To switch:
+
+  ```sh
+  zpkg sync
+  zpkg channel testing
+  zpkg upgrade -p
+  zpkg upgrade
+  ```
+
+- Online WiFi uses the WiFi firmware in the Live image. Real-hardware chip
+  verification is ongoing; wired Ethernet is the most reliable option
 
 ## Install from stage3 (sections 1–10)
 
@@ -716,9 +795,20 @@ EOF
 ### Regular user
 
 ```sh
-useradd -m -G wheel -s /bin/bash yourname
+useradd -m -G wheel,video,render,audio,input -s /bin/bash yourname
 passwd yourname
 ```
+
+`video` / `render` are needed for Wayland's DRM devices, `audio` for sound,
+and `input` for input devices. The GUI installer adds them automatically.
+For an existing user:
+
+```sh
+usermod -aG video,render,audio,input yourname
+```
+
+If the screen goes black with only a cursor after login, these groups are
+the first thing to check. Reboot after adding them.
 
 The `wheel` group is provided by initscripts. In the base system, the only
 privilege escalation tool is `su`. To use `doas`:
