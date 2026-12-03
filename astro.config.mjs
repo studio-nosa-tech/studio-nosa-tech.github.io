@@ -19,9 +19,11 @@ export default defineConfig({
     '/docs/getting-started/install': '/docs/install/',
     '/docs/getting-started/first-boot': '/docs/install/',
     '/news/2026-11-24-alpha': '/news/2026-11-24/',
-    // Short link for the user forum (GitHub Discussions).
+    // Short links for the user forum and Discord.
     '/forum': '/docs/community/forum/',
     '/en/forum': '/en/docs/community/forum/',
+    '/discord': '/docs/community/discord/',
+    '/en/discord': '/en/docs/community/discord/',
   },
   markdown: {
     processor: unified({ remarkPlugins: [remarkRelease] }),
@@ -43,6 +45,11 @@ export default defineConfig({
       },
       social: [
         {
+          icon: 'discord',
+          label: 'Discord',
+          href: 'https://discord.gg/YSVZM5jH75',
+        },
+        {
           icon: 'github',
           label: 'GitHub',
           href: 'https://github.com/studio-nosa-tech',
@@ -58,6 +65,7 @@ export default defineConfig({
             { label: '哲学', translations: { en: 'Philosophy' }, slug: 'docs/philosophy' },
             { label: 'コントリビュート', translations: { en: 'Contributing' }, slug: 'docs/contributing' },
             { label: 'フォーラム', translations: { en: 'Forum' }, slug: 'docs/community/forum' },
+            { label: 'Discord', slug: 'docs/community/discord' },
           ],
         },
         {

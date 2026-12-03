@@ -5,16 +5,17 @@ description: ZIGNOS の公開窓口、GitHub、バグ報告、コントリビュ
 
 ## 公開窓口はどこですか?
 
-現在の公式窓口は GitHub です。
+現在の公式窓口は GitHub と Discord です。
 
+- [Discord](https://discord.gg/YSVZM5jH75)
 - [フォーラム (GitHub Discussions)](https://github.com/studio-nosa-tech/zignos/discussions)
 - [Studio NØSa. GitHub](https://github.com/studio-nosa-tech)
 - [zignos-recipes](https://github.com/studio-nosa-tech/zignos-recipes)
 - [公式サイトのリポジトリ](https://github.com/studio-nosa-tech/studio-nosa-tech.github.io)
 
-フォーラムは質問・相談・要望・作品の共有に、Issue は不具合報告に使います。
-使い方とカテゴリは[フォーラム](/docs/community/forum/)にまとめています。
-チャットとメーリングリストはありません。
+Discord は短い質問・雑談、フォーラムは検索できる形で残したい質問・要望・作品の
+共有、Issue は不具合報告に使います。使い分けは[Discord](/docs/community/discord/)
+と[フォーラム](/docs/community/forum/)にまとめています。メーリングリストはありません。
 
 ## バグはどこに報告しますか?
 

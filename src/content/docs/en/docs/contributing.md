@@ -56,6 +56,7 @@ numbers directly.
 
 ## Community
 
-The current public contact point is GitHub. Ask questions in the
-[forum](/en/docs/community/forum/) and report bugs in Issues. There is no chat.
-For details, see [Community](/en/docs/faq/community/).
+The public contact points are GitHub and Discord. Use
+[Discord](https://discord.gg/YSVZM5jH75) for quick questions and chat, the
+[forum](/en/docs/community/forum/) for questions worth keeping searchable, and
+Issues for bugs. For details, see [Community](/en/docs/faq/community/).

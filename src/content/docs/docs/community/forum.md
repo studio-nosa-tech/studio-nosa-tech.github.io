@@ -6,7 +6,11 @@ description: ZIGNOS のユーザーフォーラム (GitHub Discussions) の場�
 ZIGNOS のユーザーフォーラムは **GitHub Discussions** で運営しています。
 質問、トラブルの相談、要望、作品の共有はこちらへ。不具合報告は Issue を使います。
 
+短い質問や雑談は [Discord](/docs/community/discord/) も使えます。後から検索できる
+形で残したい内容はフォーラムへ投稿してください。
+
 - [フォーラムを開く](https://github.com/studio-nosa-tech/zignos/discussions)
+- [Discord に参加する](https://discord.gg/YSVZM5jH75)
 - [Issue (不具合報告)](https://github.com/studio-nosa-tech/zignos/issues)
 
 閲覧はログインなしでできます。投稿・返信には GitHub アカウントが必要です。

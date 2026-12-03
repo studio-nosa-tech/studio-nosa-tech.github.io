@@ -57,6 +57,7 @@ GitHub の Issue で、次の情報を添えてください。
 
 ## コミュニティ
 
-現在の公開窓口は GitHub です。質問は[フォーラム](/docs/community/forum/)、
-不具合は Issue へ。チャットはありません。
+現在の公開窓口は GitHub と Discord です。短い質問・雑談は
+[Discord](https://discord.gg/YSVZM5jH75)、検索できる形で残したい質問は
+[フォーラム](/docs/community/forum/)、不具合は Issue へ。
 詳しくは [コミュニティ](/docs/faq/community/) を参照してください。

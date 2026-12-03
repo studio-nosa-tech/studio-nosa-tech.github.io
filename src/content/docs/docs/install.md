@@ -155,7 +155,8 @@ GUI が使えない場合は、アプリケーションメニューの **Install
 
 ### 注意
 
-- alpha 版です。不具合は[フォーラム](/docs/community/forum/)または Issue へ
+- alpha 版です。不具合は Issue、質問は[フォーラム](/docs/community/forum/)か
+  [Discord](https://discord.gg/YSVZM5jH75) へ
 - ディスク全体が消えます。`lsblk` で対象を確認してください
 - Secure Boot は無効(GRUB / カーネルは未署名)
 - root のパスワードは設定されません。必要なら `doas passwd root` で設定できます

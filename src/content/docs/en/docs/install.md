@@ -152,8 +152,8 @@ menu, or run `doas zignos-installer` in a terminal.
 
 ### Notes
 
-- This is an alpha build. Report problems in the
-  [forum](/en/docs/community/forum/) or Issues
+- This is an alpha build. Report bugs in Issues; ask questions in the
+  [forum](/en/docs/community/forum/) or [Discord](https://discord.gg/YSVZM5jH75)
 - The whole disk is erased; confirm the target with `lsblk`
 - Secure Boot must be disabled (GRUB and the kernel are unsigned)
 - No root password is set. Set one with `doas passwd root` if you need it

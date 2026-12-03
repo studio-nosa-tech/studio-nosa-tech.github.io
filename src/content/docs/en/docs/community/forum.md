@@ -7,7 +7,11 @@ The ZIGNOS user forum runs on **GitHub Discussions**.
 Use it for questions, troubleshooting, feature requests and showing off your setup.
 Report bugs in Issues.
 
+For quick questions and chat, you can also use [Discord](/en/docs/community/discord/).
+Post anything that should stay searchable in the forum.
+
 - [Open the forum](https://github.com/studio-nosa-tech/zignos/discussions)
+- [Join the Discord](https://discord.gg/YSVZM5jH75)
 - [Issues (bug reports)](https://github.com/studio-nosa-tech/zignos/issues)
 
 Reading does not require an account; posting and replying need a GitHub account.

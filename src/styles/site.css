@@ -105,7 +105,8 @@ pre {
   color: var(--text);
 }
 
-.nav .github {
+.nav .github,
+.nav .discord {
   color: var(--accent-soft);
 }
 
@@ -689,7 +690,8 @@ pre {
     gap: 0.3rem;
   }
 
-  .nav .github {
+  .nav .github,
+  .nav .discord {
     display: none;
   }
 
