@@ -73,6 +73,11 @@ ZPKG_BUILD_NET=0 zpkg install <pkg>
 逆に、グローバルが許可でも `build_network 0` でそのレシピだけ拒否できます。
 `age` / `fzf` / `restic` は Go モジュールを取得するため `1` を明示しています。
 
+`/etc/resolv.conf` が `/run` や `/mnt` 配下への symlink でも DNS が使えるように、
+解決済みのターゲットを同じパスへ読み取り専用で再 bind します。これがないと
+`/run` の tmpfs で symlink が壊れ、Go が `::1:53` にフォールバックして
+モジュール取得に失敗します。
+
 ## chroot と stage3
 
 bubblewrap の `pivot_root` は、chroot 先が mount point であることを要求します。

@@ -76,6 +76,11 @@ Conversely, even when the global setting allows the network, `build_network 0`
 denies it for that recipe alone. `age` / `fzf` / `restic` fetch Go modules and
 therefore set `1` explicitly.
 
+When `/etc/resolv.conf` is a symlink into `/run` or `/mnt`, zpkg re-exposes the
+resolved target at the same path read-only so DNS keeps working. Without it the
+tmpfs on `/run` breaks the symlink, Go falls back to `::1:53`, and module
+downloads fail.
+
 ## chroot and stage3
 
 bubblewrap's `pivot_root` requires the chroot target to be a mount point. If
