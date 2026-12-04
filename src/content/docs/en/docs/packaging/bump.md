@@ -209,9 +209,38 @@ writes the result to the job summary and an artifact. GitHub-hosted runners do
 not build packages.
 
 Run `--build` and `--pr` on a build host. `--commit` commits to a
-`bump/<pkg>-<version>` branch, and `--pr --yes` pushes it. When `gh` is
-installed (the `github-cli` recipe) it opens the PR; otherwise it prints a
-GitHub compare URL. The PR body lists the channel, packages and build result.
+`bump/<pkg>-<version>` branch, and `--pr --yes` pushes it.
+
+### With and without GitHub CLI
+
+`--pr --yes` pushes the branch and creates a PR. How the PR is created depends
+on whether `gh` is available.
+
+**With GitHub CLI**
+
+If `gh` is on PATH, it runs `gh pr create` after the push. The PR body lists the
+channel, packages and build result. If `gh` fails (not logged in, missing
+permissions, and so on), the branch stays pushed and a compare URL is printed.
+
+**Without GitHub CLI**
+
+The branch is still pushed and a GitHub compare URL is printed. Open the URL and
+create the PR in the web UI. stage3 does not include `gh` by default.
+
+**Recommended: install `github-cli` and log in first**
+
+Install `gh` with `zpkg install github-cli`, run `gh auth login` once, and then
+use `--pr --yes`. This automates PR creation and makes failures easier to
+diagnose. Check the login state with `gh auth status`.
+
+```sh
+zpkg install github-cli
+gh auth login
+zpkg bump --all-packages --channel testing --apply --build --pr --yes
+```
+
+`gh auth login` signs in through the browser or a token. In CI, use
+`GH_TOKEN` / `GITHUB_TOKEN`.
 
 The commit created by `--commit` is unsigned. Before pushing it directly to
 `main`, sign the tree with `scripts/sign-recipes.sh` in `zignos-recipes`.

@@ -208,9 +208,39 @@ SOURCE_TEMPLATE=https://github.com/Keychrom/Tessa/archive/refs/tags/v${VERSION}.
 
 `--build` と `--pr` はビルド環境で実行してください。`--commit` は
 `bump/<pkg>-<version>` ブランチにコミットし、`--pr --yes` はそのブランチを
-push します。`gh`(`github-cli` レシピ)があれば PR を作成し、無ければ
-compare URL を表示します。PR の本文にはチャンネル・パッケージ・
-ビルド結果が入ります。
+push します。
+
+### GitHub CLI がある場合 / ない場合
+
+`--pr --yes` はブランチを push したうえで PR を作ります。PR の作り方は
+`gh` の有無で変わります。
+
+**GitHub CLI が入っている場合**
+
+`gh` が PATH にあれば、push 後に `gh pr create` を実行して PR を作成します。
+PR の本文にはチャンネル・パッケージ・ビルド結果が入ります。`gh` が失敗した
+場合(未ログイン、権限不足など)は、ブランチは push 済みのまま compare URL を
+表示します。
+
+**入っていない場合**
+
+ブランチの push までは行い、GitHub の compare URL を表示します。URL を開いて
+Web UI から PR を作成してください。stage3 には既定で `gh` は入っていません。
+
+**推奨: `github-cli` を入れてログインしてから実行する**
+
+`zpkg install github-cli` で `gh` を導入し、一度 `gh auth login` で認証して
+から `--pr --yes` を実行してください。PR 作成まで自動化でき、失敗時も原因が
+分かりやすくなります。認証状態は `gh auth status` で確認できます。
+
+```sh
+zpkg install github-cli
+gh auth login
+zpkg bump --all-packages --channel testing --apply --build --pr --yes
+```
+
+`gh auth login` はブラウザまたはトークンで GitHub にログインします。CI では
+`GH_TOKEN` / `GITHUB_TOKEN` を利用できます。
 
 `--commit` が作るコミットは未署名です。`main` へ直接 push する場合は
 `zignos-recipes` の `scripts/sign-recipes.sh` で署名してから push してください。
