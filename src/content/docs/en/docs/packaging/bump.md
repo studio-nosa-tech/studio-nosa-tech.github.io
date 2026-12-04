@@ -53,6 +53,29 @@ A full `--check` reports an unreachable upstream as `error` and continues with
 the other recipes. When you name a specific package, its detection error stops
 the command.
 
+## Apply every package at once
+
+`--all-packages` scans every recipe in the selected channel(s). With `--apply`,
+it applies every update that can be detected and validated.
+
+```sh
+# Apply every recipe in testing and verify each build
+zpkg bump --all-packages --channel testing --apply --build
+
+# Put all channels into one branch and one PR
+zpkg bump --all-packages --all-channels --apply --build --pr --yes
+```
+
+- Recipes reported as `manual`, `no-update`, `blocked`, `downgrade` or `error`
+  are left unchanged and remain in the table and summary
+- If one recipe fails detection, download or validation, the others continue;
+  nothing is written for the recipe that failed
+- If any `--build` fails, the whole batch is rolled back
+- `--pr` puts every applied recipe into one branch and one PR (`--build` and
+  `--yes` are required)
+- `--all-channels` is for producing one bulk PR. Merge channel by channel,
+  following the unstable → testing → stable validation order
+
 ## Safety model
 
 `bump` separates detection from application so an automatic run cannot leave
