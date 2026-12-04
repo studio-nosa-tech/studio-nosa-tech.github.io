@@ -77,6 +77,6 @@ GUI インストーラが含まれ、デスクトップは
 
 - 初めて使う: [インストール](/docs/install/)
 - 他のディストリビューションと比べる: [比較](/docs/comparison/)
-- 設計を知る: [哲学](/docs/philosophy/) / [システム設計](/docs/design-system/)
+- 設計を知る: [哲学](/docs/philosophy/) / [ZIGNOS の原則](/docs/principles/) / [システム設計](/docs/design-system/)
 - パッケージ管理: [zpkg 設計](/docs/design-pkg/) / [zpkg 設定](/docs/zpkg-config/)
 - よくある質問: [FAQ](/docs/faq/)

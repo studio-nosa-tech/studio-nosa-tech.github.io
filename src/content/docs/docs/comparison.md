@@ -170,4 +170,5 @@ NixOS、OpenRC と独自レシピでシステムを組み立てたいなら ZIGN
 - [DistroWatch](https://distrowatch.com/)
 - [ZIGNOS 概要](/docs/overview/)
 - [ZIGNOS の哲学](/docs/philosophy/)
+- [ZIGNOS の原則](/docs/principles/)
 - [インストール](/docs/install/)

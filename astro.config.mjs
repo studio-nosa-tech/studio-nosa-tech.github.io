@@ -63,6 +63,7 @@ export default defineConfig({
             { label: 'ZIGNOS 概要', translations: { en: 'ZIGNOS overview' }, slug: 'docs/overview' },
             { label: 'ディストリ比較', translations: { en: 'Distro comparison' }, slug: 'docs/comparison' },
             { label: '哲学', translations: { en: 'Philosophy' }, slug: 'docs/philosophy' },
+            { label: 'ZIGNOS の原則', translations: { en: 'ZIGNOS Principles' }, slug: 'docs/principles' },
             { label: 'コントリビュート', translations: { en: 'Contributing' }, slug: 'docs/contributing' },
             { label: 'フォーラム', translations: { en: 'Forum' }, slug: 'docs/community/forum' },
             { label: 'Discord', slug: 'docs/community/discord' },

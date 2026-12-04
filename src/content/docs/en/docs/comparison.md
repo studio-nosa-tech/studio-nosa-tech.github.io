@@ -169,4 +169,5 @@ hand-built recipes.
 - [DistroWatch](https://distrowatch.com/)
 - [ZIGNOS overview](/en/docs/overview/)
 - [ZIGNOS philosophy](/en/docs/philosophy/)
+- [ZIGNOS principles](/en/docs/principles/)
 - [Installation](/en/docs/install/)
