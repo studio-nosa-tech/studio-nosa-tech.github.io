@@ -221,6 +221,36 @@ not build packages.
 Run `--build` and `--pr` on a build host. `--commit` commits to a
 `bump/<pkg>-<version>` branch, and `--pr --yes` pushes it.
 
+### A git worktree for pull requests
+
+`--commit` and `--pr` use the recipe tree's `.git` and `origin`.
+`zpkg sync --git` uses git to fetch recipes, but it leaves only a `.zpkg-git`
+commit stamp in the installed tree, not `.git`. A synced tree such as
+`/usr/share/zignos/recipes` therefore cannot be used for `--pr`.
+
+Clone the repository for the PR and pass it with `--tree`.
+
+```sh
+git clone https://github.com/studio-nosa-tech/zignos-recipes /var/tmp/zignos-recipes
+git -C /var/tmp/zignos-recipes status --short
+
+zpkg bump --tree /var/tmp/zignos-recipes \
+  --all-packages --all-channels --apply --build --pr --yes
+```
+
+- `/usr/share/zignos/recipes` is the recipe tree used by the system
+- `/var/tmp/zignos-recipes` is the worktree used for the PR
+- After the PR is merged, update the system with `zpkg sync --git`
+
+`zpkg sync --git` does not replace the tree when the commit is unchanged. If a
+failed `--pr` left applied changes behind, move the tree aside and sync again.
+
+```sh
+mv /usr/share/zignos/recipes /usr/share/zignos/recipes.bak
+zpkg sync --git
+rm -rf /usr/share/zignos/recipes.bak
+```
+
 ### With and without GitHub CLI
 
 `--pr --yes` pushes the branch and creates a PR. How the PR is created depends

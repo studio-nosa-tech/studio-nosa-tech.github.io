@@ -219,6 +219,36 @@ SOURCE_TEMPLATE=https://github.com/Keychrom/Tessa/archive/refs/tags/v${VERSION}.
 `bump/<pkg>-<version>` ブランチにコミットし、`--pr --yes` はそのブランチを
 push します。
 
+### PR 用の git 作業ツリー
+
+`--commit` / `--pr` はレシピツリーの `.git` と `origin` を使います。
+`zpkg sync --git` は取得のために git を使いますが、インストール先には
+`.zpkg-git` という commit 記録だけを残し、`.git` は置きません。そのため
+`/usr/share/zignos/recipes` のような同期済みツリーでは `--pr` を実行できません。
+
+PR を作るときは、GitHub から作業用に clone し、`--tree` で指定します。
+
+```sh
+git clone https://github.com/studio-nosa-tech/zignos-recipes /var/tmp/zignos-recipes
+git -C /var/tmp/zignos-recipes status --short
+
+zpkg bump --tree /var/tmp/zignos-recipes \
+  --all-packages --all-channels --apply --build --pr --yes
+```
+
+- `/usr/share/zignos/recipes` はシステムが使うレシピツリー
+- `/var/tmp/zignos-recipes` は PR 用の作業ツリー
+- PR が merge されたら `zpkg sync --git` でシステム側を更新する
+
+`zpkg sync --git` は commit が変わらないとツリーを置き換えません。失敗した
+`--pr` の後に更新が残っている場合は、ツリーを退避してから再同期してください。
+
+```sh
+mv /usr/share/zignos/recipes /usr/share/zignos/recipes.bak
+zpkg sync --git
+rm -rf /usr/share/zignos/recipes.bak
+```
+
 ### GitHub CLI がある場合 / ない場合
 
 `--pr --yes` はブランチを push したうえで PR を作ります。PR の作り方は
