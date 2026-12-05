@@ -12,6 +12,7 @@ ZIGNOS は、ゼロから組み立てるソースベースの Linux ディスト
 ## はじめての方
 
 - [ZIGNOS 概要](/docs/overview/) — 現在のリリース、チャンネル、デスクトップ、リポジトリ
+- [歴史](/docs/history/) — LFS 向け zpkg から ZIGNOS がディストリビューションになるまで
 - [他のディストリビューションとの比較](/docs/comparison/) — Arch、Gentoo、Debian、Fedora、Alpine、NixOS などとの設計の違い
 - [哲学](/docs/philosophy/) — なぜゼロから作るのか
 - [ZIGNOS の原則](/docs/principles/) — 過度なシンプルは逆効果、ソースベース、最小ベース、透明性など、大切にしている原則

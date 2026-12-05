@@ -76,6 +76,7 @@ a GUI installer; you can also add a desktop with the steps in
 ## Next
 
 - First time: [Installation](/en/docs/install/)
+- How it got here: [History](/en/docs/history/)
 - Compare with other distributions: [Comparison](/en/docs/comparison/)
 - Design: [Philosophy](/en/docs/philosophy/) / [ZIGNOS Principles](/en/docs/principles/) / [System design](/en/docs/design-system/)
 - Package management: [zpkg design](/en/docs/design-pkg/) / [zpkg configuration](/en/docs/zpkg-config/)

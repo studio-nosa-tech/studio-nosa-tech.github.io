@@ -12,6 +12,7 @@ It is developed by [Studio NØSa.](https://studio-nosa.live/).
 ## Getting started
 
 - [ZIGNOS overview](/en/docs/overview/) — the current release, channels, desktop, and repositories
+- [History](/en/docs/history/) — from an LFS package manager to the ZIGNOS distribution
 - [Comparison with other distributions](/en/docs/comparison/) — how ZIGNOS differs from Arch, Gentoo, Debian, Fedora, Alpine, NixOS and others
 - [Philosophy](/en/docs/philosophy/) — why build from scratch
 - [ZIGNOS Principles](/en/docs/principles/) — excessive simplicity backfires, plus the source-based, minimal base and transparency principles we value
