@@ -68,6 +68,9 @@ zpkg bump --all-packages --all-channels --apply --build --pr --yes
 
 - Recipes reported as `manual`, `no-update`, `blocked`, `downgrade` or `error`
   are left unchanged and remain in the table and summary
+- `--build` first checks that depends and makedepends are installed. A recipe
+  with missing packages becomes `blocked` and the rest continue. The check is
+  package-level; it does not prove that headers or executables are present
 - If one recipe fails detection, download or validation, the others continue;
   nothing is written for the recipe that failed
 - If any `--build` fails, the whole batch is rolled back

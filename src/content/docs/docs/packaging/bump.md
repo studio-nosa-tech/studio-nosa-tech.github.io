@@ -67,6 +67,9 @@ zpkg bump --all-packages --all-channels --apply --build --pr --yes
 
 - `manual` / `no-update` / `blocked` / `downgrade` / `error` のレシピは変更せず、
   一覧と `Summary` に残ります
+- `--build` は depends / makedepends がインストール済みか先に確認します。不足が
+  あるレシピは `blocked` になり、他は続行します。チェックはパッケージ単位で、
+  ヘッダや実行ファイルの存在までは保証しません
 - 1 つのレシピの検出・取得・検証に失敗しても他は続行します。適用前に失敗した
   ものは書き込まれません
 - `--build` で 1 つでもビルドに失敗したら、そのバッチ全体をロールバックします
