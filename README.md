@@ -3,7 +3,7 @@
 ZIGNOS Project の公式サイト。Astro + Starlight の静的サイトで、GitHub Pages
 (org ルート)に配信する。開発・運営は [Studio NØSa.](https://studio-nosa.live/)。
 
-- 公開 URL: <https://studio-nosa-tech.github.io/>
+- 公開 URL: <https://zignos.studio-nosa.live/>
 - リポジトリ名: `studio-nosa-tech/studio-nosa-tech.github.io`(**Public**)
 - ドキュメント: `/docs/`(このリポジトリの `src/content/docs` が**正**)
 
@@ -65,10 +65,11 @@ Public リポジトリ `studio-nosa-tech/studio-nosa-tech.github.io`(org ルー�
 3. リポジトリの **Settings → Pages → Build and deployment → Source** を
    **GitHub Actions** にする
 4. Actions の `Deploy to GitHub Pages` が走り、
-   `https://studio-nosa-tech.github.io/` で公開される
+   `https://zignos.studio-nosa.live/` で公開される
 
-独自ドメインを使う場合は Pages の Custom domain に設定し、Astro の
-`site`(astro.config.mjs)もそのドメインへ変更する。
+独自ドメイン `zignos.studio-nosa.live` を **Settings → Pages → Custom domain**
+に設定済み。DNS は Cloudflare の `zignos` CNAME → `studio-nosa-tech.github.io`
+(DNS only)で、`public/CNAME` にも同じドメインを置いている。
 
 ## ドキュメントの方針
 

@@ -4,11 +4,11 @@ import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import remarkRelease from './src/plugins/remark-release.mjs';
 
-// Official ZIGNOS Project site. GitHub Pages serves this from the org root:
-//   https://studio-nosa-tech.github.io/
+// Official ZIGNOS Project site. GitHub Pages serves the org site at
+// https://zignos.studio-nosa.live/ (custom domain).
 // Public docs live under /docs (they are the canonical copies).
 export default defineConfig({
-  site: 'https://studio-nosa-tech.github.io',
+  site: 'https://zignos.studio-nosa.live',
   // The old multi-page installer was merged into /docs/install/.
   redirects: {
     '/docs/getting-started': '/docs/install/',
