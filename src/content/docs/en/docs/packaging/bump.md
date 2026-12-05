@@ -79,6 +79,13 @@ zpkg bump --all-packages --all-channels --apply --build --pr --yes
 - `--all-channels` is for producing one bulk PR. Merge channel by channel,
   following the unstable → testing → stable validation order
 
+## Progress
+
+While `--check` / `--apply` runs, stderr shows `Checking` / `Preparing` /
+`Building` / `Built` progress. On a terminal the checking line updates in
+place; in pipes and logs each line is kept. The `--json` plan still goes to
+stdout, so progress never mixes with the JSON.
+
 ## Safety model
 
 `bump` separates detection from application so an automatic run cannot leave

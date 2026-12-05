@@ -78,6 +78,12 @@ zpkg bump --all-packages --all-channels --apply --build --pr --yes
 - `--all-channels` は一括で PR を作るためのものです。マージはチャンネルごとに、
   unstable → testing → stable の検証順を守ってください
 
+## 進捗表示
+
+`--check` / `--apply` の間は stderr に `Checking` / `Preparing` / `Building` /
+`Built` を表示します。端末では検出行をその場で更新し、パイプやログでは 1 行ずつ
+残します。`--json` の計画 JSON は stdout のままなので、進捗と混ざりません。
+
 ## 安全装置
 
 `bump` は「がばがば」にならないよう、検出と適用を分離しています。
