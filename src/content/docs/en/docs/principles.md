@@ -1,12 +1,26 @@
 ---
 title: ZIGNOS Principles
-description: The source-based, minimal-base, independent, transparent, rolling-release principles that ZIGNOS values.
+description: Excessive simplicity backfires, plus the source-based, minimal-base, independent, transparent, rolling-release principles that ZIGNOS values.
 ---
 
 ZIGNOS is a foundation for "building your own OS", not for "choosing an OS
 handed to you". Rather than making its internals invisible for convenience, it
 aims for a state where you can explain what you installed and what you changed
 yourself.
+
+## Excessive simplicity backfires
+
+> The idea at the top of ZIGNOS's principles.
+
+In recent years, more Linux distributions have pursued simplicity. Simplicity
+itself is not bad. But **excessive simplicity backfires and gets in the way**.
+
+If you remove choices and hide the internals to conceal complexity, you lose
+the ability to fix things yourself when something goes wrong. Isn't the essence
+of Linux the ability to manage a complex system yourself?
+
+ZIGNOS does not give up control for the sake of simplicity. It keeps the system
+understandable, selectable and repairable.
 
 ## Building from scratch
 

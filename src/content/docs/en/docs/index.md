@@ -14,7 +14,7 @@ It is developed by [Studio NØSa.](https://studio-nosa.live/).
 - [ZIGNOS overview](/en/docs/overview/) — the current release, channels, desktop, and repositories
 - [Comparison with other distributions](/en/docs/comparison/) — how ZIGNOS differs from Arch, Gentoo, Debian, Fedora, Alpine, NixOS and others
 - [Philosophy](/en/docs/philosophy/) — why build from scratch
-- [ZIGNOS Principles](/en/docs/principles/) — the principles we value, including source-based, minimal base and transparency
+- [ZIGNOS Principles](/en/docs/principles/) — excessive simplicity backfires, plus the source-based, minimal base and transparency principles we value
 - [Installation](/en/docs/install/) — from checking requirements to adding a desktop, on one page
 - [FAQ](/en/docs/faq/) — frequently asked questions
 
