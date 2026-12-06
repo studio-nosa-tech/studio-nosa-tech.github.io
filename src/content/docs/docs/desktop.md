@@ -13,13 +13,13 @@ GUI インストーラ(オフライン / オンライン)を同梱しました�
 インストール先は Plasma Login Manager、オンラインの stable は SDDM を使います。
 `desktop/` は stable 261 / testing・unstable 269 レシピ、`kde-applications` は
 11 アプリです。Stable は Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 / Gear 25.04.3、
-Testing は Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3、Unstable は
+Testing は Qt 6.11.3 / KF6 6.32 / Plasma 6.8.4 / Gear 26.08.3、Unstable は
 Linux 7.4-rc3 と Gear 26.11.80 beta を採用しています。**stage3 は CLI の
 最小ベース**で、デスクトップは Live ISO または `desktop/` から追加します。
 
 ![ZIGNOS の KDE Plasma 6(Wayland)デスクトップ。Konsole で fastfetch、Quick Settings を開いた状態](images/plasma6-desktop.png)
 
-*撮影時の Testing チャンネル(Linux 7.3.5 / Plasma 6.8.3)を Intel HD Graphics 520 で動作させた画面。*
+*撮影時の Testing チャンネル(Linux 7.3.5 / Plasma 6.8.4)を Intel HD Graphics 520 で動作させた画面。*
 
 ## 目標
 
@@ -37,7 +37,7 @@ Linux 7.4-rc3 と Gear 26.11.80 beta を採用しています。**stage3 は CLI
 
 | コンポーネント | Stable(LTS/安定) | Testing(最新安定) | Unstable(挑戦的) |
 |---|---|---|---|
-| Linux kernel | 6.18.65 LTS | 7.3.6 最新安定 | 7.4-rc3 mainline |
+| Linux kernel | 6.18.66 LTS | 7.3.7 最新安定 | 7.4-rc3 mainline |
 | KDE Plasma | 6.4.6(Qt 6.8 LTS 対応) | 6.8.3 | 6.8.3(6.9 公開待ち) |
 | Qt | 6.8.5 LTS | 6.11.3 | 6.11.3(Plasma 6.9 と同時に 6.12) |
 | KDE Frameworks | 6.18 | 6.32 | 6.32(6.33 は Plasma 6.9 と同時) |
@@ -166,14 +166,14 @@ BIOS/MBR の検証イメージ(QEMU)でビルド・起動を確認していま�
 
 ### M47 で分岐したもの
 
-- **Stable**: Linux 6.18.65 LTS / Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 /
+- **Stable**: Linux 6.18.66 LTS / Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 /
   Gear 25.04.3 / Mesa 26.2.7。既存の安定系列を維持
-- **Testing**: Linux 7.3.6 / Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 /
+- **Testing**: Linux 7.3.7 / Qt 6.11.3 / KF6 6.32 / Plasma 6.8.4 /
   Gear 26.08.3 / Mesa 26.3.1。QEMU でパネル・壁紙・KRunner・Dolphin・Kate・
   UDisks2(vda / sr0)まで確認し、未解決 soname 0
 - **Unstable**: Linux 7.4-rc3 / Gear 26.11.80 beta。Qt 6.12・KF6 6.33・
   Plasma 6.9 は Plasma 6.9 と同時に移行するため、現時点では Testing と同じ
-  Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Mesa 26.3.1 を使用
+  Qt 6.11.3 / KF6 6.32 / Plasma 6.8.4 / Mesa 26.3.1 を使用
 - **新規依存**: Union(libplasma のスタイルエンジン)、libkexiv2(壁紙の EXIF)、
   libssh(Konsole)、qtkeychain(plasma-nm)、kholidays / knighttime、
   vulkan-headers / vulkan-loader(KWin)、QCoro 0.13

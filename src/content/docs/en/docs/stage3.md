@@ -13,14 +13,14 @@ inside.
 
 ## Contents
 
-- **64 packages** — the **dependency closure** of `base.list` minus linux and grub
-  (current build r22 / about 1066 MiB):
+- **70 packages** — the **dependency closure** of `base.list` minus linux and grub
+  (current build r23 / about 1092 MiB):
   glibc / gcc / binutils / make / bash / coreutils / tar / gzip / xz / bzip2 /
   pkgconf / busybox / openrc / initscripts / eudev / kmod / gperf / util-linux /
   shadow / e2fsprogs / kbd / tzdata / inetutils / procps / dosfstools / zpkg /
   git / ca-certificates / bubblewrap, plus their dependencies and makedepends
 - PAM-enabled `login` and `/etc/pam.d` (login / su / passwd / system-auth /
-  system-login / system-local-login). The current manifest is **r22**
+  system-login / system-local-login). The current manifest is **r23**
   ({{release}} / {{stage3.package_count}} packages / about {{stage3.size_mib}} MiB, SHA-256
   `{{stage3.sha256}}`)
 - Includes what is needed for source builds, such as meson / ninja / python3 / go
@@ -34,10 +34,10 @@ inside.
   with `/mnt/zignos/usr/sbin/zignos-fstab /mnt/zignos` or enter the UUID from
   `blkid`. Enabling a wrong UUID makes `/` boot read-only)
 - Signed trees also bundle `recipes.manifest` / `recipes.manifest.sig`.
-  The current build r22 is unsigned because the official signing key is not yet in
+  The current build r23 is unsigned because the official signing key is not yet in
   operation. stage3's `/etc/zpkg/sync.conf` sets `RECIPEALLOWUNSIGNED=1`
   (see [Package signing and verification](/en/docs/signing/) for details). The zpkg
-  in r22 is 0.3.4-r4, and the DB also includes provenance and SPDX SBOM. The current recipe tree has zpkg 0.6.2; update it with `zpkg sync` and `zpkg upgrade`
+  in r23 is 0.6.7, and the DB also includes provenance and SPDX SBOM. The current recipe tree has zpkg 0.6.7; update it with `zpkg sync` and `zpkg upgrade`
 - `/etc/zpkg/sync.conf` points to the GitHub recipe repository by default.
   `zpkg sync` compares the `.zpkg-git` commit with the remote HEAD and shallow-clones
   only when there are changes. There is no need to create a recipe tarball manually.
@@ -48,7 +48,7 @@ inside.
 
 > The old layout (2026-11-17) was 2.1 GiB / 86 packages. After the move to a minimal
 > base and the addition of eudev / tzdata / inetutils / procps, PAM, and git, the
-> current manifest is r22 with 64 packages / about 1066 MiB. The previous
+> current manifest is r23 with 70 packages / about 1092 MiB. The previous
 > 2026.11.19-alpha / r12 was 54 packages / 977 MiB.
 
 ## Distribution

@@ -10,16 +10,16 @@ M2 以降の各節は**実走行の記録**(実走行で判明した修正を含
 > 各マイルストーン節の数値・構成は**その時点の記録**。パッケージ数やベース構成は
 > 以後のマイルストーンで変わっている(現在は下の「現在のシステム」が正)。
 
-## 現在のシステム(2026-12-02)
+## 現在のシステム(2026-12-06)
 
-- **配布** — 2026.11.29 に **stage3 r22**(64 パッケージ / 約 1066 MiB /
-  zpkg 0.3.4-r4)と **Live 2026.11.29 (Alpha)** を公開。Live は KDE Plasma 6 と
+- **配布** — 2026.12.06 に **stage3 r23**(70 パッケージ / 約 1092 MiB /
+  zpkg 0.6.7)と **Live 2026.12.06** を公開。Live は日本語 / English の GRUB 選択、KDE Plasma 6 と
   **GUI インストーラ (Qt6/QML)** を含む USB ハイブリッド ISO。オフライン
   インストール (Testing + Plasma のコピー) と、stable stage3 + 選択パッケージの
   オンラインインストールに対応。TUI インストーラはフォールバックとして残る
-- **チャンネル** — Stable は Linux 6.18.65 LTS / Qt 6.8.5 LTS / KF6 6.18 /
-  Plasma 6.4.6 / Gear 25.04.3 / Mesa 26.2.7。Testing は Linux 7.3.6 /
-  Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3 / Mesa 26.3.1。
+- **チャンネル** — Stable は Linux 6.18.66 LTS / Qt 6.8.5 LTS / KF6 6.18 /
+  Plasma 6.4.6 / Gear 25.04.3 / Mesa 26.2.7。Testing は Linux 7.3.7 /
+  Qt 6.11.3 / KF6 6.32 / Plasma 6.8.4 / Gear 26.08.3 / Mesa 26.3.1。
   Unstable は Linux 7.4-rc3 / Gear 26.11.80 beta
 - **デスクトップ** — QEMU の virtio-gpu / qxl で Live とインストール先の
   Plasma を確認済み。Live は SDDM、オフライン GUI は Plasma Login Manager、
@@ -27,14 +27,14 @@ M2 以降の各節は**実走行の記録**(実走行で判明した修正を含
 - **インストーラ** — Live ISO の GUI はオフライン(Live コピー)と
   オンライン(stable stage3 + ソフトウェア選択/ソースビルド、WiFi 設定)の
   2 モード。オンラインの最小構成は linux/grub/doas
-- **レシピ** — stable 452(core 78 + main 113 + desktop 261)/
-  testing・unstable 462(core 78 + main 115 + desktop 269)、合計 1376。
-  現在のレシピツリーの zpkg は **0.6.2**(stage3 r22 同梱は 0.3.4-r4)。
+- **レシピ** — stable 454(core 78 + main 114 + desktop 262)/
+  testing・unstable 464(core 78 + main 116 + desktop 270)、合計 1382。
+  現在のレシピツリーの zpkg は **0.6.7**(stage3 r23 同梱も 0.6.7)。
   `bump` は全レシピの自動推論に対応し、更新候補を PR にできる
-- **base.list 39 トップレベル = 依存込み 75 パッケージ**(linux / grub を含む)。
-  stage3 はカーネルとブートローダーを除いた 64 パッケージ / 約 1066 MiB
-- 起動: BIOS/MBR または UEFI/GPT → GRUB 2.14 → kernel 6.18.65(stable)+
-  initramfs(busybox) → OpenRC 0.64.1 → eudev 3.3.0 → serial/VGA ログイン
+- **base.list 39 トップレベル = 依存込み 78 パッケージ**(linux / grub を含む)。
+  stage3 はカーネルとブートローダーを除いた 70 パッケージ / 約 1092 MiB
+- 起動: BIOS/MBR または UEFI/GPT → GRUB 2.14 → kernel 6.18.66(stable)+
+  initramfs(busybox) → OpenRC 0.64.1 → eudev 3.3.1 → serial/VGA ログイン
 - カーネル: x86_64_defconfig + `x86_64-generic.config`(起動系は組み込み、
   GPU/WiFi/追加 NIC はモジュール)。root は initramfs が `root=UUID=` で解決
 - ネットワーク: **ベースには含まない**(opt-in)。`zpkg install dhcpcd openssh` の後
@@ -98,7 +98,7 @@ M2 以降の各節は**実走行の記録**(実走行で判明した修正を含
 | M29 | grub の bios/uefi USE フラグ + efibootmgr 条件付き依存 | 完了(2026-11-18 実走行) | - |
 | M30 | CLI ツール 26 個追加(ネットワーク/ビルド/圧縮/監視) | 完了(2026-11-18 実走行) | - |
 | M31 | 実用システムツール 20 個追加(tzdata/GnuPG/cron/logrotate/nftables/…) | 完了(2026-11-18 実走行) | - |
-| M32 | mdev → eudev 3.3.0 + udev サービス(initscripts r14) | 完了(2026-11-18 BIOS 起動) | - |
+| M32 | mdev → eudev 3.3.1 + udev サービス(initscripts r14) | 完了(2026-11-18 BIOS 起動) | - |
 | M33 | base に inetutils/procps(hostname/ifconfig/sysctl) | 完了(2026-11-18 BIOS 起動) | - |
 | M34 | NetworkManager 1.58.1 + nmtui を main に追加 | 完了(2026-11-19 実走行) | - |
 | M35 | zpkg sync(レシピツリーの同期) | 完了(2026-11-19 実走行) | - |
@@ -631,9 +631,9 @@ M32 の stage3 起動試験で、OpenRC の hostname / loopback / sysctl サー�
 
 ## M32: mdev → eudev(2026-11-18 完走)
 
-GUI や周辺機器の自動認識に備えて、busybox mdev から **eudev 3.3.0** に移行した。
+GUI や周辺機器の自動認識に備えて、busybox mdev から **eudev 3.3.1** に移行した。
 
-- [x] **`core/eudev 3.3.0`** — systemd-udev 系のスタンドアロン版。`--with-net-ifnames-default=no` で
+- [x] **`core/eudev 3.3.1`** — systemd-udev 系のスタンドアロン版。`--with-net-ifnames-default=no` で
   カーネルが付けた `eth0` / `wlan0` を維持(ドキュメント・dhcpcd と整合)。SELinux / SMACK /
   TPM2 / man ページは無効、blkid と libkmod を有効化。`hwdb.bin` はビルド時に生成
 - [x] **`core/gperf 3.3`** — eudev のキーワード/hwdb 生成に必要(makedepends)

@@ -102,8 +102,11 @@ Windows では Rufus(DD モード)、balenaEtcher、Ventoy などで書き込み
 
 - UEFI: Secure Boot を無効にし、USB を起動順の先頭にする
 - BIOS: USB から起動する
-- GRUB メニューの「ZIGNOS Live」を選ぶ
+- GRUB メニューで「日本語」または「English」を選ぶ
 - Live デスクトップが自動ログインで起動する
+
+GRUB で選んだ言語は Live セッションと GUI / TUI インストーラに引き継がれます。
+英語を選ぶと、インストーラの UI と既定の locale / timezone / keymap も英語向けになります。
 
 ### GUI インストーラを起動する
 
@@ -446,8 +449,8 @@ mount <DISK>1 /mnt/zignos
 
 stage3 は「カーネルと GRUB を除いた最小ベース」です。現行マニフェストは
 **{{release}} / stage3 {{stage3.revision}}({{stage3.package_count}} パッケージ /
-約 {{stage3.size_mib}} MiB)** です。r22 は Linux headers 6.18.65、
-OpenSSL 4.0.3、zpkg 0.3.4-r4、locales(en_US.UTF-8 / ja_JP.UTF-8)、
+約 {{stage3.size_mib}} MiB)** です。r23 は Linux headers 6.18.66、
+OpenSSL 4.1.1、zpkg 0.6.7、locales(en_US.UTF-8 / ja_JP.UTF-8)、
 Go 1.27.4 を含みます。配布物は[ダウンロードページ](/download/)と
 GitHub Releases から取得できます。
 
@@ -455,22 +458,22 @@ GitHub Releases から取得できます。
 
 ```sh
 # ビルドホストの作業ツリー内
-sudo OUT=/var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz ./make-stage3.sh
-sha256sum /var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz \
-  > /var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz.sha256
+sudo OUT=/var/tmp/zignos-stage3-20261206-r23-x86_64.tar.xz ./make-stage3.sh
+sha256sum /var/tmp/zignos-stage3-20261206-r23-x86_64.tar.xz \
+  > /var/tmp/zignos-stage3-20261206-r23-x86_64.tar.xz.sha256
 ```
 
 生成物を USB / SSH で実機へ運び、**展開前にチェックサムを検証**します。
 
 ```sh
-sha256sum --check zignos-stage3-20261129-r22-x86_64.tar.xz.sha256
+sha256sum --check zignos-stage3-20261206-r23-x86_64.tar.xz.sha256
 ```
 
-> **現行マニフェスト(r22)**: {{build_date}} 時点で **{{stage3.package_count}} パッケージ /
+> **現行マニフェスト(r23)**: {{build_date}} 時点で **{{stage3.package_count}} パッケージ /
 > 約 {{stage3.size_mib}} MiB**。ファイル名は `{{stage3.filename}}`、SHA-256 は
 > `{{stage3.sha256}}` です。
 >
-> r22 は Linux headers 6.18.65、OpenSSL 4.0.3、zpkg 0.3.4-r4、locales、
+> r23 は Linux headers 6.18.66、OpenSSL 4.1.1、zpkg 0.6.7、locales、
 > Go 1.27.4 を同梱します。起動後に `zpkg sync && zpkg upgrade` で
 > チャンネルを追加・更新できます。
 >
@@ -651,7 +654,7 @@ zpkg install linux
 ```
 
 - `x86_64-generic.config` でビルドされ、`/boot/vmlinuz`、`/boot/initramfs.img`、
-  `/usr/lib/modules/6.18.65` が入ります
+  `/usr/lib/modules/6.18.66` が入ります
 - 初回はソースをダウンロードしてビルドするため **数分〜十数分**かかります
 - 設定を変える場合は
   `/usr/share/zignos/recipes/stable/core/linux/x86_64-generic.config` を編集し、
@@ -712,7 +715,7 @@ mountpoint /boot/efi || mount <DISK>p1 /boot/efi
 /usr/sbin/grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-> `grub-mkconfig` が `Found linux image: /boot/vmlinuz-6.18.65` を表示することを
+> `grub-mkconfig` が `Found linux image: /boot/vmlinuz-6.18.66` を表示することを
 > 確認してください。出ない場合は「GRUB のメニューに ZIGNOS が出ない」を参照。
 
 `grub-install` は efibootmgr が使える環境なら **NVRAM エントリまで自動で作ります**。
@@ -1018,7 +1021,7 @@ Mesa の binpkg キーにも選択した値が含まれます。
 ## 11. 初回起動後
 
 ```sh
-uname -r                 # 6.18.65
+uname -r                 # 6.18.66
 rc-status                # udev / console / console-vga が started
 ip addr                  # 有線 DHCP を入れた場合
 ```
@@ -1230,7 +1233,7 @@ zpkg sync --git --from https://github.com/studio-nosa-tech/zignos-recipes
 
 # 新しい stage3 tarball / レシピ tarball / ディレクトリ / URL も可
 zpkg sync --from zignos-stage3-<new>.tar.xz
-zpkg sync --from zignos-recipes-20261129-r22.tar.xz
+zpkg sync --from zignos-recipes-20261205-r23.tar.xz
 zpkg sync --from ./zignos-recipes
 zpkg sync --from https://example.invalid/zignos-recipes.tar.xz
 
@@ -1250,7 +1253,7 @@ zpkg search networkmanager
 含みます。git を使わない場合はこの tarball を sync してから切り替えます。
 
 ```sh
-zpkg sync --from zignos-recipes-20261129-r22.tar.xz --allow-unsigned
+zpkg sync --from zignos-recipes-20261205-r23.tar.xz --allow-unsigned
 zpkg channel testing      # /etc/zpkg/make.conf の CHANNEL= を更新
 zpkg upgrade -p           # 変更一覧を確認
 zpkg upgrade              # 実行(確認プロンプトあり)
@@ -1263,14 +1266,14 @@ zpkg upgrade              # 実行(確認プロンプトあり)
 `--allow-unsigned` を付けてください(公式署名鍵の運用開始後は不要です)。
 
 ```sh
-zpkg sync --from zignos-recipes-20261129-r22.tar.xz --allow-unsigned
+zpkg sync --from zignos-recipes-20261205-r23.tar.xz --allow-unsigned
 ```
 
 署名済みツリーを検証する場合は、先に公開鍵を登録します。
 
 ```sh
 zpkg key import zignos-signing.pub
-zpkg sync --from zignos-recipes-20261129-r22.tar.xz
+zpkg sync --from zignos-recipes-20261205-r23.tar.xz
 ```
 
 詳細は [パッケージ署名と検証](/docs/signing/) を参照してください。
@@ -1291,7 +1294,7 @@ zpkg sync --from zignos-recipes-20261129-r22.tar.xz
 ### `certs/extract-cert.c: openssl/bio.h: No such file or directory`
 
 古い stage3 では linux のビルド依存に openssl が含まれていませんでした。
-カーネル 6.18.65 は `certs/extract-cert` のビルドに OpenSSL のヘッダーを要求します。
+カーネル 6.18.66 は `certs/extract-cert` のビルドに OpenSSL のヘッダーを要求します。
 
 ```sh
 zpkg install openssl
@@ -1324,7 +1327,7 @@ grub-mkconfig -o /boot/grub/grub.cfg
 grep -E 'menuentry|linux /boot|initrd /boot' /boot/grub/grub.cfg
 ```
 
-`menuentry "ZIGNOS ..."` と `/boot/vmlinuz-6.18.65`、`/boot/initramfs-6.18.65.img`
+`menuentry "ZIGNOS ..."` と `/boot/vmlinuz-6.18.66`、`/boot/initramfs-6.18.66.img`
 が出ていれば、再起動後に GRUB から ZIGNOS を選べます。
 
 ## 既知の制約

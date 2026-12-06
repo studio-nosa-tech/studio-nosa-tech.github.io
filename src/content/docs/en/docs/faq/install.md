@@ -44,7 +44,7 @@ the stage3 download and SHA-256 verification pass.
 ## Where do I get the stage3 tarball?
 
 It is available from [Download](/en/download/) (GitHub Releases). The current
-stage3 is **r22 / 64 packages / about 1066 MiB**. Developers can also generate
+stage3 is **r23 / 70 packages / about 1092 MiB**. Developers can also generate
 it with `zignos-build/make-stage3.sh`. The file name, size and SHA-256 are
 recorded in [Current release](/en/releases/current/) and `/releases.json`.
 

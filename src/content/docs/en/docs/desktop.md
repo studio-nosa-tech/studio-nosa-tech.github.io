@@ -13,13 +13,13 @@ self-update. A later release bundled **KDE Plasma 6 and the GUI installer**
 Plasma Login Manager, and online stable uses SDDM.
 `desktop/` has 261 recipes on stable and 269 on testing / unstable;
 `kde-applications` has 11 apps. Stable uses Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 /
-Gear 25.04.3, Testing uses Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3,
+Gear 25.04.3, Testing uses Qt 6.11.3 / KF6 6.32 / Plasma 6.8.4 / Gear 26.08.3,
 and Unstable uses Linux 7.4-rc3 and Gear 26.11.80 beta. **stage3 remains a
 minimal CLI base**; the desktop comes from the Live ISO or `desktop/`.
 
 ![The ZIGNOS KDE Plasma 6 (Wayland) desktop, with fastfetch in Konsole and Quick Settings open](../../docs/images/plasma6-desktop.png)
 
-*The Testing channel at the time of the screenshot (Linux 7.3.5 / Plasma 6.8.3) running on Intel HD Graphics 520.*
+*The Testing channel at the time of the screenshot (Linux 7.3.5 / Plasma 6.8.4) running on Intel HD Graphics 520.*
 
 ## Goals
 
@@ -37,7 +37,7 @@ Unstable = more adventurous**. Changes are always validated in the order
 
 | Component | Stable (LTS/stable) | Testing (latest stable) | Unstable (adventurous) |
 |---|---|---|---|
-| Linux kernel | 6.18.65 LTS | 7.3.6 latest stable | 7.4-rc3 mainline |
+| Linux kernel | 6.18.66 LTS | 7.3.7 latest stable | 7.4-rc3 mainline |
 | KDE Plasma | 6.4.6 (Qt 6.8 LTS compatible) | 6.8.3 | 6.8.3 (waiting for 6.9) |
 | Qt | 6.8.5 LTS | 6.11.3 | 6.11.3 (6.12 alongside Plasma 6.9) |
 | KDE Frameworks | 6.18 | 6.32 | 6.32 (6.33 alongside Plasma 6.9) |
@@ -167,14 +167,14 @@ and boots verified in the build VM chroot and on a BIOS/MBR validation image (QE
 
 ### Branched in M47
 
-- **Stable**: Linux 6.18.65 LTS / Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 /
+- **Stable**: Linux 6.18.66 LTS / Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 /
   Gear 25.04.3 / Mesa 26.2.7. Keeps the existing stable series
-- **Testing**: Linux 7.3.6 / Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 /
+- **Testing**: Linux 7.3.7 / Qt 6.11.3 / KF6 6.32 / Plasma 6.8.4 /
   Gear 26.08.3 / Mesa 26.3.1. Verified in QEMU through the panel, wallpaper,
   KRunner, Dolphin, Kate and UDisks2 (vda / sr0), with 0 unresolved sonames
 - **Unstable**: Linux 7.4-rc3 / Gear 26.11.80 beta. Qt 6.12, KF6 6.33 and
   Plasma 6.9 will move together with Plasma 6.9, so for now it uses the same
-  Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Mesa 26.3.1 as Testing
+  Qt 6.11.3 / KF6 6.32 / Plasma 6.8.4 / Mesa 26.3.1 as Testing
 - **New dependencies**: Union (libplasma style engine), libkexiv2 (wallpaper
   EXIF), libssh (Konsole), qtkeychain (plasma-nm), kholidays / knighttime,
   vulkan-headers / vulkan-loader (KWin), QCoro 0.13

@@ -1,10 +1,10 @@
 ---
 title: Limitations
-description: Known limitations of ZIGNOS as of 2026.11.29, covering distribution, Secure Boot, encryption, real GPUs, signing and the Live installer.
+description: Known limitations of ZIGNOS as of 2026.12.06, covering distribution, Secure Boot, encryption, real GPUs, signing and the Live installer.
 ---
 
-ZIGNOS published **stage3 r22** and **Live 2026.11.29 (Alpha)** on 2026.11.29.
-The following are the known limitations as of 2026-12-02.
+ZIGNOS published **stage3 r23** on 2026.12.06.
+The following are the known limitations as of 2026-12-06.
 
 ## Distribution
 
@@ -65,7 +65,7 @@ The following are the known limitations as of 2026-12-02.
   channel
 - Orphan detection works per slot and is limited to packages that were part of
   a previous dependency closure
-- stage3 r22 bundles zpkg 0.3.4-r4. The current recipe tree has zpkg 0.6.2;
+- stage3 r23 bundles zpkg 0.6.7. The current recipe tree has zpkg 0.6.7;
   update it with `zpkg sync` and `zpkg upgrade`
 
 See the [roadmap](/en/docs/roadmap/) and [news](/en/news/) for the latest

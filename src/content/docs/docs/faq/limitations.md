@@ -1,10 +1,9 @@
 ---
 title: 制限・未実装
-description: ZIGNOS 2026.11.29 時点の既知の制限。配布、Secure Boot、暗号化、実機 GPU、署名、Live インストーラの現状。
+description: ZIGNOS 2026.12.06 時点の既知の制限。配布、Secure Boot、暗号化、実機 GPU、署名、Live インストーラの現状。
 ---
 
-ZIGNOS は 2026.11.29 に **stage3 r22** と **Live 2026.11.29 (Alpha)** を
-公開しました。以下は 2026-12-02 時点の既知の制限です。
+ZIGNOS は 2026.12.06 に **stage3 r23** を公開しました。以下は 2026-12-06 時点の既知の制限です。
 
 ## 配布
 
@@ -63,7 +62,7 @@ ZIGNOS は 2026.11.29 に **stage3 r22** と **Live 2026.11.29 (Alpha)** を
 - `zpkg sync` はツリー全体を置き換えます。1チャンネルだけを更新する
   コマンドはありません
 - 孤立パッケージの検出は slot 単位で、以前の依存 closure に含まれるものに限ります
-- stage3 r22 の同梱 zpkg は 0.3.4-r4 です。現在のレシピツリーの zpkg は
-  0.6.2 なので、`zpkg sync` と `zpkg upgrade` で更新してください
+- stage3 r23 の同梱 zpkg は 0.6.7 です。現在のレシピツリーの zpkg も
+  0.6.7 なので、`zpkg sync` と `zpkg upgrade` で更新してください
 
 最新の状況は [ロードマップ](/docs/roadmap/) と [ニュース](/news/) を参照してください。

@@ -47,9 +47,9 @@ ZIGNOS のチャンネルは、ベースのカーネルと KDE デスクトッ�
 
 | チャンネル | Linux | KDE | 性格 |
 |---|---|---|---|
-| `stable` | **6.18.65 LTS** | Qt 6.8.5 LTS / KF6 6.18 / Plasma 6.4.6 / Gear 25.04.3 / Mesa 26.2.7 | 安定・長期サポート |
-| `testing` | **7.3.6 最新安定** | Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3 / Mesa 26.3.1 | 最新安定版 |
-| `unstable` | **7.4-rc3 mainline** | Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.11.80 beta / Mesa 26.3.1 | 挑戦的 |
+| `stable` | **6.18.66 LTS** | Qt 6.8.5 LTS / KF6 6.18 / Plasma 6.4.6 / Gear 25.04.3 / Mesa 26.2.7 | 安定・長期サポート |
+| `testing` | **7.3.7 最新安定** | Qt 6.11.3 / KF6 6.32 / Plasma 6.8.4 / Gear 26.08.3 / Mesa 26.3.1 | 最新安定版 |
+| `unstable` | **7.4-rc3 mainline** | Qt 6.11.3 / KF6 6.32 / Plasma 6.8.4 / Gear 26.11.80 beta / Mesa 26.3.1 | 挑戦的 |
 
 - **Stable** は Linux と Qt の LTS を固定し、Plasma / Gear も検証済みの安定系列に留めます
 - **Testing** は Linux / KDE の最新安定版(またはそれに準ずるもの)を採用します
@@ -64,7 +64,7 @@ ZIGNOS のチャンネルは、ベースのカーネルと KDE デスクトッ�
 
 > Unstable の Qt 6.12 / KF6 6.33 / Plasma 6.9 は Plasma 6.9 の公開後に
 > まとめて移行するため、現時点では Testing と同じ Qt 6.11.3 / KF6 6.32 /
-> Plasma 6.8.3 を使います。Mesa main snapshot も、QEMU の softpipe で
+> Plasma 6.8.4 を使います。Mesa main snapshot も、QEMU の softpipe で
 > KWin が `sp_find_cached_tile` で落ちたため 26.3.1 に据え置いています
 > (実 GPU での再検証待ち)。
 

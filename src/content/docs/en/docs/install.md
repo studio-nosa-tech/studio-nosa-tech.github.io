@@ -102,8 +102,12 @@ This ISO boots from USB on both BIOS and UEFI.
 
 - UEFI: disable Secure Boot and put the USB drive first in the boot order
 - BIOS: boot from the USB drive
-- Choose "ZIGNOS Live" in the GRUB menu
+- Choose "日本語" (Japanese) or "English" in the GRUB menu
 - The Live desktop starts with automatic login
+
+The language chosen in GRUB is carried into the Live session and the GUI /
+TUI installers. Choosing English also sets English-oriented defaults for the
+installer UI, locale, timezone and keymap.
 
 ### Start the GUI installer
 
@@ -450,8 +454,8 @@ mount <DISK>1 /mnt/zignos
 
 stage3 is a minimal base without the kernel and GRUB. The current manifest is
 **{{release}} / stage3 {{stage3.revision}} ({{stage3.package_count}} packages /
-about {{stage3.size_mib}} MiB)**. r22 includes Linux headers 6.18.65,
-OpenSSL 4.0.3, zpkg 0.3.4-r4, locales (en_US.UTF-8 / ja_JP.UTF-8) and
+about {{stage3.size_mib}} MiB)**. r23 includes Linux headers 6.18.66,
+OpenSSL 4.1.1, zpkg 0.6.7, locales (en_US.UTF-8 / ja_JP.UTF-8) and
 Go 1.27.4. The release is available from the [download page](/en/download/)
 and GitHub Releases.
 
@@ -459,23 +463,23 @@ For developers, it is generated in a build VM.
 
 ```sh
 # In the working tree on the build host
-sudo OUT=/var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz ./make-stage3.sh
-sha256sum /var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz \
-  > /var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz.sha256
+sudo OUT=/var/tmp/zignos-stage3-20261206-r23-x86_64.tar.xz ./make-stage3.sh
+sha256sum /var/tmp/zignos-stage3-20261206-r23-x86_64.tar.xz \
+  > /var/tmp/zignos-stage3-20261206-r23-x86_64.tar.xz.sha256
 ```
 
 Carry the result to the target machine over USB or SSH and **verify the
 checksum before unpacking**.
 
 ```sh
-sha256sum --check zignos-stage3-20261129-r22-x86_64.tar.xz.sha256
+sha256sum --check zignos-stage3-20261206-r23-x86_64.tar.xz.sha256
 ```
 
-> **Current manifest (r22)**: as of {{build_date}}, **{{stage3.package_count}}
+> **Current manifest (r23)**: as of {{build_date}}, **{{stage3.package_count}}
 > packages / about {{stage3.size_mib}} MiB**. The file name is
 > `{{stage3.filename}}` and the SHA-256 is `{{stage3.sha256}}`.
 >
-> r22 bundles Linux headers 6.18.65, OpenSSL 4.0.3, zpkg 0.3.4-r4, locales and
+> r23 bundles Linux headers 6.18.66, OpenSSL 4.1.1, zpkg 0.6.7, locales and
 > Go 1.27.4. After booting, add and update channels with
 > `zpkg sync && zpkg upgrade`.
 >
@@ -659,7 +663,7 @@ zpkg install linux
 ```
 
 - It is built with `x86_64-generic.config` and installs `/boot/vmlinuz`,
-  `/boot/initramfs.img` and `/usr/lib/modules/6.18.65`
+  `/boot/initramfs.img` and `/usr/lib/modules/6.18.66`
 - The first run downloads the source and builds it, which takes **from a few
   minutes to a dozen or so minutes**
 - To change the configuration, edit
@@ -723,7 +727,7 @@ mountpoint /boot/efi || mount <DISK>p1 /boot/efi
 ```
 
 > Confirm that `grub-mkconfig` prints
-> `Found linux image: /boot/vmlinuz-6.18.65`. If it does not, see
+> `Found linux image: /boot/vmlinuz-6.18.66`. If it does not, see
 > "ZIGNOS does not appear in the GRUB menu".
 
 If efibootmgr is usable, `grub-install` **creates the NVRAM entry
@@ -1036,7 +1040,7 @@ selected value is also part of Mesa's binpkg key.
 ## 11. After the first boot
 
 ```sh
-uname -r                 # 6.18.65
+uname -r                 # 6.18.66
 rc-status                # udev / console / console-vga are started
 ip addr                  # If wired DHCP was installed
 ```
@@ -1255,7 +1259,7 @@ zpkg sync --git --from https://github.com/studio-nosa-tech/zignos-recipes
 
 # A new stage3 tarball, recipe tarball, directory or URL also works
 zpkg sync --from zignos-stage3-<new>.tar.xz
-zpkg sync --from zignos-recipes-20261129-r22.tar.xz
+zpkg sync --from zignos-recipes-20261205-r23.tar.xz
 zpkg sync --from ./zignos-recipes
 zpkg sync --from https://example.invalid/zignos-recipes.tar.xz
 
@@ -1275,7 +1279,7 @@ The distributed recipe tarball contains **all three channels: stable / testing
 / unstable**. If you do not use git, sync this tarball and then switch.
 
 ```sh
-zpkg sync --from zignos-recipes-20261129-r22.tar.xz --allow-unsigned
+zpkg sync --from zignos-recipes-20261205-r23.tar.xz --allow-unsigned
 zpkg channel testing      # Updates CHANNEL= in /etc/zpkg/make.conf
 zpkg upgrade -p           # Review the change list
 zpkg upgrade              # Run (with a confirmation prompt)
@@ -1289,14 +1293,14 @@ release** add `--allow-unsigned` explicitly (this becomes unnecessary once the
 official signing key is in use).
 
 ```sh
-zpkg sync --from zignos-recipes-20261129-r22.tar.xz --allow-unsigned
+zpkg sync --from zignos-recipes-20261205-r23.tar.xz --allow-unsigned
 ```
 
 To verify a signed tree, import the public key first.
 
 ```sh
 zpkg key import zignos-signing.pub
-zpkg sync --from zignos-recipes-20261129-r22.tar.xz
+zpkg sync --from zignos-recipes-20261205-r23.tar.xz
 ```
 
 See [Package signing and verification](/en/docs/signing/) for details.
@@ -1318,7 +1322,7 @@ instead.
 ### `certs/extract-cert.c: openssl/bio.h: No such file or directory`
 
 Older stage3 did not include openssl in linux's build dependencies. Kernel
-6.18.65 requires OpenSSL headers to build `certs/extract-cert`.
+6.18.66 requires OpenSSL headers to build `certs/extract-cert`.
 
 ```sh
 zpkg install openssl
@@ -1352,8 +1356,8 @@ Check the generated result.
 grep -E 'menuentry|linux /boot|initrd /boot' /boot/grub/grub.cfg
 ```
 
-If `menuentry "ZIGNOS ..."`, `/boot/vmlinuz-6.18.65` and
-`/boot/initramfs-6.18.65.img` appear, you can select ZIGNOS from GRUB after
+If `menuentry "ZIGNOS ..."`, `/boot/vmlinuz-6.18.66` and
+`/boot/initramfs-6.18.66.img` appear, you can select ZIGNOS from GRUB after
 rebooting.
 
 ## Known limitations

@@ -45,7 +45,7 @@ SHA-256 検証が終わるまでディスクは消去されません。
 ## stage3 tarball はどこから入手しますか?
 
 [ダウンロードページ](/download/)(GitHub Releases)から取得できます。
-現在の stage3 は **r22 / 64 パッケージ / 約 1066 MiB** です。
+現在の stage3 は **r23 / 70 パッケージ / 約 1092 MiB** です。
 開発者は `zignos-build/make-stage3.sh` でも生成できます。ファイル名・サイズ・
 SHA-256 は[現在のリリース](/releases/current/)と `/releases.json` に記録されます。
 

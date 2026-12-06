@@ -13,16 +13,16 @@ state, see "Status" at /en/about/.
 > later milestones (the current values are in "Current
 > system" below).
 
-## Current system (2026-12-02)
+## Current system (2026-12-06)
 
-- **Distribution** — On 2026.11.29 we published **stage3 r22** (64 packages /
-  about 1066 MiB / zpkg 0.3.4-r4) and **Live 2026.11.29 (Alpha)**. Live is a
-  USB-hybrid ISO with KDE Plasma 6 and a **GUI installer (Qt6/QML)**. Offline
+- **Distribution** — On 2026.12.06 we published **stage3 r23** (70 packages /
+  about 1092 MiB / zpkg 0.6.7) and **Live 2026.12.06**. Live is a
+  USB-hybrid ISO with Japanese/English GRUB selection, KDE Plasma 6 and a **GUI installer (Qt6/QML)**. Offline
   (a copy of Testing + Plasma) and online (stable stage3 + selected source
   builds) installation work. The TUI installer remains as a fallback
-- **Channels** — Stable: Linux 6.18.65 LTS / Qt 6.8.5 LTS / KF6 6.18 /
-  Plasma 6.4.6 / Gear 25.04.3 / Mesa 26.2.7. Testing: Linux 7.3.6 /
-  Qt 6.11.3 / KF6 6.32 / Plasma 6.8.3 / Gear 26.08.3 / Mesa 26.3.1.
+- **Channels** — Stable: Linux 6.18.66 LTS / Qt 6.8.5 LTS / KF6 6.18 /
+  Plasma 6.4.6 / Gear 25.04.3 / Mesa 26.2.7. Testing: Linux 7.3.7 /
+  Qt 6.11.3 / KF6 6.32 / Plasma 6.8.4 / Gear 26.08.3 / Mesa 26.3.1.
   Unstable: Linux 7.4-rc3 / Gear 26.11.80 beta
 - **Desktop** — Live and installed Plasma have been verified in QEMU with
   virtio-gpu / qxl. Live logs in with SDDM; offline GUI installs use Plasma
@@ -31,15 +31,15 @@ state, see "Status" at /en/about/.
 - **Installer** — the Live GUI offers offline (Live copy) and online (stable
   stage3 + software selection/source build, WiFi setup) modes. A minimal
   online install is linux/grub/doas
-- **Recipes** — stable 452 (core 78 + main 113 + desktop 261) / testing and
-  unstable 462 (core 78 + main 115 + desktop 269), 1376 total. The current
-  recipe tree has zpkg **0.6.2** (stage3 r22 bundles 0.3.4-r4). `bump` now infers
+- **Recipes** — stable 454 (core 78 + main 114 + desktop 262) / testing and
+  unstable 464 (core 78 + main 116 + desktop 270), 1382 total. The current
+  recipe tree has zpkg **0.6.7** (stage3 r23 bundles 0.6.7). `bump` now infers
   metadata for every recipe and can open review PRs
-- **base.list 39 top-level = 75 packages with dependencies** (including
-  linux / grub). stage3 is 64 packages / about 1066 MiB after excluding the
+- **base.list 39 top-level = 78 packages with dependencies** (including
+  linux / grub). stage3 is 70 packages / about 1092 MiB after excluding the
   kernel and bootloader
-- Boot: BIOS/MBR or UEFI/GPT → GRUB 2.14 → kernel 6.18.65 (stable) + initramfs
-  (busybox) → OpenRC 0.64.1 → eudev 3.3.0 → serial/VGA login (shadow / PAM)
+- Boot: BIOS/MBR or UEFI/GPT → GRUB 2.14 → kernel 6.18.66 (stable) + initramfs
+  (busybox) → OpenRC 0.64.1 → eudev 3.3.1 → serial/VGA login (shadow / PAM)
 - Kernel: x86_64_defconfig + `x86_64-generic.config` (boot path built in,
   GPU/WiFi/additional NICs as modules). root is resolved by initramfs with
   `root=UUID=`
@@ -106,7 +106,7 @@ state, see "Status" at /en/about/.
 | M29 | grub bios/uefi USE flags + conditional efibootmgr dependency | Done (2026-11-18 live run) | - |
 | M30 | 26 CLI tools added (network/build/compression/monitoring) | Done (2026-11-18 live run) | - |
 | M31 | 20 practical system tools added (tzdata/GnuPG/cron/logrotate/nftables/…) | Done (2026-11-18 live run) | - |
-| M32 | mdev → eudev 3.3.0 + udev service (initscripts r14) | Done (2026-11-18 BIOS boot) | - |
+| M32 | mdev → eudev 3.3.1 + udev service (initscripts r14) | Done (2026-11-18 BIOS boot) | - |
 | M33 | inetutils/procps in base (hostname/ifconfig/sysctl) | Done (2026-11-18 BIOS boot) | - |
 | M34 | NetworkManager 1.58.1 + nmtui added to main | Done (2026-11-19 live run) | - |
 | M35 | zpkg sync (recipe tree synchronization) | Done (2026-11-19 live run) | - |
@@ -666,10 +666,10 @@ failing because `hostname` / `ifconfig` / `sysctl` were missing. Filling the hol
 
 ## M32: mdev → eudev (2026-11-18 completed)
 
-Migrated from busybox mdev to **eudev 3.3.0** in preparation for GUI and automatic
+Migrated from busybox mdev to **eudev 3.3.1** in preparation for GUI and automatic
 peripheral detection.
 
-- [x] **`core/eudev 3.3.0`** — standalone version of systemd-udev. `--with-net-ifnames-default=no`
+- [x] **`core/eudev 3.3.1`** — standalone version of systemd-udev. `--with-net-ifnames-default=no`
   keeps kernel-assigned `eth0` / `wlan0` (consistent with docs and dhcpcd). SELinux / SMACK /
   TPM2 / man pages disabled; blkid and libkmod enabled. `hwdb.bin` is generated at build time
 - [x] **`core/gperf 3.3`** — required for eudev's keyword/hwdb generation (makedepends)

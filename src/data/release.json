@@ -1,18 +1,39 @@
 {
   "schema": 1,
-  "release": "2026.11.29",
+  "release": "2026.12.06",
   "channel": "stable",
   "availability": "available",
-  "generated": "2026-11-29T14:45:38Z",
-  "build_date": "2026-11-29",
+  "generated": "2026-12-05T23:35:42Z",
+  "build_date": "2026-12-05",
   "stage3": {
-    "revision": "r22",
-    "filename": "zignos-stage3-20261129-r22-x86_64.tar.xz",
-    "size": 1117734792,
-    "sha256": "92b598f4d65a34ea89ddd2710a13d827b2a9c00a5dbbabb96320373e417a5166",
-    "size_mib": 1066,
-    "package_count": 64,
+    "revision": "r23",
+    "filename": "zignos-stage3-20261206-r23-x86_64.tar.xz",
+    "size": 1144201760,
+    "sha256": "0c208849c72b15a7323e9a15fd0f6a44b3f6178e9ae06629fc60043371b26eff",
+    "size_mib": 1092,
+    "package_count": 70,
     "packages": [
+      {
+        "name": "attr",
+        "version": "2.6.0",
+        "revision": 0,
+        "slot": "0",
+        "category": "desktop"
+      },
+      {
+        "name": "autoconf",
+        "version": "2.73",
+        "revision": 0,
+        "slot": "0",
+        "category": "core"
+      },
+      {
+        "name": "automake",
+        "version": "1.20",
+        "revision": 0,
+        "slot": "0",
+        "category": "main"
+      },
       {
         "name": "bash",
         "version": "5.3",
@@ -36,8 +57,8 @@
       },
       {
         "name": "busybox",
-        "version": "1.37.0",
-        "revision": 1,
+        "version": "1.38.0",
+        "revision": 0,
         "slot": "0",
         "category": "core"
       },
@@ -57,7 +78,7 @@
       },
       {
         "name": "coreutils",
-        "version": "9.11",
+        "version": "9.12",
         "revision": 0,
         "slot": "0",
         "category": "core"
@@ -92,7 +113,7 @@
       },
       {
         "name": "eudev",
-        "version": "3.3.0",
+        "version": "3.3.1",
         "revision": 1,
         "slot": "0",
         "category": "core"
@@ -120,7 +141,7 @@
       },
       {
         "name": "flex",
-        "version": "2.6.17",
+        "version": "2.7.16",
         "revision": 0,
         "slot": "0",
         "category": "core"
@@ -190,7 +211,7 @@
       },
       {
         "name": "gzip",
-        "version": "1.14",
+        "version": "1.15",
         "revision": 0,
         "slot": "0",
         "category": "core"
@@ -205,7 +226,7 @@
       {
         "name": "initscripts",
         "version": "1.0.0",
-        "revision": 29,
+        "revision": 31,
         "slot": "0",
         "category": "core"
       },
@@ -218,7 +239,7 @@
       },
       {
         "name": "kmod",
-        "version": "34.3",
+        "version": "34.4",
         "revision": 0,
         "slot": "0",
         "category": "core"
@@ -232,10 +253,17 @@
       },
       {
         "name": "libffi",
-        "version": "3.5.2",
+        "version": "3.8.3",
         "revision": 0,
         "slot": "0",
         "category": "core"
+      },
+      {
+        "name": "libtool",
+        "version": "2.6.2",
+        "revision": 2,
+        "slot": "0",
+        "category": "main"
       },
       {
         "name": "libxcrypt",
@@ -246,15 +274,15 @@
       },
       {
         "name": "linux-headers",
-        "version": "6.18.65",
+        "version": "6.18.66",
         "revision": 0,
         "slot": "0",
         "category": "core"
       },
       {
         "name": "linux-pam",
-        "version": "1.7.3",
-        "revision": 5,
+        "version": "1.7.4",
+        "revision": 0,
         "slot": "0",
         "category": "core"
       },
@@ -264,6 +292,13 @@
         "revision": 0,
         "slot": "0",
         "category": "core"
+      },
+      {
+        "name": "lz4",
+        "version": "1.11.1",
+        "revision": 0,
+        "slot": "0",
+        "category": "main"
       },
       {
         "name": "m4",
@@ -281,7 +316,7 @@
       },
       {
         "name": "meson",
-        "version": "1.12.0",
+        "version": "1.12.1",
         "revision": 0,
         "slot": "0",
         "category": "core"
@@ -323,14 +358,14 @@
       },
       {
         "name": "openrc",
-        "version": "0.64.1",
-        "revision": 1,
+        "version": "0.64.4",
+        "revision": 0,
         "slot": "0",
         "category": "core"
       },
       {
         "name": "openssl",
-        "version": "4.0.3",
+        "version": "4.1.1",
         "revision": 0,
         "slot": "0",
         "category": "core"
@@ -344,7 +379,7 @@
       },
       {
         "name": "pcre2",
-        "version": "10.47",
+        "version": "10.49",
         "revision": 0,
         "slot": "0",
         "category": "core"
@@ -413,6 +448,13 @@
         "category": "core"
       },
       {
+        "name": "sqlite",
+        "version": "3.54.1",
+        "revision": 0,
+        "slot": "0",
+        "category": "main"
+      },
+      {
         "name": "tar",
         "version": "1.35",
         "revision": 0,
@@ -435,7 +477,7 @@
       },
       {
         "name": "xz",
-        "version": "5.8.4",
+        "version": "5.8.5",
         "revision": 0,
         "slot": "0",
         "category": "core"
@@ -449,27 +491,27 @@
       },
       {
         "name": "zpkg",
-        "version": "0.3.4",
-        "revision": 4,
+        "version": "0.6.7",
+        "revision": 0,
         "slot": "0",
         "category": "core"
       },
       {
         "name": "zstd",
-        "version": "1.5.7",
-        "revision": 1,
+        "version": "1.6.0",
+        "revision": 0,
         "slot": "0",
         "category": "core"
       }
     ]
   },
   "zpkg": {
-    "version": "0.3.4"
+    "version": "0.6.7"
   },
   "kernel": {
     "package": "linux",
-    "version": "6.18.65",
-    "revision": 2,
+    "version": "6.18.66",
+    "revision": 0,
     "in_stage3": false
   },
   "bootloader": {
@@ -480,29 +522,29 @@
   },
   "base": {
     "top_level": 39,
-    "closure": 75
+    "closure": 78
   },
   "recipes": {
-    "filename": "zignos-recipes-20261129-r22.tar.xz",
-    "size": 999444,
-    "sha256": "2912c9541617ea0fc65432553b8ff16136f6ec99ba05d06d9a84fe8341f8dafa",
-    "per_channel": 452,
-    "total": 1376,
+    "filename": "zignos-recipes-20261205-r23.tar.xz",
+    "size": 53776756,
+    "sha256": "fec2cc66622543fc99d53db93152bb8bb5e6f133efaf04e9be6a5a1871979d97",
+    "per_channel": 454,
+    "total": 1382,
     "channels": {
       "stable": {
         "core": 78,
-        "main": 113,
-        "desktop": 261
+        "main": 114,
+        "desktop": 262
       },
       "testing": {
         "core": 78,
-        "main": 115,
-        "desktop": 269
+        "main": 116,
+        "desktop": 270
       },
       "unstable": {
         "core": 78,
-        "main": 115,
-        "desktop": 269
+        "main": 116,
+        "desktop": 270
       }
     }
   },
@@ -518,36 +560,36 @@
       "dirty": false
     },
     "zpkg": {
-      "commit": "7a585a93cac3df53743c9413f6dc22e01df4ddf2",
+      "commit": "",
       "dirty": false
     },
     "recipes": {
-      "commit": "9174572e2fde4b9d54fd8793863054f2e941c9ed",
+      "commit": "da41c3600aa2fa186aa4d13580328f61b122573f",
       "dirty": false
     },
     "build": {
-      "commit": "1dd99dd117f28a73a01bb2804efec5c7e9db4a9e",
-      "dirty": false
+      "commit": "fa983ba57938f8056592f6254221e4d0e50b04cd",
+      "dirty": true
     }
   },
   "artifacts": [
     {
       "name": "stage3",
-      "filename": "zignos-stage3-20261129-r22-x86_64.tar.xz",
-      "size": 1117734792,
-      "sha256": "92b598f4d65a34ea89ddd2710a13d827b2a9c00a5dbbabb96320373e417a5166"
+      "filename": "zignos-stage3-20261206-r23-x86_64.tar.xz",
+      "size": 1144201760,
+      "sha256": "0c208849c72b15a7323e9a15fd0f6a44b3f6178e9ae06629fc60043371b26eff"
     },
     {
       "name": "recipes",
-      "filename": "zignos-recipes-20261129-r22.tar.xz",
-      "size": 999444,
-      "sha256": "2912c9541617ea0fc65432553b8ff16136f6ec99ba05d06d9a84fe8341f8dafa"
+      "filename": "zignos-recipes-20261205-r23.tar.xz",
+      "size": 53776756,
+      "sha256": "fec2cc66622543fc99d53db93152bb8bb5e6f133efaf04e9be6a5a1871979d97"
     },
     {
       "name": "zpkg",
-      "filename": "zpkg-0.3.4-r4-x86_64",
-      "size": 11719901,
-      "sha256": "059eee9d44c001d38a136c6c192577597db625612017ead45aae04c9694a4b01"
+      "filename": "zpkg-0.6.7-x86_64",
+      "size": 12999811,
+      "sha256": "58c90b69823a1ad0966d045396c2b6a6bcf08a1d3e90520cf43bf37c1b3395ce"
     }
   ]
 }
