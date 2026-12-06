@@ -1,0 +1,87 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import release from '../../data/release.json';
+import live from '../../data/live.json';
+---
+
+<PageLayout
+  title={`ZIGNOS ${release.release} — Live 2026.12.06 (Alpha) と stage3 ${release.stage3.revision}`}
+  description={`ZIGNOS ${release.release} のリリース。日本語 / English を選べる Live 2026.12.06 (Alpha) と stage3 ${release.stage3.revision}。`}
+>
+  <div class="wrap">
+    <section class="page-hero">
+      <span class="eyebrow">RELEASE · 2026.12.06</span>
+      <h1>ZIGNOS 2026.12.06</h1>
+      <p>{release.build_date} / Live 2026.12.06 (Alpha) + stage3 {release.stage3.revision}</p>
+    </section>
+
+    <div class="prose">
+      <div class="notice">
+        <strong>Live ISO を SourceForge で公開しました。</strong>
+        {' '}<a href={live.folder}>2026.12.06 (Alpha) フォルダ</a>から
+        <code>{live.filename}</code> を取得できます。
+        stage3 とレシピツリーは GitHub Releases で公開しています。
+      </div>
+
+      <h2>Live デスクトップ 2026.12.06 (Alpha)</h2>
+      <p>
+        最初の GRUB 画面で<strong>日本語と English を選べる</strong>ように
+        なりました。選んだ言語は <code>zignos.lang</code> としてカーネルに渡り、
+        Live セッションの locale・キーボード・タイムゾーンと、
+        <strong>英語対応した GUI インストーラ</strong>に引き継がれます。
+        TUI インストーラも既定値が言語に追従します。
+      </p>
+      <ul>
+        <li>GRUB メニュー: 日本語 / English(それぞれ verbose 付きの 4 項目)</li>
+        <li>日本語メニューは IPAex Gothic から生成した GRUB フォントで表示</li>
+        <li>GUI インストーラの UI を英語化(<code>en.json</code> 234 キー)</li>
+        <li>KDE Plasma 6.8.4 / Linux 7.3.7 / zignos-wallpapers 2026.12.06.1</li>
+        <li>オンラインインストール(stable stage3 + 選択パッケージのビルド)を同梱</li>
+        <li>WiFi / GPU ファームウェアは <code>firmware.squashfs</code> として同梱</li>
+      </ul>
+      <p>
+        オンラインインストールは今回が初回の実機検証段階です。問題があれば
+        オフラインインストール(Live のコピー)を利用してください。
+      </p>
+      <table>
+        <tbody>
+          <tr><th>ファイル</th><td><code>{live.filename}</code></td></tr>
+          <tr><th>サイズ</th><td>{live.size.toLocaleString('en-US')} バイト(約 4.4 GB)</td></tr>
+          <tr><th>SHA-256</th><td><code class="hash">{live.sha256}</code></td></tr>
+          <tr><th>MD5</th><td><code class="hash">{live.md5}</code></td></tr>
+          <tr><th>SourceForge</th><td><a href={live.folder}>{live.folder}</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2>stage3 {release.stage3.revision}</h2>
+      <p>
+        stage3 は {release.stage3.package_count} パッケージ / 約
+        {release.stage3.size_mib} MiB。<code>/etc/os-release</code> は
+        2026.12.06 / stable で、カーネルと GRUB は含みません。展開後に
+        <code>zpkg install linux grub</code> で導入します。
+      </p>
+      <p>
+        同梱の stable レシピでは <code>xdg-desktop-portal</code> を 1.18.4 に
+        ホールドしています。1.22 は <code>gstreamer-pbutils</code> を必須にするため、
+        gstreamer のレシピを追加するまで更新しません。
+      </p>
+      <table>
+        <tbody>
+          <tr><th>リビジョン</th><td>{release.stage3.revision}</td></tr>
+          <tr><th>パッケージ</th><td>{release.stage3.package_count}</td></tr>
+          <tr><th>zpkg</th><td>{release.zpkg.version}</td></tr>
+          <tr><th>レシピ</th><td>{release.recipes.total}(stable / testing / unstable)</td></tr>
+          <tr><th>SHA-256</th><td><code class="hash">{release.stage3.sha256}</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>ダウンロード</h2>
+      <ul>
+        <li><a href={live.folder}>Live ISO (SourceForge · 2026.12.06 Alpha)</a></li>
+        <li><a href="/download/">stage3 / レシピツリー / zpkg</a></li>
+        <li><a href="/releases/current/">このリリースの詳細</a></li>
+        <li><a href="/docs/install/">インストールガイド</a></li>
+      </ul>
+    </div>
+  </div>
+</PageLayout>

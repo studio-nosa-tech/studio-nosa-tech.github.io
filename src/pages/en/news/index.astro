@@ -37,12 +37,20 @@ const newsSlug = release.release.replace(/\./g, '-');
       </a>
       <a class="post-card" href={`/en/news/${newsSlug}/`}>
         <time datetime={release.build_date}>{release.build_date}</time>
-        <h2>Live 2026.11.29 (Alpha) and stage3 {release.stage3.revision}</h2>
+        <h2>Live 2026.12.06 (Alpha) and stage3 {release.stage3.revision}</h2>
+        <p>
+          The Live 2026.12.06 (Alpha) with Japanese/English GRUB selection and
+          an English-capable GUI installer, plus stage3 {release.stage3.revision}
+          with {release.stage3.package_count} packages /
+          {release.stage3.size_mib} MiB. Online installation is included.
+        </p>
+      </a>
+      <a class="post-card" href="/en/news/2026-11-29/">
+        <time datetime="2026-11-29">2026-11-29</time>
+        <h2>Live 2026.11.29 (Alpha) and stage3 r22</h2>
         <p>
           The Live 2026.11.29 (Alpha) with a Qt 6 / QML GUI installer, plus
-          stage3 {release.stage3.revision} with {release.stage3.package_count}
-          packages / {release.stage3.size_mib} MiB. USB hybrid ISO; online
-          installation is in preparation.
+          stage3 r22 with 64 packages / 1066 MiB. USB hybrid ISO.
         </p>
       </a>
       <a class="post-card" href="/en/news/2026-11-19-alpha/">

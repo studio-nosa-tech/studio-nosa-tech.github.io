@@ -36,11 +36,20 @@ const newsSlug = release.release.replace(/\./g, '-');
       </a>
       <a class="post-card" href={`/news/${newsSlug}/`}>
         <time datetime={release.build_date}>{release.build_date}</time>
-        <h2>Live 2026.11.29 (Alpha) と stage3 {release.stage3.revision}</h2>
+        <h2>Live 2026.12.06 (Alpha) と stage3 {release.stage3.revision}</h2>
+        <p>
+          GRUB で日本語 / English を選べる Live 2026.12.06 (Alpha) と英語対応の
+          GUI インストーラ、{release.stage3.package_count} パッケージ /
+          {release.stage3.size_mib} MiB の stage3 {release.stage3.revision}。
+          オンラインインストールも同梱しました。
+        </p>
+      </a>
+      <a class="post-card" href="/news/2026-11-29/">
+        <time datetime="2026-11-29">2026-11-29</time>
+        <h2>Live 2026.11.29 (Alpha) と stage3 r22</h2>
         <p>
           Qt 6 / QML の GUI インストーラを備えた Live 2026.11.29 (Alpha) と、
-          {release.stage3.package_count} パッケージ / {release.stage3.size_mib} MiB の
-          stage3 {release.stage3.revision}。USB ハイブリッド ISO、オンラインは準備中です。
+          64 パッケージ / 1066 MiB の stage3 r22。USB ハイブリッド ISO。
         </p>
       </a>
       <a class="post-card" href="/news/2026-11-19-alpha/">

@@ -1,0 +1,88 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+import release from '../../../data/release.json';
+import live from '../../../data/live.json';
+---
+
+<PageLayout
+  lang="en"
+  title={`ZIGNOS ${release.release} — Live 2026.12.06 (Alpha) and stage3 ${release.stage3.revision}`}
+  description={`ZIGNOS ${release.release}: the Live 2026.12.06 (Alpha) with Japanese/English boot selection and stage3 ${release.stage3.revision}.`}
+>
+  <div class="wrap">
+    <section class="page-hero">
+      <span class="eyebrow">RELEASE · 2026.12.06</span>
+      <h1>ZIGNOS 2026.12.06</h1>
+      <p>{release.build_date} / Live 2026.12.06 (Alpha) + stage3 {release.stage3.revision}</p>
+    </section>
+
+    <div class="prose">
+      <div class="notice">
+        <strong>The Live ISO is available on SourceForge.</strong>
+        {' '}Get <code>{live.filename}</code> from the
+        {' '}<a href={live.folder}>2026.12.06 (Alpha) folder</a>.
+        stage3 and the recipe tree are published on GitHub Releases.
+      </div>
+
+      <h2>Live desktop 2026.12.06 (Alpha)</h2>
+      <p>
+        The first GRUB screen now lets you <strong>choose Japanese or
+        English</strong>. The choice is passed to the kernel as
+        <code>zignos.lang</code> and carried into the Live session's locale,
+        keymap and timezone, and into the <strong>English-capable GUI
+        installer</strong>. The TUI installer's defaults follow the language too.
+      </p>
+      <ul>
+        <li>GRUB menu: Japanese / English (four entries including verbose)</li>
+        <li>The Japanese menu uses a GRUB font generated from IPAex Gothic</li>
+        <li>GUI installer translated to English (<code>en.json</code>, 234 keys)</li>
+        <li>KDE Plasma 6.8.4 / Linux 7.3.7 / zignos-wallpapers 2026.12.06.1</li>
+        <li>Online installation (stable stage3 + selected source builds) is included</li>
+        <li>WiFi / GPU firmware ships as a separate <code>firmware.squashfs</code></li>
+      </ul>
+      <p>
+        Online installation is in its first round of real-hardware
+        verification. If anything fails, use the offline (Live copy) install.
+      </p>
+      <table>
+        <tbody>
+          <tr><th>File</th><td><code>{live.filename}</code></td></tr>
+          <tr><th>Size</th><td>{live.size.toLocaleString('en-US')} bytes (about 4.4 GB)</td></tr>
+          <tr><th>SHA-256</th><td><code class="hash">{live.sha256}</code></td></tr>
+          <tr><th>MD5</th><td><code class="hash">{live.md5}</code></td></tr>
+          <tr><th>SourceForge</th><td><a href={live.folder}>{live.folder}</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2>stage3 {release.stage3.revision}</h2>
+      <p>
+        stage3 is {release.stage3.package_count} packages / about
+        {release.stage3.size_mib} MiB. <code>/etc/os-release</code> says
+        2026.12.06 / stable, and the kernel and GRUB are not included; install
+        them with <code>zpkg install linux grub</code> after unpacking.
+      </p>
+      <p>
+        The bundled stable recipes hold <code>xdg-desktop-portal</code> at
+        1.18.4. Version 1.22 requires <code>gstreamer-pbutils</code>, so it stays
+        on hold until a gstreamer recipe exists.
+      </p>
+      <table>
+        <tbody>
+          <tr><th>Revision</th><td>{release.stage3.revision}</td></tr>
+          <tr><th>Packages</th><td>{release.stage3.package_count}</td></tr>
+          <tr><th>zpkg</th><td>{release.zpkg.version}</td></tr>
+          <tr><th>Recipes</th><td>{release.recipes.total} (stable / testing / unstable)</td></tr>
+          <tr><th>SHA-256</th><td><code class="hash">{release.stage3.sha256}</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Download</h2>
+      <ul>
+        <li><a href={live.folder}>Live ISO (SourceForge · 2026.12.06 Alpha)</a></li>
+        <li><a href="/en/download/">stage3 / recipe tree / zpkg</a></li>
+        <li><a href="/en/releases/current/">Details for this release</a></li>
+        <li><a href="/en/docs/install/">Installation guide</a></li>
+      </ul>
+    </div>
+  </div>
+</PageLayout>
