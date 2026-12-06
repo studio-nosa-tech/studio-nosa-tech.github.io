@@ -5,7 +5,7 @@ description: Install ZIGNOS on real hardware from the official Live ISO GUI inst
 
 There are **two ways** to install ZIGNOS on real hardware.
 
-> **The currently published Live ISO (2026.11.29) is offline-only.** The online installer will be included in the next ISO. To build from stable now, use the stage3 procedure.
+> **The published Live ISO (2026.12.06) supports both offline and online installation.** Choose Japanese or English on the first GRUB screen; the choice carries over to the desktop and the installer. Online installation is in its first round of real-hardware verification.
 
 1. **Official Live ISO** — boot a desktop image and use the **GUI installer
    (Qt6/QML)**.
@@ -71,11 +71,11 @@ software).
 
 ### What you need
 
-- A USB drive of 8 GB or more (16 GB recommended for the online + WiFi
-  firmware build; the ISO is about 5.5 GB)
+- A USB drive of 8 GB or more (the ISO is about 4.4 GB and already
+  contains the WiFi firmware)
 - 8 GiB of memory recommended for online (the stage3 is staged in RAM)
 - The Live ISO from the [download page](/en/download/#live):
-  `zignos-live-desktop-20261129-gui.iso` (about 4.1 GB)
+  `zignos-live-desktop-20261206-gui.iso` (about 4.4 GB)
 - Target disk: SATA / USB / NVMe / eMMC
 - Offline needs no network; online needs wired or WiFi connectivity
 
@@ -84,15 +84,15 @@ software).
 Get the ISO and SHA-256 from the [download page](/en/download/#live).
 
 ```sh
-sha256sum zignos-live-desktop-20261129-gui.iso
-# 0909bc23f900cbd9361514bff2523c4bd7bdc0f06994a20ed906043a091a6882
+sha256sum zignos-live-desktop-20261206-gui.iso
+# 9254725b7b07de9776c5b2b5136f2a6edc1c8c45d1654de70cdc5b489a7bfeba
 ```
 
 ### Write it to USB
 
 ```sh
 # Linux / macOS (find the device with lsblk; e.g. /dev/sdX)
-sudo dd if=zignos-live-desktop-20261129-gui.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=zignos-live-desktop-20261206-gui.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 On Windows use Rufus (DD mode), balenaEtcher or Ventoy.

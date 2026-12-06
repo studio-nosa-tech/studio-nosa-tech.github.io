@@ -8,7 +8,7 @@ ZIGNOS はコンソール主体の最小ベースとして育ってきました�
 
 **2026-12-02 現在** — M47–M51 で Stable / Testing / Unstable の系列、
 SDDM / Plasma Login Manager、Spectacle / kio-extras、zpkg の自己更新を実装しました。
-その後のリリースで **Live ISO 2026.11.29 (Alpha)** に KDE Plasma 6 と
+その後のリリースで **Live ISO 2026.12.06 (Alpha)** に KDE Plasma 6 と
 GUI インストーラ(オフライン / オンライン)を同梱しました。オフラインの
 インストール先は Plasma Login Manager、オンラインの stable は SDDM を使います。
 `desktop/` は stable 261 / testing・unstable 269 レシピ、`kde-applications` は
@@ -301,7 +301,7 @@ QEMU の virtio-gpu と Wayland を使い、DRM/seat を含む実際のセッシ
 - Xwayland の GLX は有効(Mesa の `libGL` / `libGLX_mesa`)。実機 GPU での
   確認は残っています
 - PipeWire の Bluetooth / RTKit 連携は未導入
-- **Live ISO 2026.11.29 (Alpha)** は BIOS / UEFI の USB ハイブリッドで、
+- **Live ISO 2026.12.06 (Alpha)** は BIOS / UEFI の USB ハイブリッドで、
   GUI インストーラと KDE Plasma 6 を含む。stage3 からデスクトップを追加する
   手順も引き続き利用できる
 

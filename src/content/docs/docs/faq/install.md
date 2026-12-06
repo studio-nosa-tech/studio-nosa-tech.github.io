@@ -5,7 +5,7 @@ description: ZIGNOS のインストールでよくある質問。Live ISO の GU
 
 ## ZIGNOS のインストーラ ISO はありますか?
 
-はい。**Live 2026.11.29 (Alpha)** の ISO を
+はい。**Live 2026.12.06 (Alpha)** の ISO を
 [ダウンロードページ](/download/#live)で公開しています。
 KDE Plasma 6 デスクトップと **GUI インストーラ (Qt6/QML)** を含み、
 BIOS / UEFI の USB から起動できます。GUI では次の2つを選べます。

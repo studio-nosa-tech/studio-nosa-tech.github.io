@@ -26,36 +26,36 @@ placed next to the tarball.
 ```json
 {
   "schema": 1,
-  "release": "2026.11.29",
+  "release": "2026.12.06",
   "channel": "stable",
   "availability": "available",
-  "generated": "2026-11-29T14:45:38Z",
-  "build_date": "2026-11-29",
+  "generated": "2026-12-05T23:35:42Z",
+  "build_date": "2026-12-05",
   "stage3": {
-    "revision": "r22",
-    "filename": "zignos-stage3-20261129-r22-x86_64.tar.xz",
-    "size": 1117734792,
-    "size_mib": 1066,
-    "sha256": "92b598f4...",
-    "package_count": 64,
+    "revision": "r23",
+    "filename": "zignos-stage3-20261206-r23-x86_64.tar.xz",
+    "size": 1144201760,
+    "size_mib": 1092,
+    "sha256": "0c208849...",
+    "package_count": 70,
     "packages": [
       {"name": "glibc", "version": "2.44", "revision": 0, "slot": "0", "category": "core"}
     ]
   },
-  "zpkg": {"version": "0.3.4"},
-  "kernel": {"package": "linux", "version": "6.18.65", "revision": 2, "in_stage3": false},
+  "zpkg": {"version": "0.6.7"},
+  "kernel": {"package": "linux", "version": "6.18.66", "revision": 0, "in_stage3": false},
   "bootloader": {"package": "grub", "version": "2.14", "revision": 2, "in_stage3": false},
-  "base": {"top_level": 39, "closure": 75},
+  "base": {"top_level": 39, "closure": 78},
   "recipes": {
-    "filename": "zignos-recipes-20261129-r22.tar.xz",
-    "size": 999444,
-    "sha256": "2912c954...",
-    "per_channel": 452,
-    "total": 1376,
+    "filename": "zignos-recipes-20261205-r23.tar.xz",
+    "size": 53776756,
+    "sha256": "fec2cc66...",
+    "per_channel": 454,
+    "total": 1382,
     "channels": {
-      "stable": {"core": 78, "main": 113, "desktop": 261},
-      "testing": {"core": 78, "main": 115, "desktop": 269},
-      "unstable": {"core": 78, "main": 115, "desktop": 269}
+      "stable": {"core": 78, "main": 114, "desktop": 262},
+      "testing": {"core": 78, "main": 116, "desktop": 270},
+      "unstable": {"core": 78, "main": 116, "desktop": 270}
     }
   },
   "boot": {"bios": "not-tested", "uefi": "not-tested", "hardware": "not-tested", "checked": null},
@@ -66,14 +66,14 @@ placed next to the tarball.
     "build": {"commit": "...", "dirty": false}
   },
   "artifacts": [
-    {"name": "stage3", "filename": "...", "size": 1117734792, "sha256": "..."},
-    {"name": "recipes", "filename": "...", "size": 999444, "sha256": "..."},
-    {"name": "zpkg", "filename": "zpkg-0.3.4-r4-x86_64", "size": 11719901, "sha256": "059eee9d..."}
+    {"name": "stage3", "filename": "...", "size": 1144201760, "sha256": "..."},
+    {"name": "recipes", "filename": "...", "size": 53776756, "sha256": "..."},
+    {"name": "zpkg", "filename": "zpkg-0.6.7-x86_64", "size": 11719901, "sha256": "059eee9d..."}
   ]
 }
 ```
 
-> The values above are an excerpt based on the r22 build (packages / artifacts
+> The values above are an excerpt based on the r23 build (packages / artifacts
 > omitted). The current development tree has zpkg 0.6.2 and 452 stable / 462
 > testing and unstable recipes. The manifest actually distributed is generated
 > per build by `make-stage3.sh` / `release-manifest.py`.
@@ -97,14 +97,14 @@ dependencies and makedepends.
 
 ```sh
 python3 release-manifest.py generate \
-  --release 2026.11.29 --revision r22 --channel stable \
-  --stage3 /var/tmp/zignos-stage3-20261129-r22-x86_64.tar.xz \
+  --release 2026.12.06 --revision r23 --channel stable \
+  --stage3 /var/tmp/zignos-stage3-20261206-r23-x86_64.tar.xz \
   --db-root /var/tmp/stage3-db/var/lib/zpkg \
   --recipes /mnt/sources/zignos-recipes \
-  --base-list base.list --base-closure 75 \
+  --base-list base.list --base-closure 78 \
   --boot-tests /var/tmp/zignos-boot-tests.json \
-  --artifact recipes=/var/tmp/zignos-recipes-20261129-r22.tar.xz \
-  --artifact zpkg=/var/tmp/zpkg-0.3.4-r4-x86_64 \
+  --artifact recipes=/var/tmp/zignos-recipes-20261205-r23.tar.xz \
+  --artifact zpkg=/var/tmp/zpkg-0.6.7-x86_64 \
   --commit zignos=<sha> --commit zpkg=<sha> \
   --commit recipes=<sha> --commit build=<sha> \
   --out /var/tmp/<stage3>.release.json

@@ -9,7 +9,7 @@ ZIGNOS has grown as a console-centric minimal base, but it now provides
 **As of 2026-12-02** — M47–M51 implemented the Stable / Testing / Unstable
 series, SDDM / Plasma Login Manager, Spectacle / kio-extras and zpkg
 self-update. A later release bundled **KDE Plasma 6 and the GUI installer**
-(offline / online) in **Live ISO 2026.11.29 (Alpha)**; offline installs use
+(offline / online) in **Live ISO 2026.12.06 (Alpha)**; offline installs use
 Plasma Login Manager, and online stable uses SDDM.
 `desktop/` has 261 recipes on stable and 269 on testing / unstable;
 `kde-applications` has 11 apps. Stable uses Qt 6.8.5 / KF6 6.18 / Plasma 6.4.6 /
@@ -303,7 +303,7 @@ Validation on real GPUs (Intel / AMD) comes after the foundation is stable in QE
 - Xwayland GLX is enabled (Mesa's `libGL` / `libGLX_mesa`). Confirmation on
   real GPUs remains
 - PipeWire's Bluetooth / RTKit integration is not included
-- **Live ISO 2026.11.29 (Alpha)** is a BIOS / UEFI USB hybrid with the GUI
+- **Live ISO 2026.12.06 (Alpha)** is a BIOS / UEFI USB hybrid with the GUI
   installer and KDE Plasma 6. The stage3 route for adding a desktop remains
   available
 

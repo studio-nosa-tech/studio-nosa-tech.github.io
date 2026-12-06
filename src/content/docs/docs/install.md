@@ -5,7 +5,7 @@ description: 公式 Live ISO の GUI インストーラー（オフライン / �
 
 ZIGNOS の実機インストールには **2 つの方法**があります。
 
-> **配布中の Live ISO (2026.11.29) はオフラインのみです。** オンラインインストーラは次期 ISO に含まれます。今すぐ stable から構築する場合は「stage3」の手順を使ってください。
+> **配布中の Live ISO (2026.12.06) はオフライン / オンラインの両方に対応しています。** GRUB の最初の画面で日本語と English を選べ、選んだ言語はデスクトップとインストーラに引き継がれます。オンラインインストールは実機での初回検証段階です。
 
 1. **公式 Live ISO** — KDE Plasma 6 デスクトップ入りの起動イメージから、
    **GUI インストーラ (Qt6/QML)** でインストールします。
@@ -71,11 +71,11 @@ KDE Plasma をコピー)または **オンライン**(stable stage3 を取得し
 
 ### 用意するもの
 
-- 8 GB 以上の USB メモリ(オンライン + WiFi ファームウェア同梱版は
-  16 GB 推奨。ISO は約 5.5 GB)
+- 8 GB 以上の USB メモリ(ISO は約 4.4 GB。WiFi ファームウェアも同じ ISO に
+  含まれます)
 - オンラインは 8 GiB 以上のメモリを推奨(stage3 を一時的に RAM 上に置く)
 - Live ISO: [ダウンロードページ](/download/#live)の
-  `zignos-live-desktop-20261129-gui.iso`(約 4.1 GB)
+  `zignos-live-desktop-20261206-gui.iso`(約 4.4 GB)
 - インストール先: SATA / USB / NVMe / eMMC 接続のディスク
 - オフラインはネットワーク不要。オンラインは有線または WiFi で接続
 
@@ -84,15 +84,15 @@ KDE Plasma をコピー)または **オンライン**(stable stage3 を取得し
 [ダウンロードページ](/download/#live)から ISO と SHA-256 を取得します。
 
 ```sh
-sha256sum zignos-live-desktop-20261129-gui.iso
-# 0909bc23f900cbd9361514bff2523c4bd7bdc0f06994a20ed906043a091a6882
+sha256sum zignos-live-desktop-20261206-gui.iso
+# 9254725b7b07de9776c5b2b5136f2a6edc1c8c45d1654de70cdc5b489a7bfeba
 ```
 
 ### USB に書き込む
 
 ```sh
 # Linux / macOS(デバイス名は lsblk で確認。例: /dev/sdX)
-sudo dd if=zignos-live-desktop-20261129-gui.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=zignos-live-desktop-20261206-gui.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Windows では Rufus(DD モード)、balenaEtcher、Ventoy などで書き込みます。

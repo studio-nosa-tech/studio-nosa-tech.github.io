@@ -5,7 +5,7 @@ description: Common questions about installing ZIGNOS, covering the Live ISO GUI
 
 ## Is there a ZIGNOS installer ISO?
 
-Yes. The **Live 2026.11.29 (Alpha)** ISO is available from the
+Yes. The **Live 2026.12.06 (Alpha)** ISO is available from the
 [download page](/en/download/#live). It includes the KDE Plasma 6 desktop and a
 **GUI installer (Qt6/QML)**, and boots from USB on both BIOS and UEFI. The GUI
 offers:
