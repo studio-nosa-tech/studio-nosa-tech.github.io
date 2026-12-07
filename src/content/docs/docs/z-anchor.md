@@ -82,10 +82,16 @@ build:
     - "-DCMAKE_BUILD_TYPE=Release"
     - "-DBUILD_SHARED_LIBS=ON"
 
+platforms:
+  build: x86_64-linux    # ビルドを実行するマシン
+  host: x86_64-linux     # 生成物が動作するマシン
+  target: x86_64-linux   # コード生成の対象(ツールチェーンのみ)
+
 dependencies:
-  build: []
-  host: []
-  runtime: []
+  build: []              # ビルドマシン上で実行するツール
+  host: []               # 生成物の動作環境に必要な依存
+  target: []             # コード生成の対象環境(ツールチェーンのみ)
+  runtime: []            # 実行時に必要な依存
 
 outputs:
   - bin
@@ -111,15 +117,44 @@ environment:
 | Dhall | 型付き・設定向き・安全性 | 複雑な処理には不向き |
 | 独自 DSL | ZIGNOS に最適化できる | 開発コストが高い |
 
-## 依存関係の 3 分類
+## プラットフォームと依存関係
 
-| 種類 | 用途 | 例 |
-|---|---|---|
-| Build | ビルド時のみ必要 | CMake、Ninja |
-| Host | ビルド対象環境で実行するツール | コード生成ツール |
-| Runtime | 実行時に必要 | zlib、OpenSSL |
+**プラットフォームの役割**と**依存関係の種類**を分けて扱います。Build / Host /
+Runtime という依存の分類と、Build / Host / Target というプラットフォームの区別を
+混同しないことが重要です。
 
-クロスコンパイルを考慮し、**Build / Host / Target Platform** も区別します。
+### プラットフォームの役割
+
+| 用語 | 意味 |
+|---|---|
+| Build | ビルドを実行するマシン |
+| Host | 生成されたプログラムが動作するマシン |
+| Target | 生成されたプログラムがコードを生成する対象(コンパイラなど) |
+
+AMD64 Linux 上で ARM64 向けの**クロスコンパイラ**をビルドする場合:
+
+- Build: x86_64-linux
+- Host: x86_64-linux
+- Target: aarch64-linux
+
+AMD64 Linux 上で ARM64 向けの**アプリケーション**をクロスコンパイルする場合:
+
+- Build: x86_64-linux
+- Host: aarch64-linux
+- Target: 通常は関係しない
+
+### 依存関係の 4 種類
+
+| 依存タイプ | 説明 |
+|---|---|
+| Build Dependency | ビルドマシン上で実行するツール |
+| Host Dependency | 生成物の動作環境に必要な依存 |
+| Target Dependency | コンパイラなどが生成するコードの対象環境に必要な依存 |
+| Runtime Dependency | 実行時に必要な依存 |
+
+Target Dependency は、コンパイラやツールチェーンなど **Target を持つパッケージでのみ**
+使います。Build / Host / Target は依存関係の種類ではなくプラットフォームの役割なので、
+内部データモデルではプラットフォームを別フィールドとして持ち、各依存を種類でタグ付けします。
 
 ## ストアとハッシュ
 
@@ -132,16 +167,39 @@ environment:
 └── gc-roots/
 ```
 
-ハッシュはソースだけでなく、レシピ・依存・ツールチェーン・ビルドフラグ・
-プラットフォームを含めます。
+ハッシュは 4 つに分けます。
 
-```
-H = Hash(Source, Recipe, Dependencies, Toolchain, BuildFlags, Platform)
-```
+| ID | 対象 |
+|---|---|
+| Source Hash | ソースアーカイブ・パッチ |
+| Recipe Hash | レシピと評価結果 |
+| Derivation ID | すべてのビルド入力の識別 |
+| Output Hash | 実際の成果物の内容 |
 
-厳密には **Derivation ID**(何を使ってビルドするか)と **Output Hash**
-(生成された成果物)を分けて管理し、ストアパスは Output Hash から決めます。
-これで「異なる環境で同じ入力から同じ成果物が得られたか」を検証できます。
+`Derivation ID` は、ソース・レシピ・依存・ツールチェーン(コンパイラ、リンカ、
+libc の**ストアパス**であり、バージョン文字列ではない)・ビルドフラグ・
+プラットフォーム・環境変数・評価器のバージョンを入力にします。同じ GCC 15 でも
+ビルド構成が違えば出力が変わるため、ツールチェーンの Output Hash を含めます。
+
+**出力に影響しうるものはすべて入力に含め、影響してはいけないものは固定する**のが
+境界の規則です。並列ビルド数、壁時計時刻、ホスト名、ロケール、TZ、umask、
+ファイルシステムの挙動は固定します。`-march=native` は禁止し、CPU 機能が必要なら
+明示的な入力にします。
+
+### 循環参照と登録
+
+Output Hash からストアパスを決める場合、出力に自分の最終ストアパスが埋め込まれると
+循環します(Output Hash → ストアパス → ビルド → 成果物 → Output Hash)。
+
+そのため、ビルドは最終ストアパスではなく**一時的な作業領域**
+(`/zignos/build/<derivation-id>/`)で行います。出力を正規化(ビルドパスの除去、
+`SOURCE_DATE_EPOCH` の固定、決定的なメタデータ)し、Output Hash を計算してから
+ストアへ登録します。自分自身のパスを埋め込む成果物はプレースホルダを使ってビルドし、
+登録時に最終パスへ書き換えます。
+
+**Output Hash はビルド前には確定しません。Derivation ID と Output Hash を
+混同しないこと。** Derivation ID はビルドグラフ・キャッシュ照合・証明書に、
+Output Hash はストアパスと内容の検証に使います。
 
 ## 既存パッケージを変更しない
 
@@ -454,15 +512,19 @@ BUILD はプランと入力だけを消費し、依存解決や取得は行い�
     "host": "x86_64-linux",
     "target": "x86_64-linux"
   },
+  "build_root": "/zignos/build/<derivation-id>",
   "nodes": [
     {
       "id": "<derivation-id>",
       "name": "zlib",
       "version": "1.3.2",
       "inputs": {
-        "src": {"url": "https://example.org/zlib-1.3.2.tar.gz", "sha256": "..."},
+        "src": {"url": "https://example.org/zlib-1.3.2.tar.gz", "sha256": "..."}
+      },
+      "dependencies": {
         "build": [],
         "host": [],
+        "target": [],
         "runtime": []
       },
       "outputs": ["out", "dev"],
@@ -471,7 +533,8 @@ BUILD はプランと入力だけを消費し、依存解決や取得は行い�
   ],
   "edges": [["<id>", "<id>"]],
   "order": ["<id>"],
-  "reuse": ["/zignos/store/<hash>-glibc-2.x"]
+  "reuse": ["/zignos/store/<hash>-glibc-2.x"],
+  "register": "output-hash"
 }
 ```
 
@@ -487,6 +550,18 @@ BUILD はプランと入力だけを消費し、依存解決や取得は行い�
 - **Cross Compilation** — Build / Host / Target をプランに持たせ、
   `zpkg build --target aarch64-linux` のように指定。QEMU user-mode / binfmt と
   ネイティブビルダーを使い分ける
+
+## P0 設計課題(設計レビュー)
+
+機能の実現可能性より、機能同士を接続したときの整合性を先に固めます。
+
+| # | 課題 | 状態 |
+|---|---|---|
+| P0-1 | Derivation ID とストアパスの循環・依存モデル | 解決(4 ハッシュと一時領域方式) |
+| P0-2 | Build / Host / Target の定義不足 | 解決(プラットフォーム役割と依存種別を分離) |
+| P0-3 | ビルドの純粋性と custom スクリプトの矛盾 | 検討中 |
+| P0-4 | Bootstrap の具体的な依存関係 | 検討中 |
+| P0-5 | システム世代の原子的切り替え方法 | 検討中 |
 
 ## ロードマップ
 

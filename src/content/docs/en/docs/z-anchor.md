@@ -83,10 +83,16 @@ build:
     - "-DCMAKE_BUILD_TYPE=Release"
     - "-DBUILD_SHARED_LIBS=ON"
 
+platforms:
+  build: x86_64-linux    # machine that runs the build
+  host: x86_64-linux     # machine the artifact runs on
+  target: x86_64-linux   # code-generation target (toolchains only)
+
 dependencies:
-  build: []
-  host: []
-  runtime: []
+  build: []              # tools executed on the build machine
+  host: []               # dependencies needed by the artifact
+  target: []             # target environment (toolchains only)
+  runtime: []            # needed at run time
 
 outputs:
   - bin
@@ -113,15 +119,45 @@ not enter a system generation. Packages needing special handling use
 | Dhall | Typed, configuration-oriented, safe | Poor for complex processing |
 | Own DSL | Can be optimal for ZIGNOS | High development cost |
 
-## Three kinds of dependencies
+## Platforms and dependencies
 
-| Kind | Purpose | Example |
-|---|---|---|
-| Build | Needed only at build time | CMake, Ninja |
-| Host | Tools that run in the build target environment | Code generators |
-| Runtime | Needed at run time | zlib, OpenSSL |
+**Platform roles** and **dependency kinds** are kept separate. The earlier text
+mixed the Build / Host / Runtime dependency categories with the Build / Host /
+Target platform distinction; that conflation is what the design review flagged.
 
-For cross-compilation, **Build / Host / Target platforms** are distinguished as well.
+### Platform roles
+
+| Term | Meaning |
+|---|---|
+| Build | Machine that runs the build |
+| Host | Machine the generated program runs on |
+| Target | What the generated program generates code for (compilers) |
+
+Building an **ARM64 cross compiler** on AMD64 Linux:
+
+- Build: x86_64-linux
+- Host: x86_64-linux
+- Target: aarch64-linux
+
+Cross-compiling an **application** for ARM64 on AMD64 Linux:
+
+- Build: x86_64-linux
+- Host: aarch64-linux
+- Target: usually irrelevant
+
+### Four dependency kinds
+
+| Kind | Meaning |
+|---|---|
+| Build Dependency | Tools executed on the build machine |
+| Host Dependency | Dependencies needed by the artifact's runtime environment |
+| Target Dependency | Dependencies needed in the code-generation target environment |
+| Runtime Dependency | Dependencies needed at run time |
+
+Target Dependency is used only by packages that have a Target, such as compilers
+and toolchains. Build / Host / Target are platform roles, not dependency kinds, so
+the internal data model stores platforms separately and tags each dependency with
+its kind.
 
 ## Store and hashes
 
@@ -134,17 +170,40 @@ For cross-compilation, **Build / Host / Target platforms** are distinguished as 
 └── gc-roots/
 ```
 
-The hash covers sources, recipe, dependencies, toolchain, build flags and
-platform.
+The hash is split into four:
 
-```
-H = Hash(Source, Recipe, Dependencies, Toolchain, BuildFlags, Platform)
-```
+| ID | Target |
+|---|---|
+| Source Hash | Source archives and patches |
+| Recipe Hash | Recipe and evaluation result |
+| Derivation ID | Identification of all build inputs |
+| Output Hash | Content of the actual artifact |
 
-Strictly, **Derivation ID** (what is used to build) and **Output Hash** (the
-artifact produced) are managed separately, and the store path comes from the
-Output Hash. This lets you verify that different environments produced the same
-artifact from the same inputs.
+`Derivation ID` takes the source, recipe, dependencies, toolchain (**store paths**
+of compiler, linker and libc, not version strings), build flags, platforms,
+environment and evaluator version. The same GCC 15 built differently produces
+different output, so the toolchain's Output Hash is included.
+
+**Everything that can affect the output is an input; everything that must not is
+fixed.** Parallelism, wall-clock time, hostname, locale, TZ, umask and filesystem
+behaviour are fixed. `-march=native` is forbidden; if CPU features matter, they
+become an explicit input.
+
+### Cycles and registration
+
+Deriving the store path from the Output Hash cycles if the artifact embeds its own
+final store path (Output Hash → store path → build → artifact → Output Hash).
+
+So builds run in a **temporary work area** (`/zignos/build/<derivation-id>/`)
+rather than the final store path. The output is canonicalised (build paths
+stripped, `SOURCE_DATE_EPOCH` fixed, deterministic metadata), the Output Hash is
+computed, and then the result is registered in the store. Artifacts that must
+embed their own path are built with a placeholder and rewritten to the final path
+at registration.
+
+**The Output Hash is not known before the build. Never confuse Derivation ID with
+Output Hash.** The Derivation ID is used for the build graph, cache lookup and
+attestations; the Output Hash is used for the store path and content verification.
 
 ## Never modify existing packages
 
@@ -463,15 +522,19 @@ its inputs; it does not resolve dependencies or fetch sources.
     "host": "x86_64-linux",
     "target": "x86_64-linux"
   },
+  "build_root": "/zignos/build/<derivation-id>",
   "nodes": [
     {
       "id": "<derivation-id>",
       "name": "zlib",
       "version": "1.3.2",
       "inputs": {
-        "src": {"url": "https://example.org/zlib-1.3.2.tar.gz", "sha256": "..."},
+        "src": {"url": "https://example.org/zlib-1.3.2.tar.gz", "sha256": "..."}
+      },
+      "dependencies": {
         "build": [],
         "host": [],
+        "target": [],
         "runtime": []
       },
       "outputs": ["out", "dev"],
@@ -480,7 +543,8 @@ its inputs; it does not resolve dependencies or fetch sources.
   ],
   "edges": [["<id>", "<id>"]],
   "order": ["<id>"],
-  "reuse": ["/zignos/store/<hash>-glibc-2.x"]
+  "reuse": ["/zignos/store/<hash>-glibc-2.x"],
+  "register": "output-hash"
 }
 ```
 
@@ -499,6 +563,18 @@ its inputs; it does not resolve dependencies or fetch sources.
 - **Cross Compilation** — carry Build / Host / Target in the plan and select
   with `zpkg build --target aarch64-linux`, using QEMU user-mode / binfmt or
   native builders as appropriate
+
+## P0 design issues (design review)
+
+Before feasibility, the consistency of the features when connected must be settled.
+
+| # | Issue | Status |
+|---|---|---|
+| P0-1 | Derivation ID vs store path cycle and dependency model | Resolved (four hashes and a temporary build area) |
+| P0-2 | Underspecified Build / Host / Target | Resolved (platform roles separated from dependency kinds) |
+| P0-3 | Purity of builds vs custom scripts | Under discussion |
+| P0-4 | Concrete bootstrap dependencies | Under discussion |
+| P0-5 | Atomic system generation switching | Under discussion |
 
 ## Roadmap
 
