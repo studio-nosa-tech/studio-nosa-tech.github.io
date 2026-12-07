@@ -4,9 +4,9 @@ description: ZIGNOS を「Functional Source-Based Linux」へ移行する Projec
 ---
 
 :::caution[検討中]
-このページは **2026-12-07 時点の計画**です。実装は未着手で、レシピ言語と
-設定言語はまだ決まっていません。現行の ZIGNOS(2026.12.06)は従来どおり
-zpkg でパッケージを管理します。
+このページは **2026-12-07 時点の計画**です。実装は未着手です。init は Finit、
+レシピ言語は Nix 風の独自 DSL に決定しましたが、設定言語はまだ決まっていません。
+現行の ZIGNOS(2026.12.06)は従来どおり zpkg でパッケージを管理します。
 :::
 
 ZIGNOS を、パッケージを `/usr` へ書き込むディストリから、
@@ -67,57 +67,56 @@ ZIGNOS LINUX SYSTEM     Kernel / Init / Services / Applications
 
 ## パッケージを関数として定義する
 
-```yaml
-name: zlib
-version: "1.3.2"
+```nix
+package {
+  name = "zlib";
+  version = "1.3.2";
 
-source:
-  url: "https://example.org/zlib-1.3.2.tar.gz"
-  hash: "sha256:SOURCE_HASH"
+  source = {
+    url = "https://example.org/zlib-1.3.2.tar.gz";
+    hash = "sha256:SOURCE_HASH";
+  };
 
-build:
-  system: cmake
-  purity: strict         # strict (Level 1/2) / relaxed (Level 3)
-  compiler: gcc
-  configure:
-    - "-DCMAKE_BUILD_TYPE=Release"
-    - "-DBUILD_SHARED_LIBS=ON"
+  build = {
+    system = "cmake";
+    purity = "strict";       # strict (Level 1/2) / relaxed (Level 3)
+    compiler = "gcc";
+    flags = [
+      "-DCMAKE_BUILD_TYPE=Release"
+      "-DBUILD_SHARED_LIBS=ON"
+    ];
+  };
 
-platforms:
-  build: x86_64-linux    # ビルドを実行するマシン
-  host: x86_64-linux     # 生成物が動作するマシン
-  target: x86_64-linux   # コード生成の対象(ツールチェーンのみ)
+  platforms = {
+    build = "x86_64-linux";
+    host = "x86_64-linux";
+    target = "x86_64-linux"; # ツールチェーンのみ
+  };
 
-dependencies:
-  build: []              # ビルドマシン上で実行するツール
-  host: []               # 生成物の動作環境に必要な依存
-  target: []             # コード生成の対象環境(ツールチェーンのみ)
-  runtime: []            # 実行時に必要な依存
+  dependencies = {
+    nativeBuildInputs = [ "cmake" "ninja" ];
+    buildInputs = [ "glibc" ];
+    runtime = [ "glibc" ];
+  };
 
-outputs:
-  runtime:
-    paths:
-      - lib/libz.so*
-  development:
-    paths:
-      - include/**
-      - lib/pkgconfig/**
-      - lib/cmake/**
-  static:
-    paths:
-      - lib/libz.a
-  documentation:
-    paths:
-      - share/doc/**
+  outputs = {
+    runtime = { paths = [ "lib/libz.so*" ]; };
+    development = {
+      paths = [ "include/**" "lib/pkgconfig/**" "lib/cmake/**" ];
+    };
+    static = { paths = [ "lib/libz.a" ]; };
+    documentation = { paths = [ "share/doc/**" ]; };
+  };
 
-environment:
-  network: false
-  writable_paths:
-    - build
+  environment = {
+    network = false;
+    writablePaths = [ "build" ];
+  };
+}
 ```
 
 `outputs` で bin / lib / dev / doc を分け、実行時に不要なものを世代へ入れません。
-例外は `build.system: custom` として隔離スクリプトを併記します。
+例外は `build.system = "custom"` として隔離スクリプトを併記します。
 
 ### ビルドの純粋性レベル
 
@@ -207,21 +206,72 @@ Recipe (Z-Anchor): Declarative Definition → Derivation → Build Plan → Exec
 | レシピタイプ | 用途 |
 |---|---|
 | Legacy Recipe | 現行 Shell レシピ |
-| Declarative Recipe | Z-Anchor 標準 |
+| Declarative Recipe | Z-Anchor 標準(Nix 風 DSL) |
 | Restricted Custom Recipe | 特殊なビルド処理 |
 
 Legacy Recipe は **純粋ビルド保証の対象外**とし、移行期間を設けてパッケージごとに
 宣言型へ移します。既存の Shell レシピを、新方式の純粋性が保証されているかのように
 扱わないことが重要です。
 
-### レシピ言語の候補
+### レシピ言語: Nix を参考にした独自 DSL
 
-| 言語 | 長所 | 短所 |
+レシピ言語は **Nix を参考にした独自 DSL** を採用します(2026-12-07 決定)。
+Nix 言語そのものではなく、YAML / TOML でもありません。設定言語は別途検討します。
+
+Nix の属性集合・関数・`let`・条件・文字列補間・リスト・マージの表現力を借りつつ、
+レシピ専用の小さな言語にします。
+
+- 値: `null`、`bool`、`int`、`string`、`path`、`list`、`attrset`、`function`
+- 式: 属性集合、リスト、`let ... in`、`if ... then ... else`、関数適用、
+  `inherit`、`//`(浅いマージ)、`++`(リスト連結)、`import`
+- 組み込み: `map`、`filter`、`concatMap`、`length`、`toString` など純粋なものだけ
+- 評価時の IO は禁止。ネットワーク・プロセス実行・環境変数・現在時刻は使えない。
+  ソースは `source` 宣言で取得する
+- グローバルな fixpoint は禁止。属性の相互参照は静的に検査する
+- 依存はパッケージ名と制約の文字列で書き、SOLVER が解決する。Nix のように
+  パッケージ集合全体を評価しない
+
+```
+package {
+  name = "zlib";
+  version = "1.3.2";
+
+  source = {
+    url = "https://example.org/zlib-1.3.2.tar.gz";
+    hash = "sha256:...";
+  };
+
+  build = {
+    system = "cmake";
+    flags = [ "-DBUILD_SHARED_LIBS=ON" ];
+  };
+
+  dependencies = {
+    nativeBuildInputs = [ "cmake" "ninja" ];
+    buildInputs = [ "glibc" ];
+    runtime = [ "glibc" ];
+  };
+
+  options = { shared = true; };
+  purity = "strict";
+}
+```
+
+`package { ... }` はスキーマで検証し、必須フィールドの欠落をソース位置付きで
+エラーにします。上書きは `//` と関数で明示的に行い、NixOS のモジュール fixpoint の
+ような暗黙のマージはしません。
+
+| 項目 | Nix Language | ZIGNOS DSL |
 |---|---|---|
-| Guile Scheme | Lisp 系、マクロ、関数型設計 | 学習コスト |
-| Nix Language | Nix の実績がある | Nix との設計類似性 |
-| Dhall | 型付き・設定向き・安全性 | 複雑な処理には不向き |
-| 独自 DSL | ZIGNOS に最適化できる | 開発コストが高い |
+| パッケージ集合 | Nixpkgs 全体を評価 | レシピツリーと SOLVER |
+| モジュール | fixpoint | 採用しない |
+| IO | `fetchTarball` など | 評価時 IO なし |
+| 型 | 動的 | レシピスキーマで検証 |
+| エラー | トレース | ソース位置付き |
+
+パーサと評価器は Go で実装する第一候補です。`zpkg eval`、`zpkg fmt`、`zpkg lint`
+を用意し、既存の Shell レシピは Legacy として並行サポートします。正確な文法は
+M0 で確定します。
 
 ## プラットフォームと依存関係
 
@@ -638,7 +688,7 @@ OS 全体を設定ファイルで定義します(概念的な疑似コード)。
     (targets '("/boot"))
     (configuration-limit 20))
 
-  (init (type 'openrc))          ; または 'finit
+  (init (type 'finit))
 
   (users
     (user
@@ -774,8 +824,10 @@ sudo zpkg system switch 2     # 特定の世代へ切り替える
 - 失敗したサービスは一覧表示し、全体の切り替えを失敗扱いにしない
 
 実行順序は、削除・停止 → activation → reload → restart → start です。
-`dry-activate` は同じ差分計算だけを行い、実行はしません。`/var` は世代切り替えの
-対象外なので、データ移行後は古い世代のサービスが読めない可能性があります。
+`dry-activate` は同じ差分計算だけを行い、実行はしません。Finit では
+`initctl status` の JSON を現在状態として読み、`initctl start` / `stop` /
+`restart` / `reload` を発行します。`/var` は世代切り替えの対象外なので、
+データ移行後は古い世代のサービスが読めない可能性があります。
 
 ### 原子的切り替えの仕様
 
@@ -942,25 +994,32 @@ zpkg system vm --config ./system.scm
 - Bootloader Configuration
 - Root Filesystem Configuration
 
-init もパッケージとして管理し、サービス設定は宣言的に扱います。init を特定の
-実装に固定せず、起動順序や状態管理の違いはサービス定義レイヤーで吸収します。
+init は **Finit を採用**します(2026-12-07 決定)。OpenRC は見送ります。Finit は
+MIT ライセンスの小さな PID 1 で、サービス監督、runlevel、条件による順序制御、
+cgroup v2、readiness 通知を備え、デスクトップ用途での採用実績もあります。
 
-init の候補としては、現行の **OpenRC** に加えて **Finit** も検討しています。
-Finit は MIT ライセンスの小さな PID 1 で、サービス監督、runlevel、条件による
-順序制御、cgroup v2、readiness 通知を備え、デスクトップ用途での採用実績も
-あります。ZIGNOS ではサービス定義レイヤーが OpenRC と Finit の両方を生成できる
-形にし、elogind・D-Bus・eudev は引き続きパッケージとして使います。
+ZIGNOS は `/etc/finit.conf` と `/etc/finit.d/*.conf` のブロックをシステム定義から
+生成します。`service` はデーモン、`task` / `run` は activation や一度きりの処理、
+`tty` は getty に使います。起動順序は `conditions`(`pid/...`, `net/...`,
+`service/<name>/ready`)で宣言し、runlevel は S(起動時)、2(マルチユーザー)、
+5(グラフィカル)を使います。
 
-ただし、両者を同じ抽象化で扱えるとは限りません。init の違いは起動・停止コマンド
-だけではなく、起動順序、依存サービス、監視、readiness、runlevel、cgroup 管理、
-再起動ポリシー、マウント管理、シャットダウン処理に及びます。すべてを共通の
-抽象化に押し込むと、各 init の独自機能が失われます。
+サービス差分は `initctl` の status / start / stop / restart / reload で適用します。
+`initctl` は JSON の status を返すため、世代間の差分計算に使えます。elogind、
+D-Bus、polkit、NetworkManager、SDDM は init に依存しないため、引き続きパッケージ
+として導入します。デバイス管理は libudev を利用する Mesa / libinput などのため、
+**eudev を維持**します。
 
-そこでサービス定義は**能力(capability)ベース**にします。サービスは監視・
-readiness・cgroup・再起動・依存順序などの必要な能力を宣言し、各 init バックエンドが
-自分のネイティブ機能で実装します。実装できない能力があれば**システム評価時の
-エラー**にし、黙って機能を落としません。「どの init でも同じ設定がそのまま動く」
-とは約束せず、宣言から各 init の設定を生成できることを目標にします。
+現行の 2026.12.06 リリースは OpenRC のまま維持し、Z-Anchor の新システムは Finit で
+構築します。移行時は OpenRC のサービススクリプトを Finit ブロックへ変換し、
+シリアルコンソールと QEMU で起動を確認します。変換できないサービスは一時的に
+`run` ブロックから旧スクリプトを呼び出しますが、恒久的な互換レイヤーにはしません。
+
+サービス定義は**能力(capability)ベース**にします。サービスは監視・readiness・
+cgroup・再起動・依存順序などの必要な能力を宣言し、Finit バックエンドがネイティブ
+機能で実装します。実装できない能力があれば**システム評価時のエラー**にし、黙って
+機能を落としません。能力ベースの抽象化は、将来別の init を追加する場合の境界として
+残します。
 
 ## Bootstrap
 
@@ -1042,7 +1101,7 @@ Track B が完成するまでは Track A を使い、Track A の成果物にも�
 2. **Independent Build Engine** — 独自のビルドエンジンを開発する
 3. **Reproducible Build Verification** — 複数の独立した環境でビルドし、成果物の一致を検証する
 4. **Flexible System Profiles** — 異なるシステム構成を簡単に生成・切り替えできるようにする
-5. **Modular Architecture** — init や libc、コンパイラの選択をシステム全体の設計に組み込む
+5. **Modular Architecture** — init は Finit、libc やコンパイラの選択をシステム全体の設計に組み込む
 
 とくに 3 番目を、ZIGNOS の技術的な特徴として打ち出します。
 
@@ -1141,7 +1200,7 @@ GC・`/etc`・`/var`・ビルド証明書の詳細は、それぞれ上の節で
 | P1-10 | 動的リンクとストアパスの関係が不明 | 解決(ELF・RUNPATH 検証・dlopen 対応) |
 | P1-11 | Store GC の安全性が不足 | 解決(GC ルートと mark-and-sweep) |
 | P1-12 | パッケージ署名とビルド証明書の情報モデルが不十分 | 解決(対象別の検証モデルと署名形式) |
-| P1-13 | OpenRC と Finit を同じ抽象化で扱えるとは限らない | 解決(能力ベースのサービス定義) |
+| P1-13 | OpenRC と Finit を同じ抽象化で扱えるとは限らない | 解決(Finit を採用、OpenRC は見送り) |
 
 ### 先行事例研究で追加した課題
 
@@ -1166,6 +1225,8 @@ Z-Anchor は、関数型パッケージ管理の先行実装を調査し、実�
   検証用に記録する。内容アドレスは自己参照の制約があるため任意機能にする
 - **依存の 9 分類**: ビルド・実行・生成対象の 2 軸で依存を分類し、クロス
   コンパイルとツールチェーンを正しく扱う
+- **レシピ言語は Nix 風 DSL**: 属性集合・関数・`let` の表現力を借り、fixpoint と
+  評価時 IO を排除する
 - **デーモンとビルド用ユーザー**: ストアの所有とビルドを分離し、ビルドがストアを
   直接壊せないようにする
 - **`/etc/static` と可変ユーザー**: 宣言ファイルを symlink し、ユーザー情報は
@@ -1174,6 +1235,8 @@ Z-Anchor は、関数型パッケージ管理の先行実装を調査し、実�
   変更されたサービスだけ reload / restart する
 - **サービス拡張**: サービス型が他のサービス型に設定を提供する。グローバルな
   fixpoint のマージは使わない
+- **init は Finit**: 小さな PID 1 + supervisor、条件による順序、cgroup v2、
+  `initctl` の JSON status を採用する
 - **チャンネルロックと来歴**: レシピ集合のコミットとハッシュを固定し、設定と
   一緒にシステムへ残す
 - **署名付きアーカイブ**: 決定的なアーカイブと Ed25519 署名でキャッシュを配布する
@@ -1201,7 +1264,7 @@ Z-Anchor は、関数型パッケージ管理の先行実装を調査し、実�
 | M2 | ソルバの独立。既存 SAT を ZIGNOS SOLVER として切り出し |
 | M3 | 宣言型レシピへの移行(代表 20 レシピ) |
 | M4 | glibc / gcc / binutils をストアでブートストラップ。seed 参照の検査 |
-| M5 | カーネル + OpenRC + eudev で起動する最小システム。世代切替とロールバック |
+| M5 | カーネル + Finit + eudev で起動する最小システム。世代切替とロールバック |
 | M6 | 宣言的システムと `/etc` 生成。`/etc/static` と mutable users |
 | M7 | Qt / KF6 / Plasma をストア化し、Live ISO を世代から生成 |
 | M8 | 全レシピ移行、キャッシュ、GC、署名、ビルド証明書、graft、`challenge`、プロファイル、システムテスト |
@@ -1211,7 +1274,8 @@ M5 までで「動く純粋関数型 ZIGNOS」が見える想定です。全体�
 
 ## 検討中の論点
 
-- **レシピ言語**(Guile Scheme / Nix Language / Dhall / 独自 DSL)と**設定言語**
+- **設定言語**(レシピ DSL の構文を再利用するかを含む)
+- レシピ DSL の正確な文法(セミコロン、リスト区切り、`rec` / `with` の可否)
 - ソルバと ZPKG の API 境界
 - 標準ビルドシステムで表現できないパッケージの custom ビルドの範囲
 - 第三者ビルド証明書の形式と検証方法

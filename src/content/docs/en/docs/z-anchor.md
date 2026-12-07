@@ -4,9 +4,10 @@ description: "Project Z-Anchor — turning ZIGNOS into a Functional Source-Based
 ---
 
 :::caution[Under consideration]
-This page describes a **plan as of 2026-12-07**. Nothing is implemented yet, and the
-recipe and configuration languages are still open. The current ZIGNOS (2026.12.06)
-keeps managing packages with zpkg as before.
+This page describes a **plan as of 2026-12-07**. Nothing is implemented yet. Finit is
+the chosen init and the recipe language is a Nix-inspired DSL; the configuration
+language is still open. The current ZIGNOS (2026.12.06) keeps managing packages with
+zpkg as before.
 :::
 
 A concept for moving ZIGNOS from "a distribution that writes packages into
@@ -68,58 +69,57 @@ queries.
 
 ## Packages as functions
 
-```yaml
-name: zlib
-version: "1.3.2"
+```nix
+package {
+  name = "zlib";
+  version = "1.3.2";
 
-source:
-  url: "https://example.org/zlib-1.3.2.tar.gz"
-  hash: "sha256:SOURCE_HASH"
+  source = {
+    url = "https://example.org/zlib-1.3.2.tar.gz";
+    hash = "sha256:SOURCE_HASH";
+  };
 
-build:
-  system: cmake
-  purity: strict         # strict (Level 1/2) / relaxed (Level 3)
-  compiler: gcc
-  configure:
-    - "-DCMAKE_BUILD_TYPE=Release"
-    - "-DBUILD_SHARED_LIBS=ON"
+  build = {
+    system = "cmake";
+    purity = "strict";       # strict (Level 1/2) / relaxed (Level 3)
+    compiler = "gcc";
+    flags = [
+      "-DCMAKE_BUILD_TYPE=Release"
+      "-DBUILD_SHARED_LIBS=ON"
+    ];
+  };
 
-platforms:
-  build: x86_64-linux    # machine that runs the build
-  host: x86_64-linux     # machine the artifact runs on
-  target: x86_64-linux   # code-generation target (toolchains only)
+  platforms = {
+    build = "x86_64-linux";
+    host = "x86_64-linux";
+    target = "x86_64-linux"; # toolchains only
+  };
 
-dependencies:
-  build: []              # tools executed on the build machine
-  host: []               # dependencies needed by the artifact
-  target: []             # target environment (toolchains only)
-  runtime: []            # needed at run time
+  dependencies = {
+    nativeBuildInputs = [ "cmake" "ninja" ];
+    buildInputs = [ "glibc" ];
+    runtime = [ "glibc" ];
+  };
 
-outputs:
-  runtime:
-    paths:
-      - lib/libz.so*
-  development:
-    paths:
-      - include/**
-      - lib/pkgconfig/**
-      - lib/cmake/**
-  static:
-    paths:
-      - lib/libz.a
-  documentation:
-    paths:
-      - share/doc/**
+  outputs = {
+    runtime = { paths = [ "lib/libz.so*" ]; };
+    development = {
+      paths = [ "include/**" "lib/pkgconfig/**" "lib/cmake/**" ];
+    };
+    static = { paths = [ "lib/libz.a" ]; };
+    documentation = { paths = [ "share/doc/**" ]; };
+  };
 
-environment:
-  network: false
-  writable_paths:
-    - build
+  environment = {
+    network = false;
+    writablePaths = [ "build" ];
+  };
+}
 ```
 
 `outputs` splits bin / lib / dev / doc so development and documentation files do
 not enter a system generation. Packages needing special handling use
-`build.system: custom` with an isolated script.
+`build.system = "custom"` with an isolated script.
 
 ### Purity levels for builds
 
@@ -210,21 +210,72 @@ Existing recipes are not abolished at once; three kinds are supported in paralle
 | Recipe type | Purpose |
 |---|---|
 | Legacy Recipe | Current Shell recipe |
-| Declarative Recipe | Z-Anchor standard |
+| Declarative Recipe | Z-Anchor standard (Nix-inspired DSL) |
 | Restricted Custom Recipe | Special build processing |
 
 Legacy Recipes are **outside the pure-build guarantee**, and packages migrate to
 declarative recipes over a transition period. Never treat an existing Shell recipe
 as if the new purity guarantees applied to it.
 
-### Recipe language candidates
+### Recipe language: a Nix-inspired DSL
 
-| Language | Strength | Weakness |
+The recipe language is a **Nix-inspired DSL of our own** (decided 2026-12-07).
+It is neither Nix itself nor YAML/TOML. The configuration language is still open.
+
+It borrows Nix's attribute sets, functions, `let`, conditionals, interpolation,
+lists and merging, but stays a small language dedicated to recipes.
+
+- Values: `null`, `bool`, `int`, `string`, `path`, `list`, `attrset`, `function`
+- Expressions: attribute sets, lists, `let ... in`, `if ... then ... else`,
+  function application, `inherit`, `//` (shallow merge), `++` (list concat), `import`
+- Builtins: pure functions such as `map`, `filter`, `concatMap`, `length`, `toString`
+- No IO during evaluation: no network, process execution, environment or clock.
+  Sources are declared with `source`
+- No global fixpoint; attribute references are checked as an acyclic graph
+- Dependencies are package names and constraints as strings; SOLVER resolves them,
+  rather than evaluating a whole package set as Nix does
+
+```
+package {
+  name = "zlib";
+  version = "1.3.2";
+
+  source = {
+    url = "https://example.org/zlib-1.3.2.tar.gz";
+    hash = "sha256:...";
+  };
+
+  build = {
+    system = "cmake";
+    flags = [ "-DBUILD_SHARED_LIBS=ON" ];
+  };
+
+  dependencies = {
+    nativeBuildInputs = [ "cmake" "ninja" ];
+    buildInputs = [ "glibc" ];
+    runtime = [ "glibc" ];
+  };
+
+  options = { shared = true; };
+  purity = "strict";
+}
+```
+
+`package { ... }` is validated against a schema, with source-located errors for
+missing fields. Overrides are explicit through `//` and functions; there is no
+implicit module-fixpoint merge.
+
+| Item | Nix Language | ZIGNOS DSL |
 |---|---|---|
-| Guile Scheme | Lisp, macros, functional design | Learning cost |
-| Nix Language | Proven in Nix | Design similarity to Nix |
-| Dhall | Typed, configuration-oriented, safe | Poor for complex processing |
-| Own DSL | Can be optimal for ZIGNOS | High development cost |
+| Package set | Evaluate all of Nixpkgs | Recipe tree + SOLVER |
+| Modules | Fixpoint | Not used |
+| IO | `fetchTarball` etc. | No IO during evaluation |
+| Types | Dynamic | Recipe schema validation |
+| Errors | Traces | Source locations |
+
+The parser and evaluator are planned in Go. `zpkg eval`, `zpkg fmt` and `zpkg lint`
+are provided, and existing Shell recipes remain supported as Legacy. The exact
+grammar is settled in M0.
 
 ## Platforms and dependencies
 
@@ -648,7 +699,7 @@ The whole OS is defined by a configuration file (pseudo-code).
     (targets '("/boot"))
     (configuration-limit 20))
 
-  (init (type 'openrc))          ; or 'finit
+  (init (type 'finit))
 
   (users
     (user
@@ -790,9 +841,10 @@ and `restart-triggers`.
 - Failed services are listed but do not fail the whole switch
 
 The order is stop/remove → activation → reload → restart → start.
-`dry-activate` computes the same diff without executing it. `/var` is outside the
-generation switch, so after a data migration the previous generation's service
-may not be able to read it.
+`dry-activate` computes the same diff without executing it. With Finit, the JSON
+from `initctl status` is the current state, and `initctl start` / `stop` /
+`restart` / `reload` are issued. `/var` is outside the generation switch, so after
+a data migration the previous generation's service may not be able to read it.
 
 ### Atomic switching
 
@@ -960,30 +1012,32 @@ Updating the kernel is not just about the kernel itself. These are managed as
 - Bootloader configuration
 - Root filesystem configuration
 
-init is managed as a package too, and service configuration is declarative. The
-design does not fix a particular init; differences in start order and state
-management are absorbed by a service definition layer.
+**Finit is the chosen init** (decided 2026-12-07); OpenRC is not adopted. Finit is
+a small MIT-licensed PID 1 with service supervision, runlevels, condition-based
+ordering, cgroup v2 and readiness notification, and it has seen desktop use.
 
-Alongside the current **OpenRC**, **Finit** is being considered as an init
-candidate. Finit is a small MIT-licensed PID 1 with service supervision,
-runlevels, condition-based ordering, cgroup v2 and readiness notification, and
-it has seen use on desktop systems. ZIGNOS would let the service definition
-layer emit both OpenRC and Finit definitions, while elogind, D-Bus and eudev
-remain ordinary packages.
+ZIGNOS generates `/etc/finit.conf` and `/etc/finit.d/*.conf` blocks from the
+system definition. `service` is for daemons, `task` / `run` for activation and
+one-shot work, and `tty` for getty. Start order is declared with `conditions`
+(`pid/...`, `net/...`, `service/<name>/ready`). Runlevels are S (bootstrap),
+2 (multi-user) and 5 (graphical).
 
-The two cannot necessarily be treated through one abstraction. Init systems
-differ not only in start/stop commands but in start order, dependent services,
-supervision, readiness, runlevels, cgroup management, restart policy, mount
-management and shutdown handling. Forcing all of that into a common abstraction
-loses each init's native features.
+Service diffs are applied through `initctl` status / start / stop / restart /
+reload; `initctl` returns JSON status, which is used to compute the diff between
+generations. elogind, D-Bus, polkit, NetworkManager and SDDM remain ordinary
+packages. eudev is kept because Mesa and libinput use libudev.
 
-Service definitions are therefore **capability-based**. A service declares the
+The current 2026.12.06 release stays on OpenRC; the new Z-Anchor system is built
+with Finit. Migration converts OpenRC service scripts into Finit blocks and
+verifies boot on a serial console and QEMU. Unconvertible services can call the
+old script from a `run` block temporarily, but this is not a permanent
+compatibility layer.
+
+Service definitions remain **capability-based**. A service declares the
 capabilities it needs — supervision, readiness, cgroup, restart, ordering — and
-each init backend implements them with native features. A capability the backend
+the Finit backend implements them with native features. A capability the backend
 cannot provide is an **error at system evaluation time**, not a silent loss of
-function. The design does not promise that one configuration runs unchanged on
-every init; it aims to generate each init's configuration from the declaration
-and guarantees portability per capability.
+function. The abstraction remains as a boundary for adding another init later.
 
 ## Bootstrap
 
@@ -1067,7 +1121,7 @@ points:
 2. **Independent Build Engine** — develop our own build engine
 3. **Reproducible Build Verification** — build in multiple independent environments and verify identical artifacts
 4. **Flexible System Profiles** — generate and switch different system compositions easily
-5. **Modular Architecture** — fold init, libc and compiler choices into the system design
+5. **Modular Architecture** — Finit as init, with libc and compiler choices folded into the system design
 
 The third is the technical signature we want to stand on.
 
@@ -1169,7 +1223,7 @@ Before feasibility, the consistency of the features when connected must be settl
 | P1-10 | Relationship between dynamic linking and store paths is unclear | Resolved (ELF/RUNPATH validation and dlopen handling) |
 | P1-11 | Store garbage collection is not safe enough | Resolved (GC roots and mark-and-sweep) |
 | P1-12 | Information model for package signatures and build attestations is insufficient | Resolved (per-target model and signature format) |
-| P1-13 | OpenRC and Finit cannot necessarily share one abstraction | Resolved (capability-based service definitions) |
+| P1-13 | OpenRC and Finit cannot necessarily share one abstraction | Resolved (Finit adopted, OpenRC not adopted) |
 
 ### Issues added by the prior-art study
 
@@ -1196,6 +1250,8 @@ lessons are:
   because of self-reference restrictions
 - **Nine dependency kinds**: classify dependencies by where they execute and what
   they emit, so cross-compilation and toolchains are handled correctly
+- **Recipe language is a Nix-inspired DSL**: borrow attribute sets, functions and
+  `let`, but exclude fixpoints and evaluation-time IO
 - **Daemon and build users**: separate store ownership from builds so a build
   cannot damage the store
 - **`/etc/static` and mutable users**: symlink declarative files, merge user
@@ -1204,6 +1260,8 @@ lessons are:
   reload or restart only changed services
 - **Service extensions**: a service type contributes configuration to another
   service type; no global fixpoint merge
+- **Finit as init**: a small PID 1 + supervisor, condition-based ordering,
+  cgroup v2 and `initctl` JSON status
 - **Channel lock and provenance**: pin recipe-set commits and hashes, and keep them
   with the system
 - **Signed archives**: deterministic archives and Ed25519 signatures for caches
@@ -1232,7 +1290,7 @@ The following are deliberately not adopted:
 | M2 | Extract the solver from the existing SAT |
 | M3 | Migrate representative recipes (20) to declarative YAML |
 | M4 | Bootstrap glibc / gcc / binutils into the store; verify no seed references |
-| M5 | A minimal bootable system with generation switch and rollback |
+| M5 | A minimal bootable system with kernel + Finit + eudev, generation switch and rollback |
 | M6 | Declarative system and generated `/etc`; `/etc/static` and mutable users |
 | M7 | Qt / KF6 / Plasma in the store, and a Live ISO built from a generation |
 | M8 | Migrate all recipes, cache, GC, signing, attestations, grafts, `challenge`, profiles and system tests |
@@ -1242,8 +1300,8 @@ effort is on the order of one to two years for one person working part-time.
 
 ## Open questions
 
-- **Recipe language** (Guile Scheme / Nix Language / Dhall / own DSL) and the
-  **configuration language**
+- The **configuration language** (including whether to reuse the recipe DSL syntax)
+- The exact recipe DSL grammar (semicolons, list separators, `rec` / `with`)
 - The API boundary between the solver and ZPKG
 - How much custom builds must cover packages that standard build systems cannot express
 - The format and verification of third-party build attestations
