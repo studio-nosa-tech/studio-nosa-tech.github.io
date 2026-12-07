@@ -365,6 +365,12 @@ zpkg verify firefox
 init もパッケージとして管理し、サービス設定は宣言的に扱います。init を特定の
 実装に固定せず、起動順序や状態管理の違いはサービス定義レイヤーで吸収します。
 
+init の候補としては、現行の **OpenRC** に加えて **Finit** も検討しています。
+Finit は MIT ライセンスの小さな PID 1 で、サービス監督、runlevel、条件による
+順序制御、cgroup v2、readiness 通知を備え、デスクトップ用途での採用実績も
+あります。ZIGNOS ではサービス定義レイヤーが OpenRC と Finit の両方を生成できる
+形にし、elogind・D-Bus・eudev は引き続きパッケージとして使います。
+
 ## Bootstrap
 
 GCC をソースからビルドするには、既に動くコンパイラが必要です。この最初の

@@ -370,6 +370,13 @@ init is managed as a package too, and service configuration is declarative. The
 design does not fix a particular init; differences in start order and state
 management are absorbed by a service definition layer.
 
+Alongside the current **OpenRC**, **Finit** is being considered as an init
+candidate. Finit is a small MIT-licensed PID 1 with service supervision,
+runlevels, condition-based ordering, cgroup v2 and readiness notification, and
+it has seen use on desktop systems. ZIGNOS would let the service definition
+layer emit both OpenRC and Finit definitions, while elogind, D-Bus and eudev
+remain ordinary packages.
+
 ## Bootstrap
 
 Building GCC from source needs a working compiler. Producing that first compiler
