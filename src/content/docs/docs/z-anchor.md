@@ -1,6 +1,6 @@
 ---
 title: Project Z-Anchor — 純粋関数型アーキテクチャ(構想)
-description: ZIGNOS を「入力からシステム全体を再構成できるディストリ」へ移行する Project Z-Anchor の構想。宣言型レシピ、不変ストア、明示的な依存、ハッシュ管理、世代切替。
+description: ZIGNOS を「Functional Source-Based Linux」へ移行する Project Z-Anchor の構想。宣言型レシピ、Bootstrap、不変ストア、明示的な依存、ハッシュ管理、世代切替。
 ---
 
 :::caution[検討中]
@@ -350,6 +350,79 @@ zpkg explain firefox
 zpkg verify firefox
 ```
 
+## Init / Kernel / Bootloader と世代
+
+カーネル更新はカーネル本体だけでは終わりません。次の一式を **1 つのシステム世代**
+として管理します。
+
+- Linux Kernel
+- Kernel Modules
+- Initramfs
+- Firmware
+- Bootloader Configuration
+- Root Filesystem Configuration
+
+init もパッケージとして管理し、サービス設定は宣言的に扱います。init を特定の
+実装に固定せず、起動順序や状態管理の違いはサービス定義レイヤーで吸収します。
+
+## Bootstrap
+
+GCC をソースからビルドするには、既に動くコンパイラが必要です。この最初の
+コンパイラを用意するのがブートストラップ問題で、ZIGNOS には専用の Bootstrap
+環境を持ちます。
+
+```
+Trusted Bootstrap Binary
+        │
+        ▼
+Stage 1 Compiler
+        │
+        ▼
+Stage 2 Compiler
+        │
+        ▼
+Stage 3 Compiler
+        │
+        ▼
+ZIGNOS Native Toolchain
+        │
+        ▼
+Full Source Build
+```
+
+Bootstrap Binary を無制限に信頼せず、出所の記録、ハッシュと署名の検証、
+ビルド証明書への記録、独立ビルドによる検証を進めます。最終的には Bootstrap
+環境への依存を縮小し、再現可能なビルドチェーンを確立します。
+
+## 純粋性の範囲
+
+「純粋関数型 Linux」でも、OS 全体が副作用なしになるわけではありません。
+ファイルの書き込み、ネットワーク、ハードウェアへのアクセス、ユーザー入力、
+サービスの起動、時刻の取得は OS として必要です。ZIGNOS の純粋性は次のように
+定義します。
+
+| 層 | 性質 | 意味 |
+|---|---|---|
+| Package Evaluation | Pure | レシピ評価は宣言的・純粋に行う |
+| Build Execution | Isolated | 明示された入力のみを使い、外部への副作用を制限 |
+| Package Store | Immutable | 一度生成した成果物は変更しない |
+| System Configuration | Declarative | システム状態を宣言から生成する |
+| Runtime | Imperative | 実行時の副作用は明確な境界の内側で許可 |
+
+ビルドとパッケージ管理の領域を純粋関数型に近づける、という現実的な設計です。
+
+## 差別化の焦点
+
+機能を並べるだけでは独自の価値は生まれません。ZIGNOS は次の 5 点に注力します。
+
+1. **Source-first Architecture** — バイナリ配布に依存せず、ソースからのビルドを第一級の機能にする
+2. **Independent Build Engine** — 独自のビルドエンジンを開発する
+3. **Reproducible Build Verification** — 複数の独立した環境でビルドし、成果物の一致を検証する
+4. **Flexible System Profiles** — 異なるシステム構成を簡単に生成・切り替えできるようにする
+5. **Modular Architecture** — init や libc、コンパイラの選択をシステム全体の設計に組み込む
+
+とくに 3 番目を、ZIGNOS の技術的な特徴として打ち出します。
+
 ## ロードマップ
 
 | 段階 | 内容 |
@@ -376,6 +449,30 @@ M5 までで「動く純粋関数型 ZIGNOS」が見える想定です。全体�
 - 第三者ビルド証明書の形式と検証方法
 - `/etc` の生成物とパッケージが置くファイルの衝突をどう扱うか
 - ユーザープロファイル、リモートビルダー、キャッシュの信頼モデル
+
+## 位置づけ
+
+```
+ZIGNOS
+Functional Source-Based Linux
+Engineered for Performance. Designed for Independence.
+
+Core Technologies
+- ZPKG          — Functional Package Manager
+- ZIGNOS MENU   — Declarative Package Repository
+- ZIGNOS BUILD  — Isolated Build Engine
+- ZIGNOS SOLVER — Dependency Resolution Engine
+- ZIGNOS STORE  — Immutable Package Storage
+- ZIGNOS SYSTEM — Declarative System Configuration
+
+Core Principles
+- Pure Functional Package Evaluation
+- Source-First Package Building
+- Reproducible Builds
+- Immutable Package Storage
+- Declarative System Management
+- Atomic System Generations
+```
 
 ## 現行との関係
 

@@ -1,6 +1,6 @@
 ---
 title: Project Z-Anchor — functional architecture (concept)
-description: "Project Z-Anchor — a concept for turning ZIGNOS into a distribution whose whole system can be rebuilt from its inputs: declarative recipes, immutable store, explicit dependencies, hash-managed outputs and generations."
+description: "Project Z-Anchor — turning ZIGNOS into a Functional Source-Based Linux: declarative recipes, bootstrap chain, immutable store, explicit dependencies, hash-managed outputs and generations."
 ---
 
 :::caution[Under consideration]
@@ -354,6 +354,82 @@ zpkg explain firefox
 zpkg verify firefox
 ```
 
+## Init / kernel / bootloader and generations
+
+Updating the kernel is not just about the kernel itself. These are managed as
+**one system generation**:
+
+- Linux kernel
+- Kernel modules
+- Initramfs
+- Firmware
+- Bootloader configuration
+- Root filesystem configuration
+
+init is managed as a package too, and service configuration is declarative. The
+design does not fix a particular init; differences in start order and state
+management are absorbed by a service definition layer.
+
+## Bootstrap
+
+Building GCC from source needs a working compiler. Producing that first compiler
+is the bootstrap problem, and ZIGNOS has a dedicated bootstrap environment.
+
+```
+Trusted Bootstrap Binary
+        │
+        ▼
+Stage 1 Compiler
+        │
+        ▼
+Stage 2 Compiler
+        │
+        ▼
+Stage 3 Compiler
+        │
+        ▼
+ZIGNOS Native Toolchain
+        │
+        ▼
+Full Source Build
+```
+
+The bootstrap binary is not trusted indefinitely: its origin is recorded, hashes
+and signatures are verified, the bootstrap environment is recorded in the build
+attestation, and independent-build verification is pursued. The goal is to
+shrink the dependency on the bootstrap environment and establish a reproducible
+build chain.
+
+## Scope of purity
+
+A "purely functional Linux" does not make the whole OS side-effect free. File
+writes, networking, hardware access, user input, service start-up and time
+lookups are all necessary. ZIGNOS defines purity as follows.
+
+| Layer | Property | Meaning |
+|---|---|---|
+| Package Evaluation | Pure | Recipe evaluation is declarative and pure |
+| Build Execution | Isolated | Only declared inputs; external side effects restricted |
+| Package Store | Immutable | Artifacts are never modified once created |
+| System Configuration | Declarative | System state is generated from the declaration |
+| Runtime | Imperative | Side effects are allowed inside a clear boundary |
+
+The design brings the build and package-management layers close to purely
+functional, rather than pretending the runtime is pure.
+
+## Focus for differentiation
+
+Listing features alone does not create unique value. ZIGNOS focuses on five
+points:
+
+1. **Source-first Architecture** — build from source as a first-class feature, not dependent on binary distribution
+2. **Independent Build Engine** — develop our own build engine
+3. **Reproducible Build Verification** — build in multiple independent environments and verify identical artifacts
+4. **Flexible System Profiles** — generate and switch different system compositions easily
+5. **Modular Architecture** — fold init, libc and compiler choices into the system design
+
+The third is the technical signature we want to stand on.
+
 ## Roadmap
 
 | Stage | Content |
@@ -381,6 +457,30 @@ effort is on the order of one to two years for one person working part-time.
 - The format and verification of third-party build attestations
 - How to resolve collisions between generated `/etc` and files shipped by packages
 - User profiles, remote builders and the cache trust model
+
+## Positioning
+
+```
+ZIGNOS
+Functional Source-Based Linux
+Engineered for Performance. Designed for Independence.
+
+Core Technologies
+- ZPKG          — Functional Package Manager
+- ZIGNOS MENU   — Declarative Package Repository
+- ZIGNOS BUILD  — Isolated Build Engine
+- ZIGNOS SOLVER — Dependency Resolution Engine
+- ZIGNOS STORE  — Immutable Package Storage
+- ZIGNOS SYSTEM — Declarative System Configuration
+
+Core Principles
+- Pure Functional Package Evaluation
+- Source-First Package Building
+- Reproducible Builds
+- Immutable Package Storage
+- Declarative System Management
+- Atomic System Generations
+```
 
 ## Relation to the current system
 
