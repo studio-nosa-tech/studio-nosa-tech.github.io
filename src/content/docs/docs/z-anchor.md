@@ -165,6 +165,12 @@ outputs:
 各出力は**それぞれ依存関係を持ちます**。runtime 出力は runtime 依存だけを引き、
 development 出力は開発用の依存を引く、という出力単位の依存が必要です。
 
+ソースからビルドすると全出力が生成されますが、キャッシュ・GC・導入は出力単位で
+扱えます。`outputsToInstall` でパッケージ名だけを指定したときの既定出力を決め、
+実行ファイルは最初の出力(`bin`)に置く **binaries-first** を原則にします。
+ビルド入力としては `development` 出力を優先し、複数の出力をまとめたい場合は
+`symlinkJoin` 相当を使います。
+
 ### パッケージバリアント
 
 USE フラグ相当の機能をパッケージ名の組合せで表すとレシピが複雑になります。
@@ -243,18 +249,36 @@ AMD64 Linux 上で ARM64 向けの**アプリケーション**をクロスコン
 - Host: aarch64-linux
 - Target: 通常は関係しない
 
-### 依存関係の 4 種類
+### 依存関係の 9 種類
 
-| 依存タイプ | 説明 |
-|---|---|
-| Build Dependency | ビルドマシン上で実行するツール |
-| Host Dependency | 生成物の動作環境に必要な依存 |
-| Target Dependency | コンパイラなどが生成するコードの対象環境に必要な依存 |
-| Runtime Dependency | 実行時に必要な依存 |
+依存 `d` を「d が実行されるプラットフォーム」と「d がコードを生成する対象」の
+2 軸で分類します。`*` はコードを生成しないライブラリ・ツールです。
 
-Target Dependency は、コンパイラやツールチェーンなど **Target を持つパッケージでのみ**
-使います。Build / Host / Target は依存関係の種類ではなくプラットフォームの役割なので、
-内部データモデルではプラットフォームを別フィールドとして持ち、各依存を種類でタグ付けします。
+| 型 | d の host | d の target | 例 |
+|---|---|---|---|
+| `build→*` | build | なし | ビルド用ネイティブツール(cmake) |
+| `build→build` | build | build | ビルド用の初期コンパイラ |
+| `build→host` | build | host | クロスコンパイラ |
+| `build→target` | build | target | target 用ランタイムを生成するツール |
+| `host→*` | host | なし | host 用ライブラリ(glibc、zlib) |
+| `host→host` | host | host | コンパイラのマクロ処理用ライブラリ |
+| `host→target` | host | target | アセンブラ |
+| `target→*` | target | なし | target 用ランタイムライブラリ |
+| `target→target` | target | target | target 用 JIT |
+
+通常のレシピでは、次の別名を使います。
+
+| フィールド | 型 | 意味 |
+|---|---|---|
+| `nativeBuildInputs` | `build→host` | ビルド時に実行するツール |
+| `buildInputs` | `host→*` | 生成物にリンクするライブラリ |
+| `depsBuildBuild` / `depsBuildTarget` | `build→build` / `build→target` | ツールチェーン用 |
+| `depsHostHost` / `depsTargetTarget` | `host→host` / `target→target` | 特殊なツールチェーン用 |
+| `runtime` | `host→*` / `target→*` | 実行時依存 |
+
+Target を扱う依存は、コンパイラやツールチェーンなど **Target を持つパッケージでのみ**
+使います。新しいレシピは宣言漏れをビルド時にエラーにする `strictDeps` を既定にし、
+Legacy レシピは移行のために緩めます。
 
 ### 依存関係の分類と循環
 
@@ -306,35 +330,51 @@ abi:
 
 | ID | 対象 |
 |---|---|
-| Source Hash | ソースアーカイブ・パッチ |
+| Source Hash | ソースアーカイブ・パッチ(固定出力) |
 | Recipe Hash | レシピと評価結果 |
 | Derivation ID | すべてのビルド入力の識別 |
-| Output Hash | 実際の成果物の内容 |
+| Output Hash | 実際の成果物の内容(検証・証明書用) |
 
 `Derivation ID` は、ソース・レシピ・依存・ツールチェーン(コンパイラ、リンカ、
 libc の**ストアパス**であり、バージョン文字列ではない)・ビルドフラグ・
 プラットフォーム・環境変数・評価器のバージョンを入力にします。同じ GCC 15 でも
-ビルド構成が違えば出力が変わるため、ツールチェーンの Output Hash を含めます。
+ビルド構成が違えば出力が変わるため、ツールチェーンのストアパスを含めます。
 
 **出力に影響しうるものはすべて入力に含め、影響してはいけないものは固定する**のが
 境界の規則です。並列ビルド数、壁時計時刻、ホスト名、ロケール、TZ、umask、
 ファイルシステムの挙動は固定します。`-march=native` は禁止し、CPU 機能が必要なら
 明示的な入力にします。
 
-### 循環参照と登録
+### アドレス方式
 
-Output Hash からストアパスを決める場合、出力に自分の最終ストアパスが埋め込まれると
-循環します(Output Hash → ストアパス → ビルド → 成果物 → Output Hash)。
+ストアパスの決め方は 3 つに分けます。
 
-そのため、ビルドは最終ストアパスではなく**一時的な作業領域**
-(`/zignos/build/<derivation-id>/`)で行います。出力を正規化(ビルドパスの除去、
-`SOURCE_DATE_EPOCH` の固定、決定的なメタデータ)し、Output Hash を計算してから
-ストアへ登録します。自分自身のパスを埋め込む成果物はプレースホルダを使ってビルドし、
-登録時に最終パスへ書き換えます。
+| 方式 | ストアパス | 用途 |
+|---|---|---|
+| Fixed-output | Source Hash(正規化アーカイブ) | ソース取得 |
+| Input-addressed(既定) | `Hash(Derivation ID, output name)` | 通常のビルド |
+| Content-addressed(任意) | Output Hash | 重複排除・早期切断 |
 
-**Output Hash はビルド前には確定しません。Derivation ID と Output Hash を
-混同しないこと。** Derivation ID はビルドグラフ・キャッシュ照合・証明書に、
-Output Hash はストアパスと内容の検証に使います。
+**既定は入力アドレス方式**です。ストアパスがビルド前に確定するため、成果物が
+自分のパスを埋め込んでも循環せず、プレースホルダの書き換えが不要になります。
+キャッシュ照合は Derivation ID で行い、Output Hash で内容を検証します。
+
+内容アドレス方式は、Output Hash からストアパスを決めます。同一内容が同一パスに
+なり、重複排除と早期切断が可能ですが、自己参照の書き換えが必要です。テキストと
+して発見できる自己参照だけを扱い、JAR や zip、バイナリブロブなど非テキストの
+自己参照を含むパッケージは入力アドレス方式にフォールバックします。レシピで
+`addressing: content` を指定した場合だけ有効にします。
+
+**Output Hash は常に記録します。** 入力アドレス方式でも、メタデータ・ビルド証明書・
+キャッシュ検証・`zpkg verify` で使います。Output Hash はビルド前には確定しません。
+Derivation ID と混同しないこと。
+
+### 参照の記録
+
+ビルド後の成果物を走査し、含まれるストアパスを **Reference Set** として記録します。
+実行時クロージャは Output と Reference Set から計算します。ELF の `DT_NEEDED`
+だけでなく、スクリプト・設定ファイル・バイナリ内の文字列も走査します。参照の記録は
+GC の到達可能性と、キャッシュ取り込み時の整合性検査に使います。
 
 ### 動的リンクとストアパス
 
@@ -358,6 +398,11 @@ KCM、GIO モジュール、NSS、PAM)は `DT_NEEDED` に現れません。プ�
 この統合が欠けると、ビルドは通ってもスクリーンキャストや日本語入力が動かない、
 といった形で表面化します。
 
+ビルドの fixup 段階では、`DT_NEEDED` がすべて RUNPATH から解決でき、実ファイルが
+存在することを検証します。外部由来のバイナリは自動的に patchelf し、shebang を
+ストアの interpreter に書き換えます。デバッグ情報は別出力に分離し、出力に含まれる
+ストアパスを走査して、許可されない参照がないか確認します。
+
 ### GC の安全性
 
 `zpkg gc` が消してよいストアパスは、**GC ルートからの到達可能性**だけで決めます。
@@ -371,10 +416,16 @@ KCM、GIO モジュール、NSS、PAM)は `DT_NEEDED` に現れません。プ�
 | ビルド中・導入中の成果物 | 進行中のプランとトランザクション |
 | 手動保持 | 明示的に残したストアパス |
 | リモートビルダー参照 | 配布中・配布予定の成果物 |
+| 実行中のプロセス | 実行中バイナリが参照するストアパス |
 
 既定は dry-run で、削除は `zpkg gc --delete` の明示操作です。GC はビルド・更新と
 ロックで排他し、ロックが取れない場合は更新を待たせず GC を中止します。mark 開始時に
 ルート一覧をスナップショットし、GC 中に増えたルートを取りこぼしません。
+
+`--free-space`(指定容量が空くまで削除)、`--delete-generations`(古い世代の削除)、
+`--list-busy`(実行中プロセスの参照)、`--verify=contents,repair`(内容の検証と修復)、
+`zpkg store optimise`(同一内容のハードリンク化)、`zpkg store diff-closures`
+(世代間の差分)も用意します。
 
 ## 既存パッケージを変更しない
 
@@ -450,6 +501,30 @@ ZPKG → ZIGNOS SOLVER → Derivation ID
 証明書が必要です。鍵の失効・期限切れ・ローテーション・侵害時の復旧手順も運用として
 決めます。
 
+キャッシュの移送には、ファイル種別・内容・symlink を決定的な順序で並べた
+`zignos-archive` を使います。所有者・パーミッションは別メタデータに分離し、
+内容ハッシュとツリーハッシュを分けます。メタデータにはストアパス、Derivation ID、
+Output Hash、Reference Set、サイズ、署名を含めます。署名は Ed25519 で、
+`1;<store-path>;<output-hash>;<size>;<references>` を署名対象にします。
+`require-sigs = true` を既定にし、信頼した鍵で検証します。Fixed-output(ソース)は
+内容ハッシュで検証できるため署名を省略できます。`zpkg key`、`zpkg archive`、
+`zpkg copy`、`zpkg publish` を用意します。
+
+## セキュリティ更新
+
+セキュリティ更新だけを高速に配布するために、**graft** を限定採用します。graft は
+依存パッケージを再ビルドせず、既存の成果物が参照するライブラリのストアパスを
+修正版へ置き換えます。
+
+- レシピに `replacement` を宣言し、`zpkg upgrade --security` で graft 版を選ぶ
+- 既存のストアパスは変更せず、新しい graft 成果物を作る
+- 共有ライブラリは同じ SONAME で ABI 互換であることを必須にする
+- 適用した graft は世代に記録し、`zpkg system describe` で表示する
+- `--no-grafts` で無効化し、純粋な再ビルドを検証できる
+- 通常のバージョンアップには使わず、セキュリティ更新に限定する
+
+graft は純粋性を完全には保たないため、再現性の検証では「graft なし」を正とします。
+
 ## ビルドシステムの設計
 
 ビルド中にホスト OS を勝手に参照できないようにします。
@@ -498,6 +573,21 @@ Build Root
 └── output/   dedicated output
 ```
 
+### デーモンとビルド用ユーザー
+
+ストアへの書き込みとビルドを**特権デーモン**に集約し、ビルドは専用の
+**ビルド用ユーザー**で実行します。ビルドプロセスがストアを直接改ざんしたり、
+他のビルドと干渉したりすることを防ぎます。
+
+- ストアは root 所有。ビルド用ユーザーは直接書き込めない
+- 同時ビルドごとに別 UID を使う
+- ビルドは Build Root だけを見せ、ホストの `/usr` と `/etc` を見せない
+- ネットワークは既定で遮断し、Fixed-output(ソース取得)だけ許可する
+- 出力はデーモンが検証してからストアへ登録する
+- `max-jobs`、`cores`、`max-silent-time`、`timeout` を設定できる
+- ビルド中のストアパスは一時ルートとして GC から保護する
+- 非特権デーモン + user namespace の rootless モードも用意する
+
 ### 現行サンドボックスとの差分
 
 | 現行仕様 | Z-Anchor で必要な仕様 |
@@ -537,16 +627,18 @@ OS 全体を設定ファイルで定義します(概念的な疑似コード)。
 ```scheme
 (operating-system
   (host-name "zignos-machine")
+  (state-version "2026.12")
 
   (kernel
-    (package "linux")
-    (version "6.x"))
+    (package linux)
+    (arguments '("quiet" "zignos.lang=ja")))
 
   (bootloader
-    (type "grub"))
+    (type 'grub)
+    (targets '("/boot"))
+    (configuration-limit 20))
 
-  (init
-    (type "openrc"))
+  (init (type 'openrc))          ; または 'finit
 
   (users
     (user
@@ -554,14 +646,24 @@ OS 全体を設定ファイルで定義します(概念的な疑似コード)。
       (groups '("wheel" "video" "audio"))))
 
   (packages
-    '("zsh" "git" "vim" "mesa" "firefox"))
+    (cons* zsh git vim mesa firefox
+           %base-packages))
 
   (services
-    '("sshd" "network-manager" "dbus")))
+    (cons* (service openssh-service-type
+                    (openssh-configuration
+                      (port-number 22)))
+           %base-services)))
 ```
 
 この設定から ZIGNOS SYSTEM が必要なパッケージとサービスを解決し、
-システム全体を生成します。
+システム全体を生成します。設定はレコード + サービス拡張で構成し、サービス型は
+他のサービス型に設定を提供できます。`%base-services` と `%base-packages` を
+用意し、利用者は差分だけを書きます。
+
+`state-version` はパッケージの版ではなく、永続データの形式の版です。サービスは
+これを見てデータ移行を行います。世代を戻しても `/var` は戻らないため、移行後的
+データの互換性は保証しません。
 
 ### /etc の管理
 
@@ -589,6 +691,19 @@ OS 全体を設定ファイルで定義します(概念的な疑似コード)。
 編集した場合は差分を **Local Override** として記録し、`zpkg system rebuild` は
 黙って上書きせず衝突として一覧表示します。解決は「システム定義へ取り込む」
 「`--overwrite` で宣言に戻す」「3-way merge」のいずれかを明示的に選びます。
+
+切り替えは `/etc/static` の間接参照で行います。`/etc/static` を新しい世代の
+`etc` ツリーへ原子的に差し替え、宣言ファイルは `/etc/<path>` から
+`/etc/static/<path>` への symlink にします。モードや所有者が必要なファイルは
+コピーし、`/etc/.clean` で管理します。`/bin/sh` や `/usr/bin/env` などの特殊
+ファイルは `special-files` サービスで作ります。
+
+ユーザーとグループは、アカウントの一覧を宣言し、パスワードは可変にします。
+`mutable-users = true` では宣言されたアカウントを既存の `/etc/passwd` /
+`/etc/group` にマージし、既存のパスワードを変更しません。UID/GID は
+`/var/lib/zignos/uid-map` / `gid-map` に記録し、削除・再作成でも同じ ID を
+再利用できるようにします。`/etc` 全体を overlayfs で切り替える方式は、上級者向けの
+選択肢として用意します。
 
 ### /var と永続データ
 
@@ -626,7 +741,41 @@ sudo zpkg system rollback     # 前の世代へ戻す
 sudo zpkg system switch 2     # 特定の世代へ切り替える
 ```
 
-カーネル、initramfs、ブートローダー設定も世代と対応させます。
+カーネル、initramfs、ブートローダー設定も世代と対応させます。世代番号は単調増加し、
+削除しても再利用しません。ブートローダーには現在と過去の世代を書き、古いエントリは
+`configuration-limit`(既定 20)を超えたら削除します。
+
+### 切り替えモード
+
+| モード | ブートローダー | 実行中のシステム | 用途 |
+|---|---|---|---|
+| `system build` | 変更しない | 変更しない | 成果物だけ作る |
+| `system boot` | 次の起動に設定 | 変更しない | 再起動して切り替える |
+| `system switch` | 次の起動に設定 | activation + サービス差分 | 今すぐ切り替える |
+| `system test` | 変更しない | activation + サービス差分 | 試すだけ |
+| `system dry-activate` | 変更しない | 変更内容を表示 | 事前確認 |
+| `system rollback` | 前の世代を既定に | 必要なら live 切り替え | 戻す |
+
+`switch` はブートローダーを先に更新し、ストアを同期してから実行中のシステムを
+切り替えます。`boot` は実行中のシステムを変更しないため、カーネル更新や失敗が
+怖いときに使います。
+
+### サービスの差分適用
+
+`switch` / `test` では、現在のサービス状態と新しい世代のサービス定義を比較し、
+必要な操作だけを行います。サービス定義には `reload-if-changed`、
+`restart-if-changed`、`stop-if-changed`、`reload-triggers`、`restart-triggers`
+を持たせます。
+
+- 追加されたサービスは start、削除されたサービスは stop する
+- 定義が同じサービスは触らない
+- 依存サービスが再起動されたら、依存側も必要に応じて再起動する
+- 起動順序が早いサービスは、通常のサービスより先に再起動する
+- 失敗したサービスは一覧表示し、全体の切り替えを失敗扱いにしない
+
+実行順序は、削除・停止 → activation → reload → restart → start です。
+`dry-activate` は同じ差分計算だけを行い、実行はしません。`/var` は世代切り替えの
+対象外なので、データ移行後は古い世代のサービスが読めない可能性があります。
 
 ### 原子的切り替えの仕様
 
@@ -678,6 +827,38 @@ stable / testing / unstable は維持します。ただし、単なるバージ�
 更新時は Git コミットやマニフェストのハッシュを記録し、過去の環境を同じ
 レシピ集合から再構築できるようにします。
 
+### チャンネルロックと来歴
+
+使用するチャンネルは `channels.lock` に固定します。
+
+```json
+{
+  "schema": "zignos.channels/1",
+  "channels": [
+    {
+      "name": "stable",
+      "url": "https://github.com/studio-nosa-tech/zignos-recipes",
+      "commit": "<40-hex>",
+      "tree_hash": "<sha256>",
+      "introduction": {
+        "commit": "<最初の署名済みコミット>",
+        "key": "<Ed25519 公開鍵>"
+      }
+    }
+  ]
+}
+```
+
+- `zpkg sync --lock` はロックに固定されたコミットだけを取得する
+- `zpkg system rebuild --from-lock` は同じレシピ集合を再現する
+- `zpkg describe` は現在のチャンネル・コミット・ツリーハッシュを表示する
+- `zpkg time-machine --lock` は過去のロックでコマンドを実行する
+- レシピツリーはコミットごとに署名し、`introduction` の鍵で検証する
+- `configuration.scm` と `channels.lock` をシステム成果物に含め、来歴を残す
+
+署名のないチャンネルは開発用としてのみ許可し、システムには使いません。鍵の
+ローテーションは、旧鍵で署名した移行コミットで行います。
+
 ## コマンド
 
 | コマンド | 機能 |
@@ -685,18 +866,34 @@ stable / testing / unstable は維持します。ただし、単なるバージ�
 | `zpkg build` | パッケージをビルド |
 | `zpkg install` | パッケージをシステムに追加 |
 | `zpkg remove` | パッケージを構成から除外 |
-| `zpkg sync` | MENU の定義を取得 |
+| `zpkg sync` | MENU の定義を取得(`--lock` で固定) |
+| `zpkg pull` | レシピと zpkg 自体を更新 |
 | `zpkg upgrade` | システム全体を更新 |
 | `zpkg search` | パッケージ検索 |
 | `zpkg info` | パッケージ情報 |
 | `zpkg dependencies` | 依存関係表示 |
 | `zpkg graph` | ビルドグラフ表示 |
+| `zpkg explain` | 依存・選択理由の説明 |
 | `zpkg verify` | 成果物の検証 |
-| `zpkg store` | ストア管理 |
-| `zpkg gc` | 不要な成果物の削除 |
-| `zpkg system rebuild` | システム再構築 |
+| `zpkg describe` | チャンネル・コミットの表示 |
+| `zpkg shell` | 一時的な開発環境 |
+| `zpkg profile` | ユーザープロファイルの操作 |
+| `zpkg system build` | システム成果物をビルド |
+| `zpkg system boot` | 次の起動に設定 |
+| `zpkg system switch` | 実行中に切り替え |
+| `zpkg system test` | ブートローダーを変えずに試す |
+| `zpkg system dry-activate` | 変更内容の表示 |
+| `zpkg system rollback` | 前の世代へ戻す |
 | `zpkg system generations` | 世代一覧 |
-| `zpkg system rollback` | ロールバック |
+| `zpkg system describe` | 現在の世代の来歴 |
+| `zpkg system diff-generations` | 2 世代の差分 |
+| `zpkg system vm` / `container` | 検証用の VM・コンテナ |
+| `zpkg store` | ストア管理(`verify` / `repair` / `optimise` / `size`) |
+| `zpkg gc` | 不要な成果物の削除(`--free-space` など) |
+| `zpkg challenge` | 複数キャッシュとローカルビルドの比較 |
+| `zpkg test` | QEMU / コンテナでシステムテスト |
+| `zpkg pack` / `copy` / `archive` / `publish` | 配布と移送 |
+| `zpkg key` | 署名鍵の生成・認証 |
 
 `sudo zpkg install firefox` の内部処理:
 
@@ -713,11 +910,25 @@ stable / testing / unstable は維持します。ただし、単なるバージ�
 
 ```sh
 zpkg build firefox --from-source
-zpkg build firefox --no-cache
+zpkg build firefox --no-cache --rounds 2
+zpkg build firefox --check
 zpkg graph firefox
 zpkg explain firefox
 zpkg verify firefox
+zpkg challenge firefox
+zpkg system vm --config ./system.scm
 ```
+
+### プロファイルと開発環境
+
+ユーザーごとのプロファイルは世代を持ち、`zpkg profile rollback` で戻せます。
+`manifest.scm` はパッケージ集合を宣言し、固定には `channels.lock` を併用します。
+`zpkg profile export-manifest` で現在のプロファイルから manifest を生成できます。
+
+`zpkg shell` はプロファイルを変更せずに一時環境を作ります。`--pure` で環境変数を
+初期化し、`--container` でホストから隔離できます。`ZIGNOS_ENVIRONMENT` に一時
+環境のパスを設定し、プロファイルの `etc/profile.d` で `PATH` などを設定します。
+`zpkg pack` は依存を含む再配置可能なバンドルを作ります。
 
 ## Init / Kernel / Bootloader と世代
 
@@ -785,12 +996,26 @@ Trusted Bootstrap Environment
         Full ZIGNOS Build
 ```
 
-これは概念図で、実際には GCC の段階的ビルドや一時的な libc・ヘッダーの構築順序を
-さらに分解する必要があります。最初に対応するツールチェーンは **1 つに絞り**
-(GCC を想定)、LLVM/Clang は後から別経路として追加します。
+これは Track A(信頼済み seed から始める実用 Bootstrap)の概念図で、実際には
+GCC の段階的ビルドや一時的な libc・ヘッダーの構築順序をさらに分解する必要が
+あります。最初に対応するツールチェーンは **1 つに絞り**(GCC を想定)、
+LLVM/Clang は後から別経路として追加します。
 
 Bootstrap 環境を無制限に信頼せず、出所の記録、ハッシュと署名の検証、ビルド証明書
 への記録、独立ビルドによる検証を進めます。
+
+### 二段構え
+
+- **Track A(短期)**: 信頼済みの Bootstrap seed を固定出力として取得し、
+  Binutils / Headers / Compiler / libc / GCC を段階的にビルドする。最終ツール
+  チェーンが seed を参照していないことを検証する。seed は `bootstrap.lock` に
+  ハッシュと出所を記録し、恒久的な信頼対象にしない
+- **Track B(長期)**: さらに小さな seed から Mes / Gash を経由するフルソース
+  Bootstrap。x86_64 で確立してから ARM64 へ展開する
+
+Track B が完成するまでは Track A を使い、Track A の成果物にも「seed 由来」で
+あることを証明書に記録します。どの seed からどの段階を経てツールチェーンが
+作られたかを、ビルド証明書の連鎖で辿れるようにします。
 
 ## 純粋性の範囲
 
@@ -857,11 +1082,15 @@ BUILD はプランと入力だけを消費し、依存解決や取得は行い�
         "src": {"url": "https://example.org/zlib-1.3.2.tar.gz", "sha256": "..."}
       },
       "dependencies": {
-        "build": [],
-        "host": [],
-        "target": [],
+        "depsBuildBuild": [],
+        "nativeBuildInputs": [],
+        "depsBuildTarget": [],
+        "depsHostHost": [],
+        "buildInputs": [],
+        "depsTargetTarget": [],
         "runtime": []
       },
+      "addressing": "input",
       "outputs": ["out", "dev"],
       "env": {"SOURCE_DATE_EPOCH": "1700000000"}
     }
@@ -869,9 +1098,13 @@ BUILD はプランと入力だけを消費し、依存解決や取得は行い�
   "edges": [["<id>", "<id>"]],
   "order": ["<id>"],
   "reuse": ["/zignos/store/<hash>-glibc-2.x"],
-  "register": "output-hash"
+  "register": "metadata"
 }
 ```
+
+`addressing` は `fixed` / `input` / `content` のいずれかで、既定は `input`。
+`register: metadata` は、Output Hash・Reference Set・Derivation ID・証明書を
+メタデータに記録することを意味します。
 
 ### Cross Compilation
 
@@ -886,10 +1119,10 @@ GC・`/etc`・`/var`・ビルド証明書の詳細は、それぞれ上の節で
 
 | # | 課題 | 状態 |
 |---|---|---|
-| P0-1 | Derivation ID とストアパスの循環・依存モデル | 解決(4 ハッシュと一時領域方式) |
-| P0-2 | Build / Host / Target の定義不足 | 解決(プラットフォーム役割と依存種別を分離) |
+| P0-1 | Derivation ID とストアパスの循環・依存モデル | 解決(4 ハッシュと 3 アドレス方式。既定は入力アドレス) |
+| P0-2 | Build / Host / Target の定義不足 | 解決(9 分類。クロス設計を採用) |
 | P0-3 | ビルドの純粋性と custom スクリプトの矛盾 | 解決(3 レベル) |
-| P0-4 | Bootstrap の具体的な依存関係 | 解決(Bootstrap DAG) |
+| P0-4 | Bootstrap の具体的な依存関係 | 解決(Bootstrap DAG と二段構え) |
 | P0-5 | システム世代の原子的切り替え方法 | 解決(切り替え仕様) |
 
 ### P1 設計課題
@@ -903,26 +1136,75 @@ GC・`/etc`・`/var`・ビルド証明書の詳細は、それぞれ上の節で
 | P1-5 | 現行レシピの Shell 契約と新レシピ形式の衝突 | 解決(3 タイプの並行サポート) |
 | P1-6 | 現行サンドボックスをそのまま継承できない | 解決(Build Root と差分) |
 | P1-7 | 現行の再現可能ビルド検証を過大評価しない | 解決(3 レベルと比較対象) |
-| P1-8 | /etc の扱いが不足している | 解決(3 分類と Local Override) |
+| P1-8 | /etc の扱いが不足している | 解決(3 分類・/etc/static・mutable users) |
 | P1-9 | /var と永続データの扱いがない | 解決(レイアウトとロールバック方針) |
-| P1-10 | 動的リンクとストアパスの関係が不明 | 解決(ELF・RPATH と dlopen 対応) |
+| P1-10 | 動的リンクとストアパスの関係が不明 | 解決(ELF・RUNPATH 検証・dlopen 対応) |
 | P1-11 | Store GC の安全性が不足 | 解決(GC ルートと mark-and-sweep) |
-| P1-12 | パッケージ署名とビルド証明書の情報モデルが不十分 | 解決(対象別の検証モデル) |
+| P1-12 | パッケージ署名とビルド証明書の情報モデルが不十分 | 解決(対象別の検証モデルと署名形式) |
 | P1-13 | OpenRC と Finit を同じ抽象化で扱えるとは限らない | 解決(能力ベースのサービス定義) |
+
+### 先行事例研究で追加した課題
+
+| # | 課題 | 状態 |
+|---|---|---|
+| P1-14 | ストアのアドレス方式と自己参照の扱い | 解決(fixed / input / content) |
+| P1-15 | 依存モデルがクロスコンパイルに不足 | 解決(9 分類) |
+| P1-16 | ストアを守るデーモンとビルド用ユーザーがない | 解決(デーモン + ビルド用ユーザー) |
+| P1-17 | 起動中の切り替えとサービス差分の仕様がない | 解決(switch / boot / test / dry-activate) |
+| P1-18 | チャンネルの固定と来歴の記録がない | 解決(channels.lock と introduction) |
+| P1-19 | セキュリティ更新(graft)の扱いがない | 解決(限定採用) |
+| P1-20 | Bootstrap の信頼モデルが一択になっている | 解決(二段構え) |
+| P1-21 | ユーザー・グループの可変性と ID の安定性 | 解決(mutable users と ID マップ) |
+| P1-22 | キャッシュのアーカイブ形式と署名の詳細 | 解決(zignos-archive と Ed25519) |
+
+## 先行事例から学んだ設計
+
+Z-Anchor は、関数型パッケージ管理の先行実装を調査し、実績のある部品を選んで
+再構成しています。名前は出さず、設計上の教訓だけをまとめます。
+
+- **ストアのアドレス方式**: 通常のビルドは入力アドレスを既定にし、Output Hash は
+  検証用に記録する。内容アドレスは自己参照の制約があるため任意機能にする
+- **依存の 9 分類**: ビルド・実行・生成対象の 2 軸で依存を分類し、クロス
+  コンパイルとツールチェーンを正しく扱う
+- **デーモンとビルド用ユーザー**: ストアの所有とビルドを分離し、ビルドがストアを
+  直接壊せないようにする
+- **`/etc/static` と可変ユーザー**: 宣言ファイルを symlink し、ユーザー情報は
+  既存とマージする。UID/GID を安定化する
+- **activation とサービス差分**: switch / boot / test / dry-activate を用意し、
+  変更されたサービスだけ reload / restart する
+- **サービス拡張**: サービス型が他のサービス型に設定を提供する。グローバルな
+  fixpoint のマージは使わない
+- **チャンネルロックと来歴**: レシピ集合のコミットとハッシュを固定し、設定と
+  一緒にシステムへ残す
+- **署名付きアーカイブ**: 決定的なアーカイブと Ed25519 署名でキャッシュを配布する
+- **graft の限定採用**: セキュリティ更新だけ、依存を再ビルドせず参照を差し替える。
+  `--no-grafts` で純粋な再ビルドも検証できる
+- **二段構えの Bootstrap**: 信頼済み seed から始め、フルソース Bootstrap を
+  長期目標にする
+- **独立ビルド検証**: 複数の環境・キャッシュの結果を比較する `challenge` を用意する
+
+一方で、次のものは採用しません。
+
+- グローバルな fixpoint によるモジュールマージ(無限再帰・評価コスト・
+  エラーメッセージの複雑さ)
+- 内容アドレス方式の既定採用(自己参照の非テキスト表現に弱い)
+- graft の常用(純粋性と再現性を損なう)
+- `/etc` overlay の既定採用(カーネルとユーザー管理の前提が重い)
+- サンドボックスの暗黙のフォールバック(隔離できない場合は失敗させる)
 
 ## ロードマップ
 
 | 段階 | 内容 |
 |---|---|
-| M0 | コンポーネント分割・レシピ形式・CLI の設計確定 |
-| M1 | ストア + ハッシュ + サンドボックスの PoC。2 回ビルドして同一 Output Hash |
+| M0 | コンポーネント分割・レシピ形式・CLI の設計確定。アドレス方式と依存 9 分類 |
+| M1 | ストア + ハッシュ + サンドボックスの PoC。デーモン + ビルド用ユーザー、2 回ビルドして同一 Output Hash |
 | M2 | ソルバの独立。既存 SAT を ZIGNOS SOLVER として切り出し |
 | M3 | 宣言型レシピへの移行(代表 20 レシピ) |
-| M4 | glibc / gcc / binutils をストアでブートストラップ |
+| M4 | glibc / gcc / binutils をストアでブートストラップ。seed 参照の検査 |
 | M5 | カーネル + OpenRC + eudev で起動する最小システム。世代切替とロールバック |
-| M6 | 宣言的システムと `/etc` 生成 |
+| M6 | 宣言的システムと `/etc` 生成。`/etc/static` と mutable users |
 | M7 | Qt / KF6 / Plasma をストア化し、Live ISO を世代から生成 |
-| M8 | 全レシピ移行、キャッシュ、GC、署名、ビルド証明書 |
+| M8 | 全レシピ移行、キャッシュ、GC、署名、ビルド証明書、graft、`challenge`、プロファイル、システムテスト |
 
 M5 までで「動く純粋関数型 ZIGNOS」が見える想定です。全体は一人・片手間で
 1〜2 年規模の作業になります。
@@ -930,11 +1212,11 @@ M5 までで「動く純粋関数型 ZIGNOS」が見える想定です。全体�
 ## 検討中の論点
 
 - **レシピ言語**(Guile Scheme / Nix Language / Dhall / 独自 DSL)と**設定言語**
-- Derivation ID と Output Hash の併用方法(グラフ計算と early cutoff)
 - ソルバと ZPKG の API 境界
 - 標準ビルドシステムで表現できないパッケージの custom ビルドの範囲
 - 第三者ビルド証明書の形式と検証方法
-- ユーザープロファイル、リモートビルダー、キャッシュの信頼モデル
+- リモートビルダーとキャッシュの信頼モデルの詳細
+- graft をどのパッケージに許すかの運用ポリシー
 
 ## 位置づけ
 
