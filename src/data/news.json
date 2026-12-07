@@ -4,10 +4,10 @@
       "date": "2026-12-07",
       "href": "/news/2026-12-07/",
       "href_en": "/en/news/2026-12-07/",
-      "title_ja": "ZIGNOS を純粋関数型へ — アーキテクチャ変更の可能性を検討",
-      "title_en": "ZIGNOS may become purely functional — an architecture change under consideration",
-      "summary_ja": "入力からシステム全体を再構成する純粋関数型アーキテクチャを検討しています。不変ストア、明示的な依存、ハッシュ管理、世代切替。決定ではなく、設定言語を含む論点は検討中です。",
-      "summary_en": "We are considering a purely functional architecture that rebuilds the whole system from its inputs: immutable store, explicit dependencies, hash-managed outputs and generations. It is not a decision; the open questions, including the configuration language, are still being studied."
+      "title_ja": "Project Z-Anchor — 純粋関数型アーキテクチャの検討",
+      "title_en": "Project Z-Anchor — considering a purely functional architecture",
+      "summary_ja": "Project Z-Anchor として、入力からシステム全体を再構成する純粋関数型アーキテクチャを検討しています。不変ストア、明示的な依存、ハッシュ管理、世代切替。決定ではなく、設定言語を含む論点は検討中です。",
+      "summary_en": "As Project Z-Anchor, we are considering a purely functional architecture that rebuilds the whole system from its inputs: immutable store, explicit dependencies, hash-managed outputs and generations. It is not a decision; the open questions, including the configuration language, are still being studied."
     },
     {
       "date": "2026-12-06",

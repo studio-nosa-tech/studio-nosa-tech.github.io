@@ -136,7 +136,7 @@ export default defineConfig({
             { label: '署名と検証', translations: { en: 'Signing and verification' }, slug: 'docs/signing' },
             { label: 'ビルド隔離', translations: { en: 'Build sandbox' }, slug: 'docs/build-sandbox' },
             { label: '再現可能ビルド', translations: { en: 'Reproducible builds' }, slug: 'docs/reproducibility' },
-            { label: '純粋関数型アーキテクチャ (構想)', translations: { en: 'Functional architecture (concept)' }, slug: 'docs/design-functional' },
+            { label: 'Project Z-Anchor (構想)', translations: { en: 'Project Z-Anchor (concept)' }, slug: 'docs/z-anchor' },
             { label: 'リリースマニフェスト', translations: { en: 'Release manifest' }, slug: 'docs/release-manifest' },
             { label: 'ロードマップ', translations: { en: 'Roadmap' }, slug: 'docs/roadmap' },
           ],

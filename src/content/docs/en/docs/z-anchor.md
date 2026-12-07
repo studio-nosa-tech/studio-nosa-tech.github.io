@@ -1,6 +1,6 @@
 ---
-title: Functional architecture (concept)
-description: A concept for turning ZIGNOS into a distribution whose whole system can be rebuilt from its inputs — immutable store, explicit dependencies, hash-managed outputs and generations.
+title: Project Z-Anchor — functional architecture (concept)
+description: "Project Z-Anchor — a concept for turning ZIGNOS into a distribution whose whole system can be rebuilt from its inputs: immutable store, explicit dependencies, hash-managed outputs and generations."
 ---
 
 :::caution[Under consideration]
@@ -11,6 +11,7 @@ current ZIGNOS (2026.12.06) keeps managing packages with zpkg as before.
 
 A concept for moving ZIGNOS from "a distribution that writes packages into
 `/usr`" to **a distribution whose whole system can be rebuilt from its inputs**.
+We call this concept **Project Z-Anchor**.
 
 - The same inputs (sources, dependencies, build script, environment) give the
   same result

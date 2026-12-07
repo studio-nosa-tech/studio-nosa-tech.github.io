@@ -3,13 +3,13 @@ import PageLayout from '../../layouts/PageLayout.astro';
 ---
 
 <PageLayout
-  title="ZIGNOS を純粋関数型へ — アーキテクチャ変更の可能性を検討 — ZIGNOS"
-  description="ZIGNOS を、入力からシステム全体を再構成できる「純粋関数型」アーキテクチャへ変更する可能性を検討しています。不変ストア、明示的な依存、ハッシュ管理、世代切替。"
+  title="Project Z-Anchor — ZIGNOS を純粋関数型へ、アーキテクチャ変更の可能性を検討 — ZIGNOS"
+  description="Project Z-Anchor — ZIGNOS を、入力からシステム全体を再構成できる「純粋関数型」アーキテクチャへ変更する可能性を検討しています。不変ストア、明示的な依存、ハッシュ管理、世代切替。"
 >
   <div class="wrap">
     <section class="page-hero">
-      <span class="eyebrow">PROJECT · ARCHITECTURE</span>
-      <h1>純粋関数型アーキテクチャの検討</h1>
+      <span class="eyebrow">PROJECT · Z-ANCHOR</span>
+      <h1>Project Z-Anchor</h1>
       <p>2026-12-07</p>
     </section>
 
@@ -18,7 +18,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
         <strong>これは決定ではなく、可能性の話です。</strong>
         実装は未着手で、設定言語を含む主要な選択肢はまだ決まっていません。
         現行の ZIGNOS (2026.12.06) は従来どおり zpkg でパッケージを管理します。
-        検討内容は <a href="/docs/design-functional/">純粋関数型アーキテクチャ(構想)</a>
+        検討内容は <a href="/docs/z-anchor/">純粋関数型アーキテクチャ(構想)</a>
         にまとめています。
       </div>
 
@@ -26,7 +26,8 @@ import PageLayout from '../../layouts/PageLayout.astro';
       <p>
         ZIGNOS は、パッケージを <code>/usr</code> へ書き込む従来のディストリです。
         これを、<strong>入力からシステム全体を再構成できるディストリ</strong>へ
-        変える可能性を検討しています。同じ入力からは同じ結果が得られ、結果は
+        変える可能性を検討しています。この構想を **Project Z-Anchor** と呼びます。
+        同じ入力からは同じ結果が得られ、結果は
         ハッシュで識別され、システムは世代として丸ごと切り替わり、
         いつでも前の状態に戻せます。
       </p>
@@ -80,7 +81,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
       <h2>これから</h2>
       <p>
         設定言語などの論点を決めるところからです。進展があれば
-        <a href="/docs/design-functional/">純粋関数型アーキテクチャ(構想)</a> と
+        <a href="/docs/z-anchor/">純粋関数型アーキテクチャ(構想)</a> と
         <a href="/docs/roadmap/">ロードマップ</a> を更新し、ニュースでお知らせします。
       </p>
     </div>
