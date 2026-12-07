@@ -61,6 +61,17 @@ import PageLayout from '../../layouts/PageLayout.astro';
         土台として使います。現行リリースは移行完了までそのまま利用できます。
       </p>
 
+      <h2>コンポーネントの再編</h2>
+      <p>
+        OS 全体の宣言的設定(<strong>ZIGNOS SYSTEM</strong>)の下に、パッケージ定義
+        (<strong>ZIGNOS MENU</strong>)、ビルド(<strong>ZIGNOS BUILD</strong>)、
+        依存解決とビルドグラフ(<strong>ZIGNOS SOLVER</strong>)、フロントエンド
+        (<strong>ZPKG</strong>)を置きます。とくに <strong>ZIGNOS SOLVER を ZPKG から
+        独立</strong>させ、ZPKG は取得・導入・問い合わせに集中します。ストアは
+        コンテンツアドレス、システムは世代(<strong>ZIGNOS GENERATIONS</strong>)で
+        管理します。
+      </p>
+
       <h2>まだ決めていないこと</h2>
       <ul>
         <li><strong>設定言語</strong> — TOML + モジュール / Scheme / Nix 互換 DSL を比較中</li>

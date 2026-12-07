@@ -66,6 +66,18 @@ import PageLayout from '../../../layouts/PageLayout.astro';
         completes.
       </p>
 
+      <h2>Restructured components</h2>
+      <p>
+        Under the declarative system configuration (<strong>ZIGNOS SYSTEM</strong>)
+        sit package definitions (<strong>ZIGNOS MENU</strong>), builds
+        (<strong>ZIGNOS BUILD</strong>), dependency resolution and build graphs
+        (<strong>ZIGNOS SOLVER</strong>) and the frontend (<strong>ZPKG</strong>).
+        In particular, <strong>ZIGNOS SOLVER becomes independent of ZPKG</strong>,
+        leaving ZPKG to fetching, installation and queries. The store is
+        content-addressed, and the system is managed as generations
+        (<strong>ZIGNOS GENERATIONS</strong>).
+      </p>
+
       <h2>Still undecided</h2>
       <ul>
         <li><strong>Configuration language</strong> — comparing TOML + modules, Scheme and a Nix-compatible DSL</li>

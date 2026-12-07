@@ -4,58 +4,87 @@ description: "Project Z-Anchor — a concept for turning ZIGNOS into a distribut
 ---
 
 :::caution[Under consideration]
-This page describes a **concept as of 2026-12-07**. Nothing is implemented yet, and
-the main choices — including the configuration language — are still open. The
-current ZIGNOS (2026.12.06) keeps managing packages with zpkg as before.
+This page describes a **plan as of 2026-12-07**. Nothing is implemented yet, and the
+main choices — including the configuration language — are still open. The current
+ZIGNOS (2026.12.06) keeps managing packages with zpkg as before.
 :::
 
 A concept for moving ZIGNOS from "a distribution that writes packages into
 `/usr`" to **a distribution whose whole system can be rebuilt from its inputs**.
 We call this concept **Project Z-Anchor**.
 
-- The same inputs (sources, dependencies, build script, environment) give the
-  same result
-- Results are identified by hash and stored in an immutable store
-- The system switches as a whole generation and can return to earlier ones
-- Dependencies are declared as explicit inputs, not as an implicit `/usr`
+## Design principles
 
-## Five properties
-
-| Property | Meaning |
+| Principle | Design |
 |---|---|
-| Built from source, always | Artifacts can always be regenerated from recipes. A binary cache is only a substitute for the same hash |
-| Fully isolated builds | The sandbox sees only declared inputs. Network is allowed only for fixed-output downloads |
-| Dependencies as explicit inputs | Dependencies, tools, environment variables and the script itself are recorded in the derivation |
-| Hash-managed results | The input hash becomes the store path. Same content, same path |
-| Immutable store and generations | Never rewrite `/usr`. Switch generations and roll back at any time |
+| Build | Build from source in principle |
+| Purity | Builds depend only on declared inputs |
+| Reproducibility | Aim for identical artifacts from identical inputs |
+| Packages | Immutable and hash-based |
+| Dependencies | Fully explicit |
+| System management | Declarative |
+| Updates | Atomic switching per generation |
+| Rollback | Keep previous generations |
+| Build environment | Isolated in a sandbox |
 
-The second and third properties reinforce each other: **the sandbox is the
-detector for undeclared dependencies**. Reading a library that was not declared
-makes the build fail, so explicit dependencies are enforced mechanically rather
-than by discipline.
-
-## Layers
+The key idea is to treat a build as a function.
 
 ```
-ZIGNOS SYSTEM CONFIGURATION   declaration (language is under consideration)
-        │ evaluation
-        ▼
-ZPKG FUNCTIONAL ENGINE        dependency resolution → derivation graph → store paths
-        │
-        ▼
-ZIGNOS BUILD                  isolated, reproducible builds with bubblewrap
-        │
-        ▼
-IMMUTABLE PACKAGE STORE       /z/store/<hash>-<name>-<version> (read-only)
-        │
-        ▼
-ATOMIC SYSTEM GENERATION      generation N → /run/current-system → /etc, services, GRUB
+Build(Source, Dependencies, Compiler, Flags) → Output
 ```
+
+Returning the same output for the same inputs is "purity"; identifying outputs by
+hash is the "immutable store"; switching a set of outputs as generations is the
+"atomic update".
+
+## Architecture
+
+```
+ZIGNOS SYSTEM           Declarative Operating System Configuration
+        │
+        ├── ZPKG          Functional Package Manager
+        ├── ZIGNOS MENU   Package Definitions & Repository
+        ├── ZIGNOS BUILD  Build Execution Engine
+        └── ZIGNOS SOLVER Dependency & Build Graph
+        │
+        ▼
+ZIGNOS STORE            Content-addressed Immutable Package Store
+        │
+        ▼
+ZIGNOS GENERATIONS      System Profiles / Atomic Switching / Rollback
+        │
+        ▼
+ZIGNOS LINUX SYSTEM     Kernel / Init / Services / Applications
+```
+
+| Component | Role |
+|---|---|
+| ZIGNOS SYSTEM | Declarative configuration for the whole OS |
+| ZPKG | Package management frontend |
+| ZIGNOS MENU | Package definitions and recipe management |
+| ZIGNOS BUILD | Sandboxed builds |
+| ZIGNOS SOLVER | Dependency resolution and build graph generation |
+| ZIGNOS STORE | Immutable package storage (content-addressed) |
+| ZIGNOS GENERATIONS | System generation management |
+| ZIGNOS LINUX SYSTEM | Kernel, init, services and applications |
+
+### Why ZIGNOS SOLVER is separate
+
+Today's zpkg centres on fetching and installing packages. Project Z-Anchor
+extracts **dependency resolution and build graph generation into an independent
+component**.
+
+- The solver only decides "what to build, in which order, with which inputs"
+- ZPKG consumes that result and handles fetching, installation and queries
+- This keeps ZPKG itself comparatively small
+
+The existing SAT resolver (`internal/sat`) is reused as the foundation of the
+solver.
 
 ## Store and generations
 
 ```
-/z/store/<hash>-hello-2.12/          # package (read-only)
+/z/store/<hash>-hello-2.12/          # package (read-only, content-addressed)
 /z/store/<hash>-hello-2.12.drv.json  # complete record of its inputs
 /z/var/generations/7 -> /z/store/<hash>-system
 /z/var/current -> generations/7
@@ -71,22 +100,24 @@ pick an older system at boot.
 
 | Stage | Content |
 |---|---|
+| M0 | Settle the component split (ZPKG / MENU / BUILD / SOLVER / STORE / GENERATIONS) |
 | M1 | Proof of concept for store + derivation hashing + sandbox; build twice and prove identical hashes |
-| M2 | Bootstrap glibc / gcc / binutils into the store |
-| M3 | A minimal bootable system (kernel + OpenRC + eudev) with generation switch and rollback |
-| M4 | Declarative services and generated `/etc` |
-| M5 | Qt / KF6 / Plasma in the store, and a Live ISO built from a generation |
-| M6 | Declare inputs for every existing recipe |
-| M7 | Binary cache, GC, signing, content-addressed derivations |
+| M2 | Extract the solver: turn the existing SAT into ZIGNOS SOLVER and emit build graphs |
+| M3 | Bootstrap glibc / gcc / binutils into the store |
+| M4 | A minimal bootable system (kernel + OpenRC + eudev) with generation switch and rollback |
+| M5 | Declarative services and generated `/etc` |
+| M6 | Qt / KF6 / Plasma in the store, and a Live ISO built from a generation |
+| M7 | Declare inputs for every recipe, binary cache, GC and signing |
 
-M3 is where a "working purely functional ZIGNOS" becomes visible. The whole
+M4 is where a "working purely functional ZIGNOS" becomes visible. The whole
 effort is on the order of one to two years for one person working part-time.
 
 ## Open questions
 
 - **Configuration language**: TOML + modules, Scheme, or a Nix-compatible DSL
+- How content addressing and input addressing coexist (graph construction and early cutoff)
+- The API boundary between the solver and ZPKG
 - How far to separate cross-compilation inputs (`nativeBuildInputs`)
-- When to move to content-addressed derivations
 - How to resolve collisions between generated `/etc` and files shipped by packages
 - Whether to provide user profiles (like `nix-env`)
 - Remote builders and the cache trust model
