@@ -174,6 +174,9 @@ name is given. Executables go into the first output (`bin`) by the
 **binaries-first** convention; a build input prefers the `development` output; and
 `symlinkJoin` combines several outputs into one path.
 
+The YAML-like fragments below illustrate structure; actual recipes are written in
+the Nix-inspired DSL.
+
 ### Package variants
 
 Expressing USE-flag functionality as combinations of package names makes recipes
