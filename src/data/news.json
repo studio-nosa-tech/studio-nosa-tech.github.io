@@ -1,0 +1,67 @@
+{
+  "items": [
+    {
+      "date": "2026-12-07",
+      "href": "/news/2026-12-07/",
+      "href_en": "/en/news/2026-12-07/",
+      "title_ja": "ZIGNOS を純粋関数型へ — アーキテクチャ変更の可能性を検討",
+      "title_en": "ZIGNOS may become purely functional — an architecture change under consideration",
+      "summary_ja": "入力からシステム全体を再構成する純粋関数型アーキテクチャを検討しています。不変ストア、明示的な依存、ハッシュ管理、世代切替。決定ではなく、設定言語を含む論点は検討中です。",
+      "summary_en": "We are considering a purely functional architecture that rebuilds the whole system from its inputs: immutable store, explicit dependencies, hash-managed outputs and generations. It is not a decision; the open questions, including the configuration language, are still being studied."
+    },
+    {
+      "date": "2026-12-06",
+      "href": "/news/2026-12-06/",
+      "href_en": "/en/news/2026-12-06/",
+      "title_ja": "Live 2026.12.06 (Alpha) と stage3 r23",
+      "title_en": "Live 2026.12.06 (Alpha) and stage3 r23",
+      "summary_ja": "GRUB で日本語 / English を選べる Live 2026.12.06 (Alpha) と英語対応の GUI インストーラ、70 パッケージ / 1092 MiB の stage3 r23。オンラインインストールも同梱しました。",
+      "summary_en": "The Live 2026.12.06 (Alpha) with Japanese/English GRUB selection and an English-capable GUI installer, plus stage3 r23 with 70 packages / 1092 MiB. Online installation is included."
+    },
+    {
+      "date": "2026-11-30",
+      "href": "/news/2026-11-30-bump-all/",
+      "href_en": "/en/news/2026-11-30-bump-all/",
+      "title_ja": "zpkg 0.6.2 — 全レシピのバージョン更新を、誰でも",
+      "title_en": "zpkg 0.6.2 — version bumps for every recipe, open to everyone",
+      "summary_ja": "update.conf が無いレシピも version と sources から自動推論。全チャンネルの全レシピが bump の対象になり、誰でも開発に協力できるわかりやすい仕組みになりました。",
+      "summary_en": "Recipes without update.conf are inferred from version and sources. Every recipe in every channel is now a bump target: a clear, understandable way for anyone to contribute to development."
+    },
+    {
+      "date": "2026-11-29",
+      "href": "/news/2026-11-29-bump/",
+      "href_en": "/en/news/2026-11-29-bump/",
+      "title_ja": "zpkg 0.6.1 — レシピのバージョン更新を自動化",
+      "title_en": "zpkg 0.6.1 — automated recipe version bumps",
+      "summary_ja": "update.conf による上流検出と zpkg bump。安全装置、7 レシピのパイロット、毎日の bump チェックを追加しました。",
+      "summary_en": "Upstream detection through update.conf and zpkg bump, with the safety model, seven pilot recipes and a daily bump check."
+    },
+    {
+      "date": "2026-11-29",
+      "href": "/news/2026-11-29/",
+      "href_en": "/en/news/2026-11-29/",
+      "title_ja": "Live 2026.11.29 (Alpha) と stage3 r22",
+      "title_en": "Live 2026.11.29 (Alpha) and stage3 r22",
+      "summary_ja": "Qt 6 / QML の GUI インストーラを備えた Live 2026.11.29 (Alpha) と、64 パッケージ / 1066 MiB の stage3 r22。USB ハイブリッド ISO。",
+      "summary_en": "The Live 2026.11.29 (Alpha) with a Qt 6 / QML GUI installer, plus stage3 r22 with 64 packages / 1066 MiB. USB hybrid ISO."
+    },
+    {
+      "date": "2026-11-19",
+      "href": "/news/2026-11-19-alpha/",
+      "href_en": "/en/news/2026-11-19-alpha/",
+      "title_ja": "ZIGNOS 2026.11.19-alpha",
+      "title_en": "ZIGNOS 2026.11.19-alpha",
+      "summary_ja": "リリースマニフェストの導入。stage3 r12 は 54 パッケージ / 977 MiB、zpkg 0.2.0。",
+      "summary_en": "Introduction of the release manifest. stage3 r12 has 54 packages / 977 MiB, zpkg 0.2.0."
+    },
+    {
+      "date": "2026-11-17",
+      "href": "/news/2026-11-17-alpha/",
+      "href_en": "/en/news/2026-11-17-alpha/",
+      "title_ja": "ZIGNOS 2026.11.17-alpha",
+      "title_en": "ZIGNOS 2026.11.17-alpha",
+      "summary_ja": "初の alpha リリース。stage3 tarball の公開に向けて準備中です。",
+      "summary_en": "The first alpha release. Preparing to publish the stage3 tarball."
+    }
+  ]
+}

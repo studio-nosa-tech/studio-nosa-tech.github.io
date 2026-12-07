@@ -3,6 +3,7 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import logo from '../../assets/logo.png';
 import wallpaper from '../../assets/wallpaper.webp';
 import release from '../../data/release.json';
+import news from '../../data/news.json';
 
 const available = release.availability === 'available';
 const newsSlug = release.release.replace(/\./g, '-');
@@ -62,6 +63,22 @@ const newsSlug = release.release.replace(/\./g, '-');
         <a href="/wallpaper.png" download>Download the wallpaper (PNG, 1672×941)</a>
       </figcaption>
     </figure>
+
+    <section class="section" aria-label="News">
+      <h2>News</h2>
+      <p class="section-lead">
+        Release information and project updates. <a href="/en/news/">All news →</a>
+      </p>
+      <div class="news-grid">
+        {news.items.slice(0, 3).map((item) => (
+          <a class="post-card" href={item.href_en}>
+            <time datetime={item.date}>{item.date}</time>
+            <h3>{item.title_en}</h3>
+            <p>{item.summary_en}</p>
+          </a>
+        ))}
+      </div>
+    </section>
 
     <section class="section">
       <h2>Design</h2>

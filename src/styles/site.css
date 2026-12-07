@@ -615,6 +615,19 @@ pre {
   font-size: 0.9rem;
 }
 
+
+/* homepage news */
+.news-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.news-grid .post-card h3 {
+  margin: 0.35rem 0;
+  font-size: 1.05rem;
+}
+
 /* footer */
 .site-footer {
   margin-top: 2rem;

@@ -1,0 +1,96 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  lang="en"
+  title="ZIGNOS may become purely functional — considering an architecture change — ZIGNOS"
+  description="We are considering whether ZIGNOS should move to a purely functional architecture that rebuilds the whole system from its inputs: immutable store, explicit dependencies, hash-managed outputs and generations."
+>
+  <div class="wrap">
+    <section class="page-hero">
+      <span class="eyebrow">PROJECT · ARCHITECTURE</span>
+      <h1>Considering a purely functional architecture</h1>
+      <p>2026-12-07</p>
+    </section>
+
+    <div class="prose">
+      <div class="notice">
+        <strong>This is a possibility, not a decision.</strong>
+        Nothing is implemented yet, and the main choices — including the
+        configuration language — are still open. The current ZIGNOS (2026.12.06)
+        keeps managing packages with zpkg as before. The concept is collected in
+        <a href="/en/docs/design-functional/">Functional architecture (concept)</a>.
+      </div>
+
+      <h2>From "writes into /usr" to "rebuilds from inputs"</h2>
+      <p>
+        ZIGNOS currently writes packages into <code>/usr</code>, like most
+        distributions. We are considering turning it into
+        <strong>a distribution whose whole system can be rebuilt from its
+        inputs</strong>: the same inputs give the same result, results are
+        identified by hash, the system switches as a whole generation and can
+        always return to an earlier state.
+      </p>
+
+      <h2>The five properties under consideration</h2>
+      <table>
+        <tbody>
+          <tr><th>From source</th><td>Every package is built from source in principle. A binary cache is only a substitute for the same hash</td></tr>
+          <tr><th>Isolated builds</th><td>The sandbox sees only declared inputs. Network is allowed only for fixed-output downloads</td></tr>
+          <tr><th>Explicit inputs</th><td>Dependencies, tools, environment variables and the script itself are recorded in the derivation</td></tr>
+          <tr><th>Hash-managed</th><td>The input hash becomes the store path. Same content, same path</td></tr>
+          <tr><th>Immutable store + generations</th><td>Never rewrite <code>/usr</code>; switch generations and roll back</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Isolation and explicit inputs reinforce each other: reading a library
+        that was not declared makes the build fail, so
+        <strong>the sandbox detects undeclared dependencies</strong>. Explicitness
+        is enforced by the mechanism, not by discipline.
+      </p>
+
+      <h2>What would change</h2>
+      <p>
+        Packages would live at
+        <code>/z/store/&lt;hash&gt;-&lt;name&gt;-&lt;version&gt;</code>, an
+        immutable location, and the system would bundle a set of them as one
+        generation. <code>/etc</code> would be generated from the generation and
+        never edited by hand. If building or switching a generation fails, the
+        previous one comes back. GRUB would list one entry per generation so you
+        can pick one at boot.
+      </p>
+      <p>
+        The existing recipes, SAT resolver and bubblewrap sandbox are reused as
+        foundations. Current releases remain usable until the migration
+        completes.
+      </p>
+
+      <h2>Still undecided</h2>
+      <ul>
+        <li><strong>Configuration language</strong> — comparing TOML + modules, Scheme and a Nix-compatible DSL</li>
+        <li>How far to separate cross-compilation inputs (<code>nativeBuildInputs</code>)</li>
+        <li>When to move to content-addressed derivations</li>
+        <li>How to resolve collisions between generated <code>/etc</code> and files shipped by packages</li>
+        <li>User profiles, remote builders and the cache trust model</li>
+      </ul>
+
+      <h2>Scale</h2>
+      <p>
+        The plan is incremental: from M1 (a proof of concept for the store,
+        derivation hashing and sandbox) to M7 (cache, GC, signing), on the order
+        of one to two years for one person working part-time. The first target is
+        M3, where a "working purely functional ZIGNOS" becomes visible — a few
+        months away.
+      </p>
+
+      <h2>Next</h2>
+      <p>
+        We start by deciding the open questions, such as the configuration
+        language. Progress will be reflected in
+        <a href="/en/docs/design-functional/">Functional architecture (concept)</a>
+        and the <a href="/en/docs/roadmap/">roadmap</a>, and announced here.
+      </p>
+    </div>
+  </div>
+</PageLayout>
