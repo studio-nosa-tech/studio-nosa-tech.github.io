@@ -189,6 +189,28 @@ options is a different derivation. Whether the existing CDCL SAT can be reused
 must be verified: solving the SAT and representing all dependency information
 needed for a source build are different problems.
 
+### Recipe compatibility
+
+Today's zpkg keeps build scripts in Shell, while Z-Anchor's declarative recipes
+put the responsibility elsewhere.
+
+```
+Recipe (legacy):   build (Shell) → Configure / Compile / Install
+Recipe (Z-Anchor): Declarative Definition → Derivation → Build Plan → Executor
+```
+
+Existing recipes are not abolished at once; three kinds are supported in parallel.
+
+| Recipe type | Purpose |
+|---|---|
+| Legacy Recipe | Current Shell recipe |
+| Declarative Recipe | Z-Anchor standard |
+| Restricted Custom Recipe | Special build processing |
+
+Legacy Recipes are **outside the pure-build guarantee**, and packages migrate to
+declarative recipes over a transition period. Never treat an existing Shell recipe
+as if the new purity guarantees applied to it.
+
 ### Recipe language candidates
 
 | Language | Strength | Weakness |
@@ -405,6 +427,54 @@ zignos-build/
 ZIGNOS BUILD does not reimplement CMake or Meson; it **controls** them. What
 matters is managing the execution environment and inputs on the ZIGNOS side,
 not trusting the internals of each build system.
+
+### Build Root
+
+The current sandbox exposes the installed system read-only, so an undeclared
+dependency (the host's OpenSSL, for example) can be reached by accident. Z-Anchor
+builds get a **dedicated Build Root** containing only what SOLVER decided.
+
+```
+Build Root
+├── bin/      sh, gcc, make, cmake
+├── lib/      declared dependencies
+├── include/  declared headers
+├── source/   read-only
+├── build/    writable
+└── output/   dedicated output
+```
+
+### Differences from the current sandbox
+
+| Current behaviour | Required for Z-Anchor |
+|---|---|
+| The whole installed system is visible | Only declared dependencies are visible |
+| Network allowed by default | Network denied by default |
+| Runs directly when bwrap is unavailable | Strict mode always fails |
+| No resource limits | CPU, memory and disk limits |
+| Some hooks run outside isolation | Hooks split into managed build/install phases |
+
+### Three levels of reproducibility verification
+
+`--repro-check` builds twice on the same machine and compares manifests. Separating
+manifest equality from archive byte equality is a sound design decision, but it is
+a different stage from "build in multiple independent environments and verify
+identical artifacts".
+
+Two builds on one machine share the same compiler bugs, host kernel, CPU, build
+tools and system libraries. Manifest comparison alone may not verify every
+attribute: owner, permissions, xattr, ACL, hardlinks or file capabilities.
+
+| Level | Content |
+|---|---|
+| Level 1 Local Rebuild | Build twice in the same environment and diff (basic) |
+| Level 2 Independent Rebuild | Run the same Derivation on another machine/environment (important) |
+| Level 3 Bootstrap Verification | Independently verify the toolchain's self-build (long-term) |
+
+The comparison targets are: the normalized file-tree hash, file contents,
+permissions, owner/group, symlinks, hardlinks, xattr/capabilities, and the artifact
+hash including the archive format. If we call it "reproducible", we must state what
+has to match.
 
 ## Declarative system management
 
@@ -728,6 +798,9 @@ Before feasibility, the consistency of the features when connected must be settl
 | P1-2 | No handling of ABI and build options | Resolved (ABI profile) |
 | P1-3 | Compatibility with USE flags undefined | Resolved (package variants) |
 | P1-4 | No handling of cyclic dependencies | Resolved (classification and bootstrap outputs) |
+| P1-5 | Current Shell recipe contract conflicts with the new recipe format | Resolved (three recipe types in parallel) |
+| P1-6 | The current sandbox cannot be inherited as-is | Resolved (Build Root and differences) |
+| P1-7 | Do not overestimate the current reproducibility check | Resolved (three levels and comparison targets) |
 
 ## Roadmap
 
