@@ -53,7 +53,7 @@ import PageLayout from '../../../layouts/PageLayout.astro';
       <h2>What would change</h2>
       <p>
         Packages would live at
-        <code>/z/store/&lt;hash&gt;-&lt;name&gt;-&lt;version&gt;</code>, an
+        <code>/zignos/store/&lt;hash&gt;-&lt;name&gt;-&lt;version&gt;</code>, an
         immutable location, and the system would bundle a set of them as one
         generation. <code>/etc</code> would be generated from the generation and
         never edited by hand. If building or switching a generation fails, the
@@ -61,7 +61,10 @@ import PageLayout from '../../../layouts/PageLayout.astro';
         can pick one at boot.
       </p>
       <p>
-        The existing recipes, SAT resolver and bubblewrap sandbox are reused as
+        Packages are defined by <strong>declarative recipes</strong> (build
+        system, flags, dependencies and outputs) instead of imperative shell
+        scripts, and dependencies are split into Build / Host / Runtime. The
+        existing recipes, SAT resolver and bubblewrap sandbox are reused as
         foundations. Current releases remain usable until the migration
         completes.
       </p>

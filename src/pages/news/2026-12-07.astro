@@ -50,15 +50,18 @@ import PageLayout from '../../layouts/PageLayout.astro';
 
       <h2>何が変わるか</h2>
       <p>
-        パッケージは <code>/z/store/&lt;hash&gt;-&lt;name&gt;-&lt;version&gt;</code>
+        パッケージは <code>/zignos/store/&lt;hash&gt;-&lt;name&gt;-&lt;version&gt;</code>
         という不変の場所に置かれ、システムはその集合を 1 つの世代として
         まとめます。<code>/etc</code> は世代から生成され、手で編集しません。
         新しい世代のビルドや切り替えに失敗したら、1 つ前の世代へ戻せます。
         GRUB にも世代ごとのエントリが並び、起動時に選べます。
       </p>
       <p>
-        既存のレシピ、SAT リゾルバ、bubblewrap サンドボックスは捨てずに
-        土台として使います。現行リリースは移行完了までそのまま利用できます。
+        パッケージは命令型のシェルスクリプトではなく<strong>宣言型のレシピ</strong>
+        (ビルドシステム・フラグ・依存・出力を宣言)で定義し、依存は
+        Build / Host / Runtime の 3 種類に分けます。既存のレシピ、SAT
+        リゾルバ、bubblewrap サンドボックスは捨てずに土台として使います。
+        現行リリースは移行完了までそのまま利用できます。
       </p>
 
       <h2>コンポーネントの再編</h2>

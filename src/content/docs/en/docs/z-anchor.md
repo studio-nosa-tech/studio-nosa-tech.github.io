@@ -1,12 +1,12 @@
 ---
 title: Project Z-Anchor — functional architecture (concept)
-description: "Project Z-Anchor — a concept for turning ZIGNOS into a distribution whose whole system can be rebuilt from its inputs: immutable store, explicit dependencies, hash-managed outputs and generations."
+description: "Project Z-Anchor — a concept for turning ZIGNOS into a distribution whose whole system can be rebuilt from its inputs: declarative recipes, immutable store, explicit dependencies, hash-managed outputs and generations."
 ---
 
 :::caution[Under consideration]
 This page describes a **plan as of 2026-12-07**. Nothing is implemented yet, and the
-main choices — including the configuration language — are still open. The current
-ZIGNOS (2026.12.06) keeps managing packages with zpkg as before.
+recipe and configuration languages are still open. The current ZIGNOS (2026.12.06)
+keeps managing packages with zpkg as before.
 :::
 
 A concept for moving ZIGNOS from "a distribution that writes packages into
@@ -27,15 +27,11 @@ We call this concept **Project Z-Anchor**.
 | Rollback | Keep previous generations |
 | Build environment | Isolated in a sandbox |
 
-The key idea is to treat a build as a function.
+A build is a function.
 
 ```
 Build(Source, Dependencies, Compiler, Flags) → Output
 ```
-
-Returning the same output for the same inputs is "purity"; identifying outputs by
-hash is the "immutable store"; switching a set of outputs as generations is the
-"atomic update".
 
 ## Architecture
 
@@ -68,59 +64,156 @@ ZIGNOS LINUX SYSTEM     Kernel / Init / Services / Applications
 | ZIGNOS GENERATIONS | System generation management |
 | ZIGNOS LINUX SYSTEM | Kernel, init, services and applications |
 
-### Why ZIGNOS SOLVER is separate
+In particular, **ZIGNOS SOLVER becomes independent of ZPKG**. The solver only
+decides "what to build, in which order, with which inputs"; ZPKG handles
+fetching, installation and queries.
 
-Today's zpkg centres on fetching and installing packages. Project Z-Anchor
-extracts **dependency resolution and build graph generation into an independent
-component**.
+## Packages as functions
 
-- The solver only decides "what to build, in which order, with which inputs"
-- ZPKG consumes that result and handles fetching, installation and queries
-- This keeps ZPKG itself comparatively small
+Packages are defined by **declarative recipes**, not imperative shell scripts.
+The zlib example:
 
-The existing SAT resolver (`internal/sat`) is reused as the foundation of the
-solver.
+```yaml
+name: zlib
+version: "1.3.2"
 
-## Store and generations
+source:
+  url: "https://example.org/zlib-1.3.2.tar.gz"
+  hash: "sha256:SOURCE_HASH"
+
+build:
+  system: cmake
+  compiler: gcc
+  configure:
+    - "-DCMAKE_BUILD_TYPE=Release"
+    - "-DBUILD_SHARED_LIBS=ON"
+
+dependencies:
+  build: []
+  host: []
+  runtime: []
+
+outputs:
+  - bin
+  - lib
+  - dev
+  - doc
+
+environment:
+  network: false
+  writable_paths:
+    - build
+```
+
+`outputs` splits bin / lib / dev / doc so development and documentation files do
+not enter a system generation. Packages that need special handling use
+`build.system: custom` with an isolated script.
+
+### Recipe language candidates
+
+| Language | Strength | Weakness |
+|---|---|---|
+| Guile Scheme | Lisp, macros, functional design | Learning cost |
+| Nix Language | Proven in Nix | Design similarity to Nix |
+| Dhall | Typed, configuration-oriented, safe | Poor for complex processing |
+| Own DSL | Can be optimal for ZIGNOS | High development cost |
+
+## Three kinds of dependencies
+
+| Kind | Purpose | Example |
+|---|---|---|
+| Build | Needed only at build time | CMake, Ninja |
+| Host | Tools that run in the build target environment | Code generators |
+| Runtime | Needed at run time | zlib, OpenSSL |
+
+For cross-compilation, **Build / Host / Target platforms** are distinguished as well.
+
+## Store and hashes
 
 ```
-/z/store/<hash>-hello-2.12/          # package (read-only, content-addressed)
-/z/store/<hash>-hello-2.12.drv.json  # complete record of its inputs
-/z/var/generations/7 -> /z/store/<hash>-system
-/z/var/current -> generations/7
-/run/current-system -> /z/var/current
-/etc -> /run/current-system/etc      # generated; never edited by hand
+/
+├── boot/zignos/
+├── zignos/
+│   ├── store/<hash>-zlib-1.x/
+│   ├── profiles/{system,user,generations}/
+│   ├── sources/
+│   ├── build/
+│   └── gc-roots/
+├── etc/zignos/system.scm
+└── var/{log,lib}/
 ```
 
-`zignos switch` builds a new generation and switches to it, rolling back to the
-previous one if anything fails. GRUB lists one entry per generation, so you can
-pick an older system at boot.
+The hash covers sources, recipe, dependencies, toolchain, build flags and
+platform.
+
+```
+H = Hash(Source, Recipe, Dependencies, Toolchain, BuildFlags, Platform)
+```
+
+Strictly, **Derivation ID** (what is used to build) and **Output Hash** (the
+artifact actually produced) are managed separately, and the store path comes
+from the Output Hash. This lets you verify that different environments produced
+the same artifact from the same inputs.
+
+## Never modify existing packages
+
+Updating Mesa does not replace the existing Mesa. Instead:
+
+1. Build the new Mesa
+2. Place it in the new store
+3. Build the new system generation
+4. Switch the system profile
+
+The old Mesa stays as long as an old generation references it. Recovery from a
+failed update is easy, and multiple versions can coexist.
+
+## Dependency graph
+
+Every package is represented as a dependency graph, and build order is decided
+automatically.
+
+```
+ZIGNOS Desktop
+├── GTK
+│   └── GLib
+├── Wayland
+│   └── libdrm
+│       └── libpciaccess
+└── Mesa
+    ├── libdrm
+    └── LLVM
+```
+
+If dependencies have not changed, existing build results are reused. Changing
+only the GTK version reuses GLib, libdrm and the rest, which saves a large
+amount of build time.
 
 ## Roadmap
 
 | Stage | Content |
 |---|---|
-| M0 | Settle the component split (ZPKG / MENU / BUILD / SOLVER / STORE / GENERATIONS) |
-| M1 | Proof of concept for store + derivation hashing + sandbox; build twice and prove identical hashes |
-| M2 | Extract the solver: turn the existing SAT into ZIGNOS SOLVER and emit build graphs |
-| M3 | Bootstrap glibc / gcc / binutils into the store |
-| M4 | A minimal bootable system (kernel + OpenRC + eudev) with generation switch and rollback |
-| M5 | Declarative services and generated `/etc` |
-| M6 | Qt / KF6 / Plasma in the store, and a Live ISO built from a generation |
-| M7 | Declare inputs for every recipe, binary cache, GC and signing |
+| M0 | Settle the component split and the recipe format |
+| M1 | Proof of concept for store + hashing + sandbox; identical Output Hash across rebuilds |
+| M2 | Extract the solver from the existing SAT and emit reuse information |
+| M3 | Migrate representative recipes (20) to declarative YAML |
+| M4 | Bootstrap glibc / gcc / binutils into the store |
+| M5 | A minimal bootable system with generation switch and rollback |
+| M6 | Declarative services and generated `/etc` |
+| M7 | Qt / KF6 / Plasma in the store, and a Live ISO built from a generation |
+| M8 | Migrate all recipes, binary cache, GC and signing |
 
-M4 is where a "working purely functional ZIGNOS" becomes visible. The whole
+M5 is where a "working purely functional ZIGNOS" becomes visible. The whole
 effort is on the order of one to two years for one person working part-time.
 
 ## Open questions
 
-- **Configuration language**: TOML + modules, Scheme, or a Nix-compatible DSL
-- How content addressing and input addressing coexist (graph construction and early cutoff)
+- **Recipe language** (Guile Scheme / Nix Language / Dhall / own DSL) and the
+  **configuration language**
+- How Derivation ID and Output Hash coexist (graph construction and early cutoff)
 - The API boundary between the solver and ZPKG
-- How far to separate cross-compilation inputs (`nativeBuildInputs`)
+- How much custom builds must cover packages that standard build systems cannot express
 - How to resolve collisions between generated `/etc` and files shipped by packages
-- Whether to provide user profiles (like `nix-env`)
-- Remote builders and the cache trust model
+- User profiles, remote builders and the cache trust model
 
 ## Relation to the current system
 
