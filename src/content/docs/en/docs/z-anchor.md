@@ -341,6 +341,47 @@ at registration.
 Output Hash.** The Derivation ID is used for the build graph, cache lookup and
 attestations; the Output Hash is used for the store path and content verification.
 
+### Dynamic linking and store paths
+
+An executable references the **absolute store paths** of the libraries it needs.
+If an application references `/zignos/store/abc123-openssl/lib/libssl.so`,
+updating OpenSSL only adds a new store path; the old one remains. Within ABI
+compatibility, applications do not have to be rebuilt for every library update.
+
+ELF dependencies are designed from the start.
+
+- The build **fails** unless every `DT_NEEDED` entry resolves inside the Build Root
+- RPATH/RUNPATH points at the store `lib` of each dependency
+- PT_INTERP and shebangs are rewritten to store interpreters
+- The runtime dependency closure is computed from ELF references and recorded in the generation
+
+Things loaded with `dlopen()` — Qt plugins, GStreamer plugins, KDE KService/KCM,
+GIO modules, NSS, PAM — do not appear in `DT_NEEDED`. Recipes declare the
+relationship between the package that provides a plugin and the package that
+loads it, and wrappers pin `QT_PLUGIN_PATH` and friends to store paths. In KDE
+Plasma a missing plugin dependency often shows up as a feature that silently does
+not work (screen casting, Japanese input) even though the build succeeded.
+
+### Safety of garbage collection
+
+Which store paths `zpkg gc` may delete is decided **only by reachability from GC
+roots**. Reference counting becomes inconsistent after a crash and cannot collect
+cycles.
+
+| GC root | Content |
+|---|---|
+| Current system generation | The active generation manifest |
+| Previous generations | Retained generations (the last N by default) |
+| User profiles | References held per user |
+| Builds and installs in progress | In-flight plans and transactions |
+| Manual keep | Store paths explicitly retained |
+| Remote builder references | Artifacts being distributed or about to be |
+
+The default is dry-run; deletion requires `zpkg gc --delete`. GC excludes builds
+and updates with a lock, and if the lock cannot be taken it aborts GC rather than
+delaying the update. The root set is snapshotted at mark time so roots added
+during GC are not missed.
+
 ## Never modify existing packages
 
 Updating Mesa does not replace the existing Mesa. Instead:
@@ -395,6 +436,27 @@ Policy:
 - Cache artifacts are always verified
 - **The default is no cache, as today**
 - Artifacts built by third parties require a signature and a build attestation
+
+## Signatures and build attestations
+
+A signature protects "what", "who" and "from what" separately. Trying to prove
+everything with one signature produces an information model that cannot be
+verified.
+
+| Target | What is verified | What it proves |
+|---|---|---|
+| Recipe | Repository signature | The recipe has not been tampered with |
+| Source | Source hash | The source is the declared one |
+| Build plan | Derivation ID | Which inputs, dependencies and toolchain are used |
+| Artifact | Output Hash | The content matches the record |
+| Build attestation | Builder signature | Who built it, in which environment |
+| Cache | Distributor signature | The distributed artifact is unmodified |
+
+**A signature does not mean the build is safe or correct.** It proves who made it
+and that it was not tampered with, not that the artifact was produced from the
+declared inputs. The latter needs an independent build or a verifiable attestation.
+Key expiry, revocation, rotation and recovery after compromise are part of the
+operational design.
 
 ## Build system design
 
@@ -508,6 +570,60 @@ The whole OS is defined by a configuration file (pseudo-code).
 
 ZIGNOS SYSTEM resolves the required packages and services and generates the
 whole system from this file.
+
+### Managing /etc
+
+`/etc` is neither "all in the store" nor "all edited by the user". It is split
+into three kinds so that declarative management and hands-on editing do not
+silently collide.
+
+| Kind | Examples | Management |
+|---|---|---|
+| Declarative Configuration | hostname, fstab, locale.conf, sshd_config | Generated from the system definition |
+| Mutable Configuration | machine-id, SSH host keys, NetworkManager connections | Kept in `/etc`, changed by the user |
+| Runtime State | PIDs, sockets, locks, temporary files | Kept in `/run` or `/var` |
+
+Packages ship defaults inside the store; the files actually used in `/etc` are
+generated from them.
+
+```
+/zignos/store/<hash>-openssh/
+└── etc/ssh/sshd_config.default     # package default
+
+/etc/ssh/sshd_config                # configuration actually used
+```
+
+Identical content is merged; on difference the declaration wins and the package
+default is kept as `.default`. A conflict that cannot be decided is an error at
+system evaluation time, not something resolved silently. When a user edits a
+declaratively managed file, the difference is recorded as a **Local Override**;
+`zpkg system rebuild` does not overwrite it but lists it as a conflict. The
+resolution is explicit: fold the change into the system definition, reset to the
+declaration with `--overwrite`, or merge in three ways.
+
+### /var and persistent data
+
+With an immutable store, every writable state leaves the store. `/var` is where
+it lives.
+
+```
+/
+├── zignos/{store,profiles,sources}/
+├── etc/                  # generated + mutable configuration
+├── var/{log,lib,cache,spool}/
+├── home/
+└── run/
+```
+
+Logs, databases, caches, service state, container data, package-manager metadata
+and user data live in `/var` and `/home` and stay writable.
+
+**Rolling back a generation and rolling back application data are separate
+problems.** A generation switch changes only OS artifacts; `/var` and `/home` are
+retained. If a new generation migrated a database schema, the old generation's
+service may not be able to read the data, so data compatibility across rollback
+is not guaranteed. Packages that need migration provide backups and a recovery
+procedure for the previous generation.
 
 ## Generations
 
@@ -638,6 +754,20 @@ it has seen use on desktop systems. ZIGNOS would let the service definition
 layer emit both OpenRC and Finit definitions, while elogind, D-Bus and eudev
 remain ordinary packages.
 
+The two cannot necessarily be treated through one abstraction. Init systems
+differ not only in start/stop commands but in start order, dependent services,
+supervision, readiness, runlevels, cgroup management, restart policy, mount
+management and shutdown handling. Forcing all of that into a common abstraction
+loses each init's native features.
+
+Service definitions are therefore **capability-based**. A service declares the
+capabilities it needs — supervision, readiness, cgroup, restart, ordering — and
+each init backend implements them with native features. A capability the backend
+cannot provide is an **error at system evaluation time**, not a silent loss of
+function. The design does not promise that one configuration runs unchanged on
+every init; it aims to generate each init's configuration from the declaration
+and guarantees portability per capability.
+
 ## Bootstrap
 
 Building GCC from source needs a C compiler, a C++ compiler, Binutils, GMP, MPFR,
@@ -717,6 +847,7 @@ The third is the technical signature we want to stand on.
 | Build Plan Format | Fix the API between SOLVER and BUILD |
 | Store Garbage Collection | Safe removal of unused packages |
 | /etc Management | Define how configuration files are generated and conflicting ones resolved |
+| /var and persistent data | Define the writable area outside the immutable store |
 | Build Attestation | Evidence of the build environment and artifacts |
 | Cross Compilation | Support other architectures such as ARM64 |
 
@@ -762,21 +893,13 @@ its inputs; it does not resolve dependencies or fetch sources.
 }
 ```
 
-### The other items
+### Cross Compilation
 
-- **Store Garbage Collection** — keep only paths reachable from generations,
-  profiles and in-flight plans. Dry-run by default, deletion explicit, and a GC
-  lock excludes concurrent builds
-- **/etc Management** — package defaults live in the store and `/etc` is
-  generated per generation. Identical content is merged; on conflict the
-  declaration wins and the package default is kept as `.default`. Switching is
-  atomic
-- **Build Attestation** — record the plan hash, Derivation ID, Output Hash,
-  toolchain, bootstrap environment and sandbox settings with a signature
-  (following in-toto / SLSA provenance)
-- **Cross Compilation** — carry Build / Host / Target in the plan and select
-  with `zpkg build --target aarch64-linux`, using QEMU user-mode / binfmt or
-  native builders as appropriate
+Carry Build / Host / Target in the plan and select with
+`zpkg build --target aarch64-linux`, using QEMU user-mode / binfmt or native
+builders as appropriate.
+
+GC, `/etc`, `/var` and build attestations are covered in their own sections above.
 
 ## P0 design issues (design review)
 
@@ -801,6 +924,12 @@ Before feasibility, the consistency of the features when connected must be settl
 | P1-5 | Current Shell recipe contract conflicts with the new recipe format | Resolved (three recipe types in parallel) |
 | P1-6 | The current sandbox cannot be inherited as-is | Resolved (Build Root and differences) |
 | P1-7 | Do not overestimate the current reproducibility check | Resolved (three levels and comparison targets) |
+| P1-8 | Handling of /etc is insufficient | Resolved (three kinds and Local Overrides) |
+| P1-9 | No handling of /var and persistent data | Resolved (layout and rollback policy) |
+| P1-10 | Relationship between dynamic linking and store paths is unclear | Resolved (ELF/RPATH and dlopen handling) |
+| P1-11 | Store garbage collection is not safe enough | Resolved (GC roots and mark-and-sweep) |
+| P1-12 | Information model for package signatures and build attestations is insufficient | Resolved (per-target verification model) |
+| P1-13 | OpenRC and Finit cannot necessarily share one abstraction | Resolved (capability-based service definitions) |
 
 ## Roadmap
 
@@ -827,7 +956,6 @@ effort is on the order of one to two years for one person working part-time.
 - The API boundary between the solver and ZPKG
 - How much custom builds must cover packages that standard build systems cannot express
 - The format and verification of third-party build attestations
-- How to resolve collisions between generated `/etc` and files shipped by packages
 - User profiles, remote builders and the cache trust model
 
 ## Positioning
