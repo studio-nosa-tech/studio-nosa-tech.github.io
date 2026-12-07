@@ -78,6 +78,7 @@ source:
 
 build:
   system: cmake
+  purity: strict         # strict (Level 1/2) / relaxed (Level 3)
   compiler: gcc
   configure:
     - "-DCMAKE_BUILD_TYPE=Release"
@@ -109,6 +110,24 @@ environment:
 `outputs` splits bin / lib / dev / doc so development and documentation files do
 not enter a system generation. Packages needing special handling use
 `build.system: custom` with an isolated script.
+
+### Purity levels for builds
+
+Allowing custom builds does not mean allowing arbitrary scripts. Non-deterministic
+operations such as `date`, `uname`, `env` or `curl` would break the declarative
+model, and disabling the network alone is not enough.
+
+| Level | Name | Content |
+|---|---|---|
+| Level 1 | Declarative | Use standard backends such as CMake, Meson or Autotools (standard) |
+| Level 2 | Restricted Custom | Arbitrary scripts allowed, but inputs, outputs, environment and network are strictly restricted (permitted) |
+| Level 3 | Impure | Non-deterministic operations allowed (discouraged); artifacts cannot enter the normal pure build cache |
+
+Level 2 restricts inputs, outputs, environment and network, and hides the host's
+`/usr`, `/etc`, `/proc` and `/sys`. Builds that depend on host kernel information
+belong to Level 3, and their artifacts stay local. Recipes carry a
+`purity: strict` / `purity: relaxed` distinction. **Never treat an impure build as
+a pure one.**
 
 ### Recipe language candidates
 
@@ -340,6 +359,24 @@ sudo zpkg system switch 2     # switch to a specific generation
 
 The kernel, initramfs and bootloader configuration are tied to generations too.
 
+### Atomic switching
+
+Updating the `/zignos/profiles/system` symlink is easy for user space, but with a
+new kernel, initramfs and bootloader configuration, a power loss mid-update can
+leave a new kernel with an old system. The minimum sequence is:
+
+1. Finish the generation manifest first (all artifacts and hashes)
+2. Verify every artifact (Output Hash)
+3. Confirm the system is bootable (kernel, initramfs, modules, firmware)
+4. Generate the bootloader configuration into a temporary file
+5. Switch the active generation last
+6. Keep the previous generation on failure
+7. Provide a recovery path if the next boot fails (previous entry, ESP backup, Live recovery)
+
+The **EFI System Partition cannot be treated like the normal Linux store.** ESP
+updates must not assume filesystem atomicity; design backups and recoverable
+procedures.
+
 ## ZIGNOS MENU
 
 ZIGNOS-RECIPES grows into a package definition repository that manages every
@@ -438,33 +475,45 @@ remain ordinary packages.
 
 ## Bootstrap
 
-Building GCC from source needs a working compiler. Producing that first compiler
-is the bootstrap problem, and ZIGNOS has a dedicated bootstrap environment.
+Building GCC from source needs a C compiler, a C++ compiler, Binutils, GMP, MPFR,
+MPC, libc and Linux kernel headers. So what builds the first libc, the first
+Binutils and the first C compiler? Simply listing Stage 1–3 does not resolve the
+circular dependency. An explicit **bootstrap DAG** is required.
 
 ```
-Trusted Bootstrap Binary
-        │
-        ▼
-Stage 1 Compiler
-        │
-        ▼
-Stage 2 Compiler
-        │
-        ▼
-Stage 3 Compiler
-        │
-        ▼
-ZIGNOS Native Toolchain
-        │
-        ▼
-Full Source Build
+Trusted Bootstrap Environment
+        ├── Bootstrap Binutils
+        ├── Bootstrap Headers
+        └── Bootstrap Compiler
+                │
+   Bootstrap Binutils + Bootstrap Headers
+                │
+                ▼
+        Bootstrap libc
+                │
+                ▼
+        Native GCC
+                │
+                ▼
+        Native Binutils
+                │
+                ▼
+        Rebuilt libc
+                │
+                ▼
+        Final Toolchain
+                │
+                ▼
+        Full ZIGNOS Build
 ```
 
-The bootstrap binary is not trusted indefinitely: its origin is recorded, hashes
-and signatures are verified, the bootstrap environment is recorded in the build
-attestation, and independent-build verification is pursued. The goal is to
-shrink the dependency on the bootstrap environment and establish a reproducible
-build chain.
+This is a concept diagram; in practice GCC's staged builds and the temporary libc
+and header order need further decomposition. The first toolchain is **limited to
+one** (GCC), with LLVM/Clang added later as a separate path.
+
+The bootstrap environment is not trusted indefinitely: origin records, hash and
+signature verification, attestation records and independent-build verification
+apply as before.
 
 ## Scope of purity
 
@@ -572,9 +621,9 @@ Before feasibility, the consistency of the features when connected must be settl
 |---|---|---|
 | P0-1 | Derivation ID vs store path cycle and dependency model | Resolved (four hashes and a temporary build area) |
 | P0-2 | Underspecified Build / Host / Target | Resolved (platform roles separated from dependency kinds) |
-| P0-3 | Purity of builds vs custom scripts | Under discussion |
-| P0-4 | Concrete bootstrap dependencies | Under discussion |
-| P0-5 | Atomic system generation switching | Under discussion |
+| P0-3 | Purity of builds vs custom scripts | Resolved (three levels) |
+| P0-4 | Concrete bootstrap dependencies | Resolved (bootstrap DAG) |
+| P0-5 | Atomic system generation switching | Resolved (switching sequence) |
 
 ## Roadmap
 
