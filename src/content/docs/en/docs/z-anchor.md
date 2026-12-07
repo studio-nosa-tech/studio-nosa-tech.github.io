@@ -27,8 +27,6 @@ We call this concept **Project Z-Anchor**.
 | Rollback | Keep previous generations |
 | Build environment | Isolated in a sandbox |
 
-A build is a function.
-
 ```
 Build(Source, Dependencies, Compiler, Flags) → Output
 ```
@@ -64,14 +62,11 @@ ZIGNOS LINUX SYSTEM     Kernel / Init / Services / Applications
 | ZIGNOS GENERATIONS | System generation management |
 | ZIGNOS LINUX SYSTEM | Kernel, init, services and applications |
 
-In particular, **ZIGNOS SOLVER becomes independent of ZPKG**. The solver only
-decides "what to build, in which order, with which inputs"; ZPKG handles
-fetching, installation and queries.
+**ZIGNOS SOLVER becomes independent of ZPKG.** The solver only decides "what to
+build, in which order, with which inputs"; ZPKG handles fetching, installation and
+queries.
 
 ## Packages as functions
-
-Packages are defined by **declarative recipes**, not imperative shell scripts.
-The zlib example:
 
 ```yaml
 name: zlib
@@ -106,7 +101,7 @@ environment:
 ```
 
 `outputs` splits bin / lib / dev / doc so development and documentation files do
-not enter a system generation. Packages that need special handling use
+not enter a system generation. Packages needing special handling use
 `build.system: custom` with an isolated script.
 
 ### Recipe language candidates
@@ -131,16 +126,12 @@ For cross-compilation, **Build / Host / Target platforms** are distinguished as 
 ## Store and hashes
 
 ```
-/
-├── boot/zignos/
-├── zignos/
-│   ├── store/<hash>-zlib-1.x/
-│   ├── profiles/{system,user,generations}/
-│   ├── sources/
-│   ├── build/
-│   └── gc-roots/
-├── etc/zignos/system.scm
-└── var/{log,lib}/
+/zignos/
+├── store/<hash>-zlib-1.x/
+├── profiles/{system,user,generations}/
+├── sources/
+├── build/
+└── gc-roots/
 ```
 
 The hash covers sources, recipe, dependencies, toolchain, build flags and
@@ -151,9 +142,9 @@ H = Hash(Source, Recipe, Dependencies, Toolchain, BuildFlags, Platform)
 ```
 
 Strictly, **Derivation ID** (what is used to build) and **Output Hash** (the
-artifact actually produced) are managed separately, and the store path comes
-from the Output Hash. This lets you verify that different environments produced
-the same artifact from the same inputs.
+artifact produced) are managed separately, and the store path comes from the
+Output Hash. This lets you verify that different environments produced the same
+artifact from the same inputs.
 
 ## Never modify existing packages
 
@@ -164,13 +155,10 @@ Updating Mesa does not replace the existing Mesa. Instead:
 3. Build the new system generation
 4. Switch the system profile
 
-The old Mesa stays as long as an old generation references it. Recovery from a
-failed update is easy, and multiple versions can coexist.
+The old Mesa stays as long as an old generation references it, making recovery
+easy and allowing several versions to coexist.
 
 ## Dependency graph
-
-Every package is represented as a dependency graph, and build order is decided
-automatically.
 
 ```
 ZIGNOS Desktop
@@ -185,22 +173,200 @@ ZIGNOS Desktop
 ```
 
 If dependencies have not changed, existing build results are reused. Changing
-only the GTK version reuses GLib, libdrm and the rest, which saves a large
-amount of build time.
+only the GTK version reuses GLib, libdrm and the rest, saving a large amount of
+build time.
+
+## Cache strategy
+
+Being source-based is not the same as building from source every time.
+
+```
+ZPKG → ZIGNOS SOLVER → Derivation ID
+                              │
+                              ▼
+                        Local Cache
+                     ├── Found   → Verify → Use
+                     └── Missing → Remote Cache
+                                   ├── Found   → Verify → Use
+                                   └── Missing → Source Build
+                                                 → Output Hash → Store
+```
+
+Policy:
+
+- Source builds are the basis
+- A trusted cache may be used
+- The cache can be disabled for a fully source-built system
+- Cache artifacts are always verified
+- **The default is no cache, as today**
+- Artifacts built by third parties require a signature and a build attestation
+
+## Build system design
+
+Builds must not be able to reach the host OS freely.
+
+| Item | Policy |
+|---|---|
+| Network | Disabled in principle |
+| Host `/usr` | No access |
+| Host `/etc` | No access |
+| Sources | Read-only |
+| Build area | Writable |
+| Output area | Dedicated |
+| Environment variables | Explicitly defined |
+| Time | Fixed via a dedicated mechanism |
+| Parallel builds | Managed from dependencies |
+
+Implemented with namespaces, mount namespaces, seccomp and cgroups. Namespaces
+alone are not a complete security boundary, so untrusted recipes need additional
+isolation and privilege separation.
+
+```
+zignos-build/
+├── engine/{scheduler,sandbox,executor,reproducibility}/
+├── backends/{meson,cmake,autotools,cargo,custom}/
+├── toolchains/
+└── tests/
+```
+
+ZIGNOS BUILD does not reimplement CMake or Meson; it **controls** them. What
+matters is managing the execution environment and inputs on the ZIGNOS side,
+not trusting the internals of each build system.
+
+## Declarative system management
+
+The whole OS is defined by a configuration file (pseudo-code).
+
+```scheme
+(operating-system
+  (host-name "zignos-machine")
+
+  (kernel
+    (package "linux")
+    (version "6.x"))
+
+  (bootloader
+    (type "grub"))
+
+  (init
+    (type "openrc"))
+
+  (users
+    (user
+      (name "suiren")
+      (groups '("wheel" "video" "audio"))))
+
+  (packages
+    '("zsh" "git" "vim" "mesa" "firefox"))
+
+  (services
+    '("sshd" "network-manager" "dbus")))
+```
+
+ZIGNOS SYSTEM resolves the required packages and services and generates the
+whole system from this file.
+
+## Generations
+
+```
+Generation 1: Kernel 6.x / Mesa 24.x / Firefox 140
+Generation 2: Kernel 6.x / Mesa 25.x / Firefox 140
+Generation 3: Kernel 6.x / Mesa 25.x / Firefox 145
+```
+
+```sh
+sudo zpkg system rollback     # return to the previous generation
+sudo zpkg system switch 2     # switch to a specific generation
+```
+
+The kernel, initramfs and bootloader configuration are tied to generations too.
+
+## ZIGNOS MENU
+
+ZIGNOS-RECIPES grows into a package definition repository that manages every
+definition needed to build the OS, not just a package list.
+
+```
+zignos-menu/
+├── core/{system,kernel,toolchain}/
+├── libraries/{glibc,zlib,openssl,llvm}/
+├── development/{gcc,cmake,meson}/
+├── graphics/{mesa,vulkan-loader}/
+├── desktop/{kde,gnome,xfce}/
+├── applications/
+├── services/
+├── toolchains/
+└── manifests/{minimal,desktop,development}.scm
+```
+
+## Channels
+
+stable / testing / unstable are kept, but each becomes an **immutable snapshot
+of a specific recipe set** rather than a version category.
+
+| Channel | Purpose |
+|---|---|
+| stable | Verified recipes |
+| testing | Candidates for the next stable |
+| unstable | Recipes in development |
+
+When a channel is updated, the Git commit or manifest hash is recorded, so past
+environments can be rebuilt from the same recipe set.
+
+## Commands
+
+| Command | Function |
+|---|---|
+| `zpkg build` | Build a package |
+| `zpkg install` | Add a package to the system |
+| `zpkg remove` | Remove a package from the system |
+| `zpkg sync` | Fetch MENU definitions |
+| `zpkg upgrade` | Update the whole system |
+| `zpkg search` | Search packages |
+| `zpkg info` | Package information |
+| `zpkg dependencies` | Show dependencies |
+| `zpkg graph` | Show the build graph |
+| `zpkg verify` | Verify artifacts |
+| `zpkg store` | Manage the store |
+| `zpkg gc` | Delete unused artifacts |
+| `zpkg system rebuild` | Rebuild the system |
+| `zpkg system generations` | List generations |
+| `zpkg system rollback` | Roll back |
+
+`sudo zpkg install firefox` performs internally:
+
+1. Fetch the recipe from MENU
+2. Verify sources and hashes
+3. Resolve dependencies recursively
+4. Generate the build graph
+5. Check the existing store and cache
+6. Build the missing packages
+7. Generate a new system generation
+8. Verify, then switch the generation
+
+Developer commands:
+
+```sh
+zpkg build firefox --from-source
+zpkg build firefox --no-cache
+zpkg graph firefox
+zpkg explain firefox
+zpkg verify firefox
+```
 
 ## Roadmap
 
 | Stage | Content |
 |---|---|
-| M0 | Settle the component split and the recipe format |
+| M0 | Settle the component split, recipe format and CLI |
 | M1 | Proof of concept for store + hashing + sandbox; identical Output Hash across rebuilds |
-| M2 | Extract the solver from the existing SAT and emit reuse information |
+| M2 | Extract the solver from the existing SAT |
 | M3 | Migrate representative recipes (20) to declarative YAML |
 | M4 | Bootstrap glibc / gcc / binutils into the store |
 | M5 | A minimal bootable system with generation switch and rollback |
-| M6 | Declarative services and generated `/etc` |
+| M6 | Declarative system and generated `/etc` |
 | M7 | Qt / KF6 / Plasma in the store, and a Live ISO built from a generation |
-| M8 | Migrate all recipes, binary cache, GC and signing |
+| M8 | Migrate all recipes, cache, GC, signing and build attestations |
 
 M5 is where a "working purely functional ZIGNOS" becomes visible. The whole
 effort is on the order of one to two years for one person working part-time.
@@ -212,6 +378,7 @@ effort is on the order of one to two years for one person working part-time.
 - How Derivation ID and Output Hash coexist (graph construction and early cutoff)
 - The API boundary between the solver and ZPKG
 - How much custom builds must cover packages that standard build systems cannot express
+- The format and verification of third-party build attestations
 - How to resolve collisions between generated `/etc` and files shipped by packages
 - User profiles, remote builders and the cache trust model
 

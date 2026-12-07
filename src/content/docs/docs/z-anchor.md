@@ -27,8 +27,6 @@ ZIGNOS を、パッケージを `/usr` へ書き込むディストリから、
 | ロールバック | 旧世代を保持 |
 | ビルド環境 | サンドボックスで隔離 |
 
-ビルドは関数として扱います。
-
 ```
 Build(Source, Dependencies, Compiler, Flags) → Output
 ```
@@ -64,13 +62,10 @@ ZIGNOS LINUX SYSTEM     Kernel / Init / Services / Applications
 | ZIGNOS GENERATIONS | システム世代管理 |
 | ZIGNOS LINUX SYSTEM | カーネル・init・サービス・アプリケーション |
 
-とくに **ZIGNOS SOLVER を ZPKG から独立**させます。ソルバは「何を、どの順で、
-どの入力でビルドするか」だけを決め、ZPKG は取得・導入・問い合わせに集中します。
+**ZIGNOS SOLVER は ZPKG から独立**します。ソルバは「何を、どの順で、どの入力で
+ビルドするか」だけを決め、ZPKG は取得・導入・問い合わせに集中します。
 
 ## パッケージを関数として定義する
-
-パッケージは命令型のシェルスクリプトではなく、**宣言型のレシピ**で定義します。
-zlib の例:
 
 ```yaml
 name: zlib
@@ -105,8 +100,7 @@ environment:
 ```
 
 `outputs` で bin / lib / dev / doc を分け、実行時に不要なものを世代へ入れません。
-例外的な処理が必要なパッケージは `build.system: custom` として、
-隔離されたスクリプトを併記します。
+例外は `build.system: custom` として隔離スクリプトを併記します。
 
 ### レシピ言語の候補
 
@@ -130,16 +124,12 @@ environment:
 ## ストアとハッシュ
 
 ```
-/
-├── boot/zignos/
-├── zignos/
-│   ├── store/<hash>-zlib-1.x/
-│   ├── profiles/{system,user,generations}/
-│   ├── sources/
-│   ├── build/
-│   └── gc-roots/
-├── etc/zignos/system.scm
-└── var/{log,lib}/
+/zignos/
+├── store/<hash>-zlib-1.x/
+├── profiles/{system,user,generations}/
+├── sources/
+├── build/
+└── gc-roots/
 ```
 
 ハッシュはソースだけでなく、レシピ・依存・ツールチェーン・ビルドフラグ・
@@ -150,24 +140,22 @@ H = Hash(Source, Recipe, Dependencies, Toolchain, BuildFlags, Platform)
 ```
 
 厳密には **Derivation ID**(何を使ってビルドするか)と **Output Hash**
-(実際に生成された成果物)を分けて管理し、ストアパスは Output Hash から決めます。
+(生成された成果物)を分けて管理し、ストアパスは Output Hash から決めます。
 これで「異なる環境で同じ入力から同じ成果物が得られたか」を検証できます。
 
 ## 既存パッケージを変更しない
 
-Mesa を更新する場合、既存の Mesa を置き換えるのではなく、
+Mesa を更新する場合も、既存を置き換えずに
 
 1. 新しい Mesa をビルドする
 2. 新しいストアに配置する
 3. 新しいシステム世代を構築する
 4. システムプロファイルを切り替える
 
-という流れにします。旧 Mesa は古い世代が参照している限り残ります。
-更新失敗時の復旧が容易で、複数バージョンの共存もできます。
+とします。旧 Mesa は古い世代が参照している限り残り、復旧が容易で
+複数バージョンの共存もできます。
 
 ## 依存関係グラフ
-
-すべてのパッケージを依存関係グラフとして表現し、ビルド順序を自動決定します。
 
 ```
 ZIGNOS Desktop
@@ -184,19 +172,197 @@ ZIGNOS Desktop
 依存関係に変更がなければ既存のビルド結果を再利用します。GTK のバージョンだけを
 変えた場合、GLib や libdrm の成果物は再利用され、ビルド時間を大幅に削減できます。
 
+## キャッシュ戦略
+
+ソースベースであることと、毎回ソースからビルドすることは別です。
+
+```
+ZPKG → ZIGNOS SOLVER → Derivation ID
+                              │
+                              ▼
+                        Local Cache
+                     ├── Found   → Verify → Use
+                     └── Missing → Remote Cache
+                                   ├── Found   → Verify → Use
+                                   └── Missing → Source Build
+                                                 → Output Hash → Store
+```
+
+標準方針:
+
+- ソースビルドを基本とする
+- 信頼できるキャッシュがあれば利用可能
+- キャッシュを無効化して完全なソースビルドも可能
+- キャッシュの成果物は必ず検証する
+- **デフォルトは現行と同じでキャッシュは無効**
+- 第三者がビルドした成果物は署名とビルド証明書を確認する
+
+## ビルドシステムの設計
+
+ビルド中にホスト OS を勝手に参照できないようにします。
+
+| 項目 | 方針 |
+|---|---|
+| ネットワーク | 原則無効 |
+| ホストの /usr | アクセス禁止 |
+| ホストの /etc | アクセス禁止 |
+| ソース | 読み取り専用 |
+| ビルド領域 | 書き込み可能 |
+| 出力領域 | 専用領域 |
+| 環境変数 | 明示的に定義 |
+| 時刻 | 固定可能な仕組みを用意 |
+| 並列ビルド | 依存関係に基づいて管理 |
+
+namespaces、mount namespace、seccomp、cgroups などを組み合わせて実装します。
+ただし namespaces だけで完全なセキュリティ境界にはならないため、
+信頼できないレシピには追加の隔離と権限分離が必要です。
+
+```
+zignos-build/
+├── engine/{scheduler,sandbox,executor,reproducibility}/
+├── backends/{meson,cmake,autotools,cargo,custom}/
+├── toolchains/
+└── tests/
+```
+
+CMake や Meson を個別に実装するのではなく、それらを**制御する側**に徹します。
+重要なのは、各ビルドシステムの内部処理を信用するのではなく、実行環境と入力を
+ZIGNOS 側で管理することです。
+
+## 宣言的システム管理
+
+OS 全体を設定ファイルで定義します(概念的な疑似コード)。
+
+```scheme
+(operating-system
+  (host-name "zignos-machine")
+
+  (kernel
+    (package "linux")
+    (version "6.x"))
+
+  (bootloader
+    (type "grub"))
+
+  (init
+    (type "openrc"))
+
+  (users
+    (user
+      (name "suiren")
+      (groups '("wheel" "video" "audio"))))
+
+  (packages
+    '("zsh" "git" "vim" "mesa" "firefox"))
+
+  (services
+    '("sshd" "network-manager" "dbus")))
+```
+
+この設定から ZIGNOS SYSTEM が必要なパッケージとサービスを解決し、
+システム全体を生成します。
+
+## 世代管理
+
+```
+Generation 1: Kernel 6.x / Mesa 24.x / Firefox 140
+Generation 2: Kernel 6.x / Mesa 25.x / Firefox 140
+Generation 3: Kernel 6.x / Mesa 25.x / Firefox 145
+```
+
+```sh
+sudo zpkg system rollback     # 前の世代へ戻す
+sudo zpkg system switch 2     # 特定の世代へ切り替える
+```
+
+カーネル、initramfs、ブートローダー設定も世代と対応させます。
+
+## ZIGNOS MENU
+
+ZIGNOS-RECIPES を発展させ、OS のビルドに必要なすべての定義を管理する
+パッケージ定義リポジトリにします。
+
+```
+zignos-menu/
+├── core/{system,kernel,toolchain}/
+├── libraries/{glibc,zlib,openssl,llvm}/
+├── development/{gcc,cmake,meson}/
+├── graphics/{mesa,vulkan-loader}/
+├── desktop/{kde,gnome,xfce}/
+├── applications/
+├── services/
+├── toolchains/
+└── manifests/{minimal,desktop,development}.scm
+```
+
+## チャンネル
+
+stable / testing / unstable は維持します。ただし、単なるバージョンの分類ではなく
+**特定のレシピ集合を指す不変スナップショット**にします。
+
+| チャンネル | 用途 |
+|---|---|
+| stable | 検証済みレシピ |
+| testing | 次期 stable 候補 |
+| unstable | 開発中のレシピ |
+
+更新時は Git コミットやマニフェストのハッシュを記録し、過去の環境を同じ
+レシピ集合から再構築できるようにします。
+
+## コマンド
+
+| コマンド | 機能 |
+|---|---|
+| `zpkg build` | パッケージをビルド |
+| `zpkg install` | パッケージをシステムに追加 |
+| `zpkg remove` | パッケージを構成から除外 |
+| `zpkg sync` | MENU の定義を取得 |
+| `zpkg upgrade` | システム全体を更新 |
+| `zpkg search` | パッケージ検索 |
+| `zpkg info` | パッケージ情報 |
+| `zpkg dependencies` | 依存関係表示 |
+| `zpkg graph` | ビルドグラフ表示 |
+| `zpkg verify` | 成果物の検証 |
+| `zpkg store` | ストア管理 |
+| `zpkg gc` | 不要な成果物の削除 |
+| `zpkg system rebuild` | システム再構築 |
+| `zpkg system generations` | 世代一覧 |
+| `zpkg system rollback` | ロールバック |
+
+`sudo zpkg install firefox` の内部処理:
+
+1. MENU からレシピを取得
+2. ソースとハッシュを検証
+3. 依存関係を再帰的に解決
+4. ビルドグラフを生成
+5. 既存ストアとキャッシュを確認
+6. 不足しているパッケージをビルド
+7. 新しいシステム世代を生成
+8. 検証後に世代を切り替え
+
+開発者向け:
+
+```sh
+zpkg build firefox --from-source
+zpkg build firefox --no-cache
+zpkg graph firefox
+zpkg explain firefox
+zpkg verify firefox
+```
+
 ## ロードマップ
 
 | 段階 | 内容 |
 |---|---|
-| M0 | コンポーネント分割とレシピ形式の設計確定 |
+| M0 | コンポーネント分割・レシピ形式・CLI の設計確定 |
 | M1 | ストア + ハッシュ + サンドボックスの PoC。2 回ビルドして同一 Output Hash |
-| M2 | ソルバの独立。既存 SAT を ZIGNOS SOLVER として切り出し、再利用を出力 |
+| M2 | ソルバの独立。既存 SAT を ZIGNOS SOLVER として切り出し |
 | M3 | 宣言型レシピへの移行(代表 20 レシピ) |
 | M4 | glibc / gcc / binutils をストアでブートストラップ |
 | M5 | カーネル + OpenRC + eudev で起動する最小システム。世代切替とロールバック |
-| M6 | 宣言的サービスと `/etc` 生成 |
+| M6 | 宣言的システムと `/etc` 生成 |
 | M7 | Qt / KF6 / Plasma をストア化し、Live ISO を世代から生成 |
-| M8 | 全レシピの移行、バイナリキャッシュ、GC、署名 |
+| M8 | 全レシピ移行、キャッシュ、GC、署名、ビルド証明書 |
 
 M5 までで「動く純粋関数型 ZIGNOS」が見える想定です。全体は一人・片手間で
 1〜2 年規模の作業になります。
@@ -207,6 +373,7 @@ M5 までで「動く純粋関数型 ZIGNOS」が見える想定です。全体�
 - Derivation ID と Output Hash の併用方法(グラフ計算と early cutoff)
 - ソルバと ZPKG の API 境界
 - 標準ビルドシステムで表現できないパッケージの custom ビルドの範囲
+- 第三者ビルド証明書の形式と検証方法
 - `/etc` の生成物とパッケージが置くファイルの衝突をどう扱うか
 - ユーザープロファイル、リモートビルダー、キャッシュの信頼モデル
 
