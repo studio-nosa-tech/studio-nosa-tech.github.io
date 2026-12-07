@@ -437,6 +437,69 @@ points:
 
 The third is the technical signature we want to stand on.
 
+## Additional design items
+
+| Item | Why it is added |
+|---|---|
+| Build Plan Format | Fix the API between SOLVER and BUILD |
+| Store Garbage Collection | Safe removal of unused packages |
+| /etc Management | Define how configuration files are generated and conflicting ones resolved |
+| Build Attestation | Evidence of the build environment and artifacts |
+| Cross Compilation | Support other architectures such as ARM64 |
+
+### Build Plan Format
+
+The information SOLVER hands to BUILD is standardised in JSON or CBOR (JSON is
+the first candidate; CBOR is an option when size or speed matters). The plan
+carries a schema name and version, `zignos.buildplan/1`, and uses a canonical
+serialization so the plan itself can be hashed. BUILD consumes only the plan and
+its inputs; it does not resolve dependencies or fetch sources.
+
+```json
+{
+  "schema": "zignos.buildplan/1",
+  "platforms": {
+    "build": "x86_64-linux",
+    "host": "x86_64-linux",
+    "target": "x86_64-linux"
+  },
+  "nodes": [
+    {
+      "id": "<derivation-id>",
+      "name": "zlib",
+      "version": "1.3.2",
+      "inputs": {
+        "src": {"url": "https://example.org/zlib-1.3.2.tar.gz", "sha256": "..."},
+        "build": [],
+        "host": [],
+        "runtime": []
+      },
+      "outputs": ["out", "dev"],
+      "env": {"SOURCE_DATE_EPOCH": "1700000000"}
+    }
+  ],
+  "edges": [["<id>", "<id>"]],
+  "order": ["<id>"],
+  "reuse": ["/zignos/store/<hash>-glibc-2.x"]
+}
+```
+
+### The other items
+
+- **Store Garbage Collection** — keep only paths reachable from generations,
+  profiles and in-flight plans. Dry-run by default, deletion explicit, and a GC
+  lock excludes concurrent builds
+- **/etc Management** — package defaults live in the store and `/etc` is
+  generated per generation. Identical content is merged; on conflict the
+  declaration wins and the package default is kept as `.default`. Switching is
+  atomic
+- **Build Attestation** — record the plan hash, Derivation ID, Output Hash,
+  toolchain, bootstrap environment and sandbox settings with a signature
+  (following in-toto / SLSA provenance)
+- **Cross Compilation** — carry Build / Host / Target in the plan and select
+  with `zpkg build --target aarch64-linux`, using QEMU user-mode / binfmt or
+  native builders as appropriate
+
 ## Roadmap
 
 | Stage | Content |

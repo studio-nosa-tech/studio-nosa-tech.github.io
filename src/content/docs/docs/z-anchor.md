@@ -429,6 +429,65 @@ Bootstrap Binary を無制限に信頼せず、出所の記録、ハッシュと
 
 とくに 3 番目を、ZIGNOS の技術的な特徴として打ち出します。
 
+## 追加設計項目
+
+| 項目 | 追加する理由 |
+|---|---|
+| Build Plan Format | SOLVER と BUILD の API を固定する |
+| Store Garbage Collection | 不要なパッケージの安全な削除 |
+| /etc Management | 設定ファイルの競合・生成方法を定義 |
+| Build Attestation | ビルド環境と成果物の証明 |
+| Cross Compilation | ARM64 など別アーキテクチャへの展開 |
+
+### Build Plan Format
+
+SOLVER から BUILD に渡す情報を JSON または CBOR で標準化します(JSON を第一候補、
+CBOR はサイズ・速度が必要な場合のオプション)。スキーマ名とバージョン
+`zignos.buildplan/1` を含め、正規化シリアライズでプラン自体をハッシュ可能にします。
+BUILD はプランと入力だけを消費し、依存解決や取得は行いません。
+
+```json
+{
+  "schema": "zignos.buildplan/1",
+  "platforms": {
+    "build": "x86_64-linux",
+    "host": "x86_64-linux",
+    "target": "x86_64-linux"
+  },
+  "nodes": [
+    {
+      "id": "<derivation-id>",
+      "name": "zlib",
+      "version": "1.3.2",
+      "inputs": {
+        "src": {"url": "https://example.org/zlib-1.3.2.tar.gz", "sha256": "..."},
+        "build": [],
+        "host": [],
+        "runtime": []
+      },
+      "outputs": ["out", "dev"],
+      "env": {"SOURCE_DATE_EPOCH": "1700000000"}
+    }
+  ],
+  "edges": [["<id>", "<id>"]],
+  "order": ["<id>"],
+  "reuse": ["/zignos/store/<hash>-glibc-2.x"]
+}
+```
+
+### その他の項目
+
+- **Store Garbage Collection** — 世代・プロファイル・進行中のプランから到達可能な
+  ものだけ残す。既定は dry-run、削除は明示、GC ロックで並行ビルドと排他
+- **/etc Management** — パッケージ既定はストアに置き、`/etc` は世代から生成。
+  同一内容は統合し、異なる場合は宣言を優先して `.default` を残す。切り替えは原子的
+- **Build Attestation** — プランハッシュ、Derivation ID、Output Hash、
+  ツールチェーン、Bootstrap 環境、サンドボックス設定を署名付きで記録
+  (in-toto / SLSA provenance を参考)
+- **Cross Compilation** — Build / Host / Target をプランに持たせ、
+  `zpkg build --target aarch64-linux` のように指定。QEMU user-mode / binfmt と
+  ネイティブビルダーを使い分ける
+
 ## ロードマップ
 
 | 段階 | 内容 |
