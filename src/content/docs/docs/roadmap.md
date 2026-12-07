@@ -35,6 +35,7 @@ M2 以降の各節は**実走行の記録**(実走行で判明した修正を含
   stage3 はカーネルとブートローダーを除いた 70 パッケージ / 約 1092 MiB
 - 起動: BIOS/MBR または UEFI/GPT → GRUB 2.14 → kernel 6.18.66(stable)+
   initramfs(busybox) → OpenRC 0.64.1 → eudev 3.3.1 → serial/VGA ログイン
+- **次の構想** — 入力からシステム全体を再構成する「純粋関数型アーキテクチャ」を検討中([概要](/docs/design-functional/))
 - カーネル: x86_64_defconfig + `x86_64-generic.config`(起動系は組み込み、
   GPU/WiFi/追加 NIC はモジュール)。root は initramfs が `root=UUID=` で解決
 - ネットワーク: **ベースには含まない**(opt-in)。`zpkg install dhcpcd openssh` の後
