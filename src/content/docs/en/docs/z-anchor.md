@@ -96,10 +96,20 @@ dependencies:
   runtime: []            # needed at run time
 
 outputs:
-  - bin
-  - lib
-  - dev
-  - doc
+  runtime:
+    paths:
+      - lib/libz.so*
+  development:
+    paths:
+      - include/**
+      - lib/pkgconfig/**
+      - lib/cmake/**
+  static:
+    paths:
+      - lib/libz.a
+  documentation:
+    paths:
+      - share/doc/**
 
 environment:
   network: false
@@ -128,6 +138,56 @@ Level 2 restricts inputs, outputs, environment and network, and hides the host's
 belong to Level 3, and their artifacts stay local. Recipes carry a
 `purity: strict` / `purity: relaxed` distinction. **Never treat an impure build as
 a pure one.**
+
+### Output definitions
+
+A name-only `outputs` list does not say which files belong to which output. For
+zlib there are `libz.so` / `libz.so.1` (shared), `libz.a` (static), headers,
+pkg-config and CMake files, and documentation. Outputs are therefore **independent
+artifacts defined by paths**.
+
+```yaml
+outputs:
+  runtime:
+    paths:
+      - lib/libz.so*
+  development:
+    paths:
+      - include/**
+      - lib/pkgconfig/**
+      - lib/cmake/**
+  static:
+    paths:
+      - lib/libz.a
+  documentation:
+    paths:
+      - share/doc/**
+```
+
+Each output carries its **own dependency relations**: the runtime output pulls
+only runtime dependencies, while the development output pulls development ones.
+Dependencies at the output level, not just the package level, are required.
+
+### Package variants
+
+Expressing USE-flag functionality as combinations of package names makes recipes
+complicated. Configurations that change the same package, such as Mesa's Vulkan /
+OpenGL / LLVM / GPU drivers, become **package variants**, a first-class concept.
+
+```yaml
+options:
+  vulkan:
+    default: true
+  llvm:
+    default: true
+  gallium:
+    default: true
+```
+
+Option values are **included in the Derivation ID**; the same Mesa with different
+options is a different derivation. Whether the existing CDCL SAT can be reused
+must be verified: solving the SAT and representing all dependency information
+needed for a source build are different problems.
 
 ### Recipe language candidates
 
@@ -177,6 +237,41 @@ Target Dependency is used only by packages that have a Target, such as compilers
 and toolchains. Build / Host / Target are platform roles, not dependency kinds, so
 the internal data model stores platforms separately and tags each dependency with
 its kind.
+
+### Dependency classification and cycles
+
+Cycles are common in source-based distributions. If A needs B to build and B needs A
+to build, a pure topological sort does not exist. Dependencies are classified as:
+
+- normal dependency
+- bootstrap dependency (resolved by a temporary bootstrap output)
+- cyclic dependency
+- optional dependency (enabled by an option)
+- runtime-only dependency
+
+When a cycle occurs, define which package is resolved by a temporary bootstrap
+output. Bootstrap outputs are kept distinct from normal store artifacts and are
+not registered in the pure cache.
+
+## ABI profile
+
+ABI management matters in a source-based distribution. glibc vs musl, GCC vs
+Clang, the C++ ABI, CPU architecture, instruction sets, 32/64-bit, shared/static,
+LTO, PIE and hardening settings all change package compatibility. Since ZIGNOS may
+aim for a choice of libc, ABI is a required concept.
+
+```yaml
+abi:
+  architecture: x86_64
+  libc: glibc
+  libc_version: "2.x"
+  compiler_abi: gcc
+  cxx_abi: libstdc++
+  endianness: little
+```
+
+Version strings alone are insufficient; **ABI identifiers** that capture actual ABI
+compatibility and build configuration are included in the Derivation ID.
 
 ## Store and hashes
 
@@ -624,6 +719,15 @@ Before feasibility, the consistency of the features when connected must be settl
 | P0-3 | Purity of builds vs custom scripts | Resolved (three levels) |
 | P0-4 | Concrete bootstrap dependencies | Resolved (bootstrap DAG) |
 | P0-5 | Atomic system generation switching | Resolved (switching sequence) |
+
+### P1 design issues
+
+| # | Issue | Status |
+|---|---|---|
+| P1-1 | Output splitting alone does not complete the package layout | Resolved (output definitions) |
+| P1-2 | No handling of ABI and build options | Resolved (ABI profile) |
+| P1-3 | Compatibility with USE flags undefined | Resolved (package variants) |
+| P1-4 | No handling of cyclic dependencies | Resolved (classification and bootstrap outputs) |
 
 ## Roadmap
 

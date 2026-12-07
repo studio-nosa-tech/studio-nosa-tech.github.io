@@ -95,10 +95,20 @@ dependencies:
   runtime: []            # 実行時に必要な依存
 
 outputs:
-  - bin
-  - lib
-  - dev
-  - doc
+  runtime:
+    paths:
+      - lib/libz.so*
+  development:
+    paths:
+      - include/**
+      - lib/pkgconfig/**
+      - lib/cmake/**
+  static:
+    paths:
+      - lib/libz.a
+  documentation:
+    paths:
+      - share/doc/**
 
 environment:
   network: false
@@ -126,6 +136,55 @@ Level 2 は入力・出力・環境・ネットワークを制限し、ホスト
 Level 3 とし、成果物はローカル専用にします。レシピには `purity: strict` /
 `purity: relaxed` の区分を設けます。**純粋でないビルドを純粋なビルドとして
 扱わない**ことが重要です。
+
+### 出力の定義
+
+`outputs` を名前だけのリストにすると、どのファイルがどの出力に属するか決まりません。
+zlib なら `libz.so` / `libz.so.1`(共有)、`libz.a`(静的)、ヘッダー、pkg-config、
+CMake 設定、ドキュメントがあります。そこで outputs を**独立した成果物**として
+パスで定義します。
+
+```yaml
+outputs:
+  runtime:
+    paths:
+      - lib/libz.so*
+  development:
+    paths:
+      - include/**
+      - lib/pkgconfig/**
+      - lib/cmake/**
+  static:
+    paths:
+      - lib/libz.a
+  documentation:
+    paths:
+      - share/doc/**
+```
+
+各出力は**それぞれ依存関係を持ちます**。runtime 出力は runtime 依存だけを引き、
+development 出力は開発用の依存を引く、という出力単位の依存が必要です。
+
+### パッケージバリアント
+
+USE フラグ相当の機能をパッケージ名の組合せで表すとレシピが複雑になります。
+Mesa の Vulkan / OpenGL / LLVM / GPU ドライバのように構成が変わるものを、
+**パッケージバリアント**として第一級の概念にします。
+
+```yaml
+options:
+  vulkan:
+    default: true
+  llvm:
+    default: true
+  gallium:
+    default: true
+```
+
+オプションの値も **Derivation ID に含めます**。同じ Mesa でもオプション構成が
+違えば別の Derivation です。既存の CDCL SAT をそのまま使えるかは、SAT が解ける
+こととソースビルドに必要な全依存情報を表現できることが別問題であるため、検証が
+必要です。
 
 ### レシピ言語の候補
 
@@ -174,6 +233,41 @@ AMD64 Linux 上で ARM64 向けの**アプリケーション**をクロスコン
 Target Dependency は、コンパイラやツールチェーンなど **Target を持つパッケージでのみ**
 使います。Build / Host / Target は依存関係の種類ではなくプラットフォームの役割なので、
 内部データモデルではプラットフォームを別フィールドとして持ち、各依存を種類でタグ付けします。
+
+### 依存関係の分類と循環
+
+ソースベースでは循環依存が珍しくありません。A が B をビルドに必要とし、B が A を
+ビルドに必要とする場合、単純なトポロジカルソートは成立しません。依存関係を次のように
+分類します。
+
+- 通常依存
+- ブートストラップ依存(一時的な Bootstrap 出力で解く)
+- 循環依存
+- 任意依存(オプションで有効になる)
+- 実行時のみの依存
+
+循環が発生した場合に、どのパッケージを一時的な Bootstrap 出力で解決するかを定義します。
+Bootstrap 出力は通常のストア成果物とは区別し、純粋キャッシュには登録しません。
+
+## ABI プロファイル
+
+ソースベースでは ABI 管理が重要です。glibc と musl、GCC と Clang、C++ ABI、
+CPU アーキテクチャ、命令セット、32/64bit、shared/static、LTO、PIE、hardening
+設定でパッケージの互換性が変わります。ZIGNOS は libc の選択肢を目指す可能性が
+あるため、ABI は必須の概念です。
+
+```yaml
+abi:
+  architecture: x86_64
+  libc: glibc
+  libc_version: "2.x"
+  compiler_abi: gcc
+  cxx_abi: libstdc++
+  endianness: little
+```
+
+バージョン文字列だけでは不十分なので、実際の ABI 互換性とビルド構成を管理する
+**ABI 識別子**を用意し、Derivation ID に含めます。
 
 ## ストアとハッシュ
 
@@ -611,6 +705,15 @@ BUILD はプランと入力だけを消費し、依存解決や取得は行い�
 | P0-3 | ビルドの純粋性と custom スクリプトの矛盾 | 解決(3 レベル) |
 | P0-4 | Bootstrap の具体的な依存関係 | 解決(Bootstrap DAG) |
 | P0-5 | システム世代の原子的切り替え方法 | 解決(切り替え仕様) |
+
+### P1 設計課題
+
+| # | 課題 | 状態 |
+|---|---|---|
+| P1-1 | outputs の分割だけではパッケージ構成が完成しない | 解決(出力の定義) |
+| P1-2 | ABI とビルドオプションの扱いがない | 解決(ABI プロファイル) |
+| P1-3 | USE フラグとの互換性が未定義 | 解決(パッケージバリアント) |
+| P1-4 | 循環依存の扱いがない | 解決(依存分類と Bootstrap 出力) |
 
 ## ロードマップ
 
