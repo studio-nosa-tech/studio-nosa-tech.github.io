@@ -61,8 +61,8 @@ The following are the known limitations as of 2026-12-06.
 
 - There is no way to roll back the whole set in one transaction. Installation
   failures are reverted per package
-- `zpkg sync` replaces the whole tree. There is no command to update just one
-  channel
+- `zpkg sync` replaces the whole tree by default; `--channel <name>` updates a
+  single channel from a tarball or directory source
 - `zpkg orphans` computes the runtime closure from world for every installed
   slot. It matches dependency atoms by name, slot and provides name and assumes
   version constraints are already satisfied

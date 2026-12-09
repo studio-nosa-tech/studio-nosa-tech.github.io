@@ -36,6 +36,8 @@ remote HEAD, and fetches only when there are changes.
 zpkg sync
 # To specify explicitly
 zpkg sync --git --from https://github.com/studio-nosa-tech/zignos-recipes
+# Update one channel only (tarball or directory source)
+zpkg sync --channel testing --from /path/to/zignos-recipes.tar.gz
 ```
 
 The default repository is public, so it can be fetched unauthenticated. If it is private, a git credential helper or SSH key is required.
@@ -202,9 +204,11 @@ so another slot of the same name does not prevent pruning an unused slot.
 
 ## Limitations
 
-- `zpkg sync` replaces the entire tree. You can update a stable-only stage3 to a
-  tarball with all channels, but there is no command to add or update just one
-  channel
+- `zpkg sync` replaces the whole tree by default. `--channel <name>` replaces
+  one channel when the source is a tarball or directory and leaves the others
+  untouched. The mixed tree drops the tree-level `recipes.manifest` and
+  `.zpkg-git` stamp
 - Signing is per whole tree. The stable subtree bundled in stage3 remains unsigned
-- Orphan detection is per slot and covers only packages included in the previous
-  dependency closure
+- `zpkg orphans` computes the runtime closure from world for every installed
+  slot. It matches dependency atoms by name, slot and provides name and assumes
+  version constraints are already satisfied

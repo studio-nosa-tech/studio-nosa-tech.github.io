@@ -36,6 +36,8 @@ KDE Plasma 6 を含めた環境です。testing / unstable のレシピを stage
 zpkg sync
 # 明示する場合
 zpkg sync --git --from https://github.com/studio-nosa-tech/zignos-recipes
+# 1チャンネルだけ更新する場合(tarball かディレクトリを指定)
+zpkg sync --channel testing --from /path/to/zignos-recipes.tar.gz
 ```
 
 既定のリポジトリは public のため未認証で取得できます。private の場合は git の credential helper か SSH 鍵が必要です。
@@ -199,8 +201,10 @@ makedepends を必要とするパッケージをビルドできるようにす�
 
 ## 制限
 
-- `zpkg sync` はツリー全体を置き換える。stage3 の stable のみの状態から
-  全チャンネル入り tarball に更新することはできるが、1チャンネルだけを
-  追加・更新するコマンドはない
+- `zpkg sync` は既定でツリー全体を置き換える。`--channel <name>` は
+  tarball / ディレクトリをソースにしたときだけ 1 チャンネルを差し替え、
+  他のチャンネルはそのまま残す。混在ツリーになるため、ツリー全体の
+  `recipes.manifest` と `.zpkg-git` は削除される
 - 署名はツリー全体単位。stage3 同梱の stable サブツリーは現行どおり未署名
-- 孤立パッケージの検出は slot 単位で、以前の依存 closure に含まれるものに限る
+- `zpkg orphans` は world からの実行時 closure を全 slot で計算する。依存アトムは
+  名前・スロット・provides 名で照合し、バージョン制約は満たしている前提
