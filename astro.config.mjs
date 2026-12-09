@@ -99,6 +99,7 @@ export default defineConfig({
                 { label: 'ZIGNOS MENU (オーバーレイ)', translations: { en: 'ZIGNOS MENU (overlays)' }, slug: 'docs/system/overlays' },
                 { label: 'チャンネルとアップグレード', translations: { en: 'Channels and upgrades' }, slug: 'docs/system/channels' },
                 { label: 'サービス (OpenRC)', translations: { en: 'Services (OpenRC)' }, slug: 'docs/system/services' },
+                { label: 'OpenRC → Finit 移行計画', translations: { en: 'OpenRC → Finit migration plan' }, slug: 'docs/system/init-migration' },
               ],
             },
             {

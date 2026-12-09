@@ -3,6 +3,11 @@ title: サービス (OpenRC)
 description: OpenRC の確認、起動、自動起動、ZIGNOS でよく使うサービス。
 ---
 
+:::note[OpenRC → Finit 移行計画]
+現行は OpenRC です。Finit への移行は検討中で、詳細は
+[移行計画](/docs/system/init-migration/) を参照してください。
+:::
+
 ZIGNOS は OpenRC を使います。パッケージを入れただけではサービスは起動しません。
 必要なものを `rc-update` で有効化します。
 

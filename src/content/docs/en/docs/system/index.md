@@ -35,6 +35,7 @@ zpkg upgrade                  # Update
 - [ZIGNOS MENU (overlays)](/en/docs/system/overlays/)
 - [Channels and upgrades](/en/docs/system/channels/)
 - [Services (OpenRC)](/en/docs/system/services/)
+- [OpenRC → Finit migration plan](/en/docs/system/init-migration/)
 - [Desktop (KDE)](/en/docs/system/desktop/)
 
 For design background see [System design](/en/docs/design-system/); for zpkg

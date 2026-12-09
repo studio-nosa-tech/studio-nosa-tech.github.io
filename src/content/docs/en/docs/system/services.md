@@ -3,6 +3,11 @@ title: Services (OpenRC)
 description: Checking, starting and enabling OpenRC services, and the services commonly used on ZIGNOS.
 ---
 
+:::note[OpenRC → Finit migration plan]
+ZIGNOS currently uses OpenRC. A move to Finit is under consideration; see the
+[migration plan](/en/docs/system/init-migration/).
+:::
+
 ZIGNOS uses OpenRC. Installing a package does not start its service. Enable
 what you need with `rc-update`.
 

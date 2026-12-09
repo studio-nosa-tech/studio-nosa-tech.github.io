@@ -34,6 +34,7 @@ zpkg upgrade                  # 更新
 - [ZIGNOS MENU (オーバーレイ)](/docs/system/overlays/)
 - [チャンネルとアップグレード](/docs/system/channels/)
 - [サービス (OpenRC)](/docs/system/services/)
+- [OpenRC → Finit 移行計画](/docs/system/init-migration/)
 - [デスクトップ (KDE)](/docs/system/desktop/)
 
 設計の背景は [システム設計](/docs/design-system/)、zpkg の内部は
