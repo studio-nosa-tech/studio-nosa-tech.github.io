@@ -46,6 +46,19 @@ zpkg world
 `world` is the list of packages you explicitly installed. `zpkg upgrade`
 builds its update plan starting from world.
 
+## Orphaned packages
+
+```sh
+zpkg orphans               # packages not reachable from world
+zpkg orphans --prune       # show the removal plan (dependents first)
+zpkg orphans --prune -y    # actually remove them
+```
+
+`zpkg orphans` computes the runtime dependency closure of world (depends,
+postdepends and provides) for every installed slot and lists packages outside
+it. `--prune` removes dependents before their dependencies and keeps packages
+that have a dependent outside the orphan set or that are part of a cycle.
+
 ## Updating
 
 ```sh

@@ -63,8 +63,9 @@ The following are the known limitations as of 2026-12-06.
   failures are reverted per package
 - `zpkg sync` replaces the whole tree. There is no command to update just one
   channel
-- Orphan detection works per slot and is limited to packages that were part of
-  a previous dependency closure
+- `zpkg orphans` computes the runtime closure from world for every installed
+  slot. It matches dependency atoms by name, slot and provides name and assumes
+  version constraints are already satisfied
 - stage3 r23 bundles zpkg 0.6.7. The current recipe tree has zpkg 0.6.7;
   update it with `zpkg sync` and `zpkg upgrade`
 

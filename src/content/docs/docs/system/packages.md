@@ -45,6 +45,19 @@ zpkg world
 `world` は明示的に入れたパッケージの一覧です。`zpkg upgrade` は world を
 起点に更新計画を作ります。
 
+## 孤立パッケージ
+
+```sh
+zpkg orphans               # world から到達できないパッケージを表示
+zpkg orphans --prune       # 削除計画(依存される側を後に表示)
+zpkg orphans --prune -y    # 実際に削除
+```
+
+`zpkg orphans` は全インストール済みスロットを対象に、world と記録済みの
+実行時依存(`depends` / `postdepends`、provides 含む)から到達できる closure を
+計算し、外側のパッケージを探します。`--prune` は依存される側を先に消し、
+孤児集合の外に依存先があるパッケージと依存循環は残します。
+
 ## 更新
 
 ```sh
