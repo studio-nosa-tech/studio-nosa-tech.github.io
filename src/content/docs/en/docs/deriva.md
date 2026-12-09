@@ -1,6 +1,6 @@
 ---
 title: DERIVA — Derivation-based Functional System
-description: "DERIVA (Derivation-based Functional System): rebuilding ZIGNOS from its inputs with an immutable store, SAT resolution, sandboxed builds, generation boot, persistent root and a self-hosted toolchain."
+description: "Record of DERIVA (Derivation-based Functional System) at the time it became a separate product from ZIGNOS. This page is no longer updated."
 ---
 
 :::caution[Separated from ZIGNOS (2026-12-10)]

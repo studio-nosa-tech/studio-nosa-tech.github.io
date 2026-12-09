@@ -1,6 +1,6 @@
 ---
 title: DERIVA — Derivation-based Functional System
-description: ZIGNOS を入力から再構成する DERIVA (Derivation-based Functional System) の設計と現在の実装状況。不変ストア、SAT 解決、サンドボックスビルド、世代ブート、永続ルート、自己ホストツールチェーン。
+description: ZIGNOS から分離された DERIVA (Derivation-based Functional System) の分離時点の記録。このページは今後更新されません。
 ---
 
 :::caution[ZIGNOS から分離されました（2026-12-10）]
