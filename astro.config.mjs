@@ -11,6 +11,8 @@ export default defineConfig({
   site: 'https://zignos.studio-nosa.live',
   // The old multi-page installer was merged into /docs/install/.
   redirects: {
+    '/docs/z-anchor': '/docs/deriva/',
+    '/en/docs/z-anchor': '/en/docs/deriva/',
     '/docs/getting-started': '/docs/install/',
     '/docs/getting-started/requirements': '/docs/install/',
     '/docs/getting-started/download': '/docs/install/',
@@ -136,7 +138,7 @@ export default defineConfig({
             { label: '署名と検証', translations: { en: 'Signing and verification' }, slug: 'docs/signing' },
             { label: 'ビルド隔離', translations: { en: 'Build sandbox' }, slug: 'docs/build-sandbox' },
             { label: '再現可能ビルド', translations: { en: 'Reproducible builds' }, slug: 'docs/reproducibility' },
-            { label: 'DERIVA', translations: { en: 'DERIVA' }, slug: 'docs/z-anchor' },
+            { label: 'DERIVA', translations: { en: 'DERIVA' }, slug: 'docs/deriva' },
             { label: 'リリースマニフェスト', translations: { en: 'Release manifest' }, slug: 'docs/release-manifest' },
             { label: 'ロードマップ', translations: { en: 'Roadmap' }, slug: 'docs/roadmap' },
           ],
