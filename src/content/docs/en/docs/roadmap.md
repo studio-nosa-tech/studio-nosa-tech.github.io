@@ -38,7 +38,7 @@ state, see "Status" at /en/about/.
 - **base.list 39 top-level = 78 packages with dependencies** (including
   linux / grub). stage3 is 70 packages / about 1092 MiB after excluding the
   kernel and bootloader
-- **Project Z-Anchor** — a "purely functional architecture" that rebuilds the whole system from its inputs is under consideration ([overview](/en/docs/z-anchor/))
+- **DERIVA (Derivation-based Functional System)** — a purely functional architecture that rebuilds the whole system from its inputs. Toolchain bootstrap, generation boot and persistent root are implemented ([overview](/en/docs/z-anchor/))
 - Boot: BIOS/MBR or UEFI/GPT → GRUB 2.14 → kernel 6.18.66 (stable) + initramfs
   (busybox) → OpenRC 0.64.1 → eudev 3.3.1 → serial/VGA login (shadow / PAM)
 - Kernel: x86_64_defconfig + `x86_64-generic.config` (boot path built in,
