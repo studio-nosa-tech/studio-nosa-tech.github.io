@@ -3,14 +3,20 @@ title: DERIVA — Derivation-based Functional System
 description: "DERIVA (Derivation-based Functional System): rebuilding ZIGNOS from its inputs with an immutable store, SAT resolution, sandboxed builds, generation boot, persistent root and a self-hosted toolchain."
 ---
 
-**DERIVA** (Derivation-based Functional System) moves ZIGNOS from
+:::caution[Separated from ZIGNOS (2026-12-10)]
+This project has become a separate product from ZIGNOS. This page will no longer be updated.
+:::
+
+**DERIVA** (Derivation-based Functional System) moved ZIGNOS from
 "a distribution that writes packages into `/usr`" to
 **a distribution whose entire system can be rebuilt from its inputs**.
 The former name was Project Z-Anchor.
 
-:::note[Status (2026-12-09)]
-This is no longer only a design. Builds, boot, generation switching and GC run today.
-Full clean-store reproducibility (`--repeat 2`) and the desktop remain unfinished.
+The content below is a record as of the separation (2026-12-09).
+
+:::note[Status at separation (2026-12-09)]
+This was no longer only a design. Builds, boot, generation switching and GC ran at that time.
+Full clean-store reproducibility (`--repeat 2`) and the desktop remained unfinished.
 :::
 
 ## Principles

@@ -35,7 +35,7 @@ M2 以降の各節は**実走行の記録**(実走行で判明した修正を含
   stage3 はカーネルとブートローダーを除いた 70 パッケージ / 約 1092 MiB
 - 起動: BIOS/MBR または UEFI/GPT → GRUB 2.14 → kernel 6.18.66(stable)+
   initramfs(busybox) → OpenRC 0.64.1 → eudev 3.3.1 → serial/VGA ログイン
-- **DERIVA (Derivation-based Functional System)** — 入力からシステム全体を再構成する純粋関数型アーキテクチャ。空ストアからのツールチェーン構築・世代ブート・永続ルートまで実装済み（[概要](/docs/deriva/)）
+- **DERIVA** — ZIGNOS から分離され、別プロダクトとして独立しました（[分離時点の記録](/docs/deriva/)）
 - カーネル: x86_64_defconfig + `x86_64-generic.config`(起動系は組み込み、
   GPU/WiFi/追加 NIC はモジュール)。root は initramfs が `root=UUID=` で解決
 - ネットワーク: **ベースには含まない**(opt-in)。`zpkg install dhcpcd openssh` の後
